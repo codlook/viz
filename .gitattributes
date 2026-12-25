@@ -1,0 +1,9 @@
+# Repo içinde her metin dosyası LF ile tutulur ve LF ile checkout edilir: deno fmt --check ve
+# vendor SHA-256 kilidi (deno task vendor:verify) Windows autocrlf dönüşümünden etkilenmesin.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.tgz binary
