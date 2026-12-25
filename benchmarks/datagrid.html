@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>LookChart – DataGrid Benchmark</title>
+    <style>
+    body {
+      font: 14px/1.5 system-ui, sans-serif;
+      margin: 24px;
+      color: #0f172a;
+    }
+    table.results {
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    .results td,
+    .results th {
+      border: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      text-align: right;
+    }
+    .results th:first-child,
+    .results td:first-child {
+      text-align: left;
+    }
+    #host {
+      width: 1000px;
+      margin-top: 24px;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>DataGrid benchmark (gerçek ölçüm)</h1>
+    <p>Her satır sayısı için: ilk render (render() → ready, DOM dahil), sıralama (header tıklaması), filtre (kolon filtresi), arama, kaydırma (10 pencere güncellemesi, ortalama), gruplama (2 seviye + alt toplamlar). 3 tekrar, medyan.</p>
+    <button id="run">Çalıştır</button>
+    <table class="results" id="results">
+      <thead>
+        <tr>
+          <th>Satır</th>
+          <th>İlk render (ms)</th>
+          <th>DOM satırı</th>
+          <th>Sıralama (ms)</th>
+          <th>Filtre (ms)</th>
+          <th>Arama (ms)</th>
+          <th>Kaydırma/pencere (ms)</th>
+          <th>Gruplama (ms)</th>
+          <th>JS heap (MB)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="host"></div>
+    <script type="module">
+    import { render } from "../src/index.js";
+
+    const heap =
+      () => (performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(1) : "n/a");
+    const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    const accounts = ["Acme", "Beta", "Ceta", "Delta", "Efe", "Fırat", "Gama", "Hera"];
+    const cities = ["İstanbul", "Ankara", "İzmir", "Bursa", "Antalya"];
+    let seed = 11;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    function makeRows(n) {
+      const out = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const debit = rnd() < 0.5 ? Math.round(rnd() * 9000000) / 100 : 0;
+        out[i] = {
+          id: i + 1,
+          date: `2026-${String(1 + (i % 12)).padStart(2, "0")}-${
+            String(1 + (i % 28)).padStart(2, "0")
+          }`,
+          account: accounts[i % 8],
+          city: cities[Math.floor(rnd() * 5)],
+          description: `Hareket ${i}`,
+          debit,
+          credit: debit ? 0 : Math.round(rnd() * 8000000) / 100,
+          balance: Math.round((rnd() - 0.5) * 1e7) / 100,
+          paid: rnd() < 0.6,
+        };
+      }
+      return out;
+    }
+    const columns = [
+      { field: "id", type: "integer", width: 80, pinned: "left" },
+      { field: "date" },
+      { field: "account" },
+      { field: "city" },
+      { field: "description", width: 180 },
+      { field: "debit", type: "debit" },
+      { field: "credit", type: "credit" },
+      { field: "balance", type: "balance" },
+      { field: "paid" },
+    ];
+
+    async function once(n) {
+      const rows = makeRows(n);
+      const host = document.getElementById("host");
+      host.replaceChildren();
+      const t0 = performance.now();
+      const handle = render(host, {
+        type: "table",
+        data: rows,
+        columns,
+        height: 420,
+        filterable: true,
+        searchable: true,
+        columnMenu: false,
+      });
+      await handle.ready;
+      const first = performance.now() - t0;
+      const domRows = host.querySelectorAll("tbody tr.lc-grid-row").length;
+      const grid = handle.instance;
+      const t1 = performance.now();
+      grid.sortBy("balance", false);
+      const sortMs = performance.now() - t1;
+      const t2 = performance.now();
+      grid.state.columnFilters.debit = "> 50000";
+      grid.refresh();
+      const filterMs = performance.now() - t2;
+      grid.state.columnFilters = {};
+      const t3 = performance.now();
+      grid.state.search = "Hareket 9";
+      grid.refresh();
+      const searchMs = performance.now() - t3;
+      grid.state.search = "";
+      grid.state.sort = [];
+      grid.refresh();
+      const scroller = host.querySelector(".lc-grid-scroll");
+      const steps = [];
+      for (let i = 1; i <= 10; i++) {
+        scroller.scrollTop = (scroller.scrollHeight / 11) * i;
+        const s = performance.now();
+        grid.renderWindow();
+        steps.push(performance.now() - s);
+      }
+      const scrollMs = steps.reduce((a, b) => a + b, 0) / steps.length;
+      handle.destroy();
+      host.replaceChildren();
+      const t4 = performance.now();
+      const grouped = render(host, {
+        type: "table",
+        data: rows,
+        columns,
+        height: 420,
+        groupBy: ["account", "city"],
+        columnMenu: false,
+      });
+      await grouped.ready;
+      const groupMs = performance.now() - t4;
+      grouped.destroy();
+      return { first, domRows, sortMs, filterMs, searchMs, scrollMs, groupMs };
+    }
+
+    async function run() {
+      const tbody = document.querySelector("#results tbody");
+      tbody.replaceChildren();
+      const out = [];
+      for (const n of [1000, 10000, 100000]) {
+        const samples = [];
+        for (let i = 0; i < 3; i++) samples.push(await once(n));
+        const med = (k) => median(samples.map((s) => s[k]));
+        const row = {
+          rows: n,
+          first: med("first"),
+          domRows: samples[0].domRows,
+          sort: med("sortMs"),
+          filter: med("filterMs"),
+          search: med("searchMs"),
+          scroll: med("scrollMs"),
+          group: med("groupMs"),
+          heap: heap(),
+        };
+        out.push(row);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${n.toLocaleString("tr-TR")}</td><td>${
+          row.first.toFixed(1)
+        }</td><td>${row.domRows}</td><td>${row.sort.toFixed(1)}</td><td>${
+          row.filter.toFixed(1)
+        }</td><td>${row.search.toFixed(1)}</td><td>${row.scroll.toFixed(2)}</td><td>${
+          row.group.toFixed(1)
+        }</td><td>${row.heap}</td>`;
+        tbody.append(tr);
+      }
+      window.__benchmark = {
+        userAgent: navigator.userAgent,
+        date: new Date().toISOString(),
+        results: out,
+      };
+      return out;
+    }
+    document.getElementById("run").addEventListener("click", run);
+    window.runBenchmark = run;
+    </script>
+  </body>
+</html>

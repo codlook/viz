@@ -1,0 +1,197 @@
+{
+  "generatedAt": "2026-12-24T20:08:39.275Z",
+  "files": {
+    "echarts/echarts.esm.min.mjs": {
+      "package": "echarts",
+      "version": "6.1.0",
+      "license": "Apache-2.0",
+      "source": "https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.esm.min.mjs",
+      "bytes": 1121654,
+      "sha256": "28515f26aa57f87eb1e4ed4eb446927eaf329b5f5e02b4bfd4b0264fea40d1da"
+    },
+    "echarts/LICENSE": {
+      "package": "echarts",
+      "version": "6.1.0",
+      "license": "Apache-2.0",
+      "source": "https://cdn.jsdelivr.net/npm/echarts@6.1.0/LICENSE",
+      "bytes": 11990,
+      "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+    },
+    "echarts/NOTICE": {
+      "package": "echarts",
+      "version": "6.1.0",
+      "license": "Apache-2.0",
+      "source": "https://cdn.jsdelivr.net/npm/echarts@6.1.0/NOTICE",
+      "bytes": 168,
+      "sha256": "d491d358344f842685c1b1585970999db65fe30ecf7ef3867af8814f4016c016"
+    },
+    "leaflet/leaflet-src.esm.js": {
+      "package": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet-src.esm.js",
+      "bytes": 424589,
+      "sha256": "39ee93464f11fe3847137e50c0dc8189f706c460e36989ea7871bf7d540f3306"
+    },
+    "leaflet/leaflet.css": {
+      "package": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",
+      "bytes": 14806,
+      "sha256": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6"
+    },
+    "leaflet/images/marker-icon.png": {
+      "package": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon.png",
+      "bytes": 1466,
+      "sha256": "574c3a5cca85f4114085b6841596d62f00d7c892c7b03f28cbfa301deb1dc437"
+    },
+    "leaflet/images/marker-icon-2x.png": {
+      "package": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+      "bytes": 2464,
+      "sha256": "00179c4c1ee830d3a108412ae0d294f55776cfeb085c60129a39aa6fc4ae2528"
+    },
+    "leaflet/images/marker-shadow.png": {
+      "package": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-shadow.png",
+      "bytes": 618,
+      "sha256": "264f5c640339f042dd729062cfc04c17f8ea0f29882b538e3848ed8f10edb4da"
+    },
+    "leaflet/images/layers.png": {
+      "package": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/layers.png",
+      "bytes": 696,
+      "sha256": "1dbbe9d028e292f36fcba8f8b3a28d5e8932754fc2215b9ac69e4cdecf5107c6"
+    },
+    "leaflet/images/layers-2x.png": {
+      "package": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/layers-2x.png",
+      "bytes": 1259,
+      "sha256": "066daca850d8ffbef007af00b06eac0015728dee279c51f3cb6c716df7c42edf"
+    },
+    "leaflet/LICENSE": {
+      "package": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/LICENSE",
+      "bytes": 1395,
+      "sha256": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb"
+    },
+    "leaflet.markercluster/leaflet.markercluster.js": {
+      "package": "leaflet.markercluster",
+      "version": "1.5.3",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js",
+      "bytes": 34136,
+      "sha256": "1e4e1d22972a3926f48598e0caf14e3fe7049835d428a344fed4f9e3665b3508"
+    },
+    "leaflet.markercluster/MarkerCluster.css": {
+      "package": "leaflet.markercluster",
+      "version": "1.5.3",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css",
+      "bytes": 872,
+      "sha256": "614dea0a98ff3f4ead74f04918f6b1d1b9ba435c25b5fc23b21a394d1e3e4d87"
+    },
+    "leaflet.markercluster/MarkerCluster.Default.css": {
+      "package": "leaflet.markercluster",
+      "version": "1.5.3",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css",
+      "bytes": 1287,
+      "sha256": "61258232d98d64dc2a7b1e02130d67421bc5b9bda5994eef70228ff97570c170"
+    },
+    "leaflet.markercluster/MIT-LICENCE.txt": {
+      "package": "leaflet.markercluster",
+      "version": "1.5.3",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/MIT-LICENCE.txt",
+      "bytes": 1052,
+      "sha256": "3133dacd38250bd1f524d8166cc60a016a382522e062fce143691c65bf5e4b3d"
+    },
+    "decimal.js/decimal.mjs": {
+      "package": "decimal.js",
+      "version": "10.6.0",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/decimal.js@10.6.0/decimal.mjs",
+      "bytes": 127787,
+      "sha256": "45e6ecc0a500fee6439acdf67ee2e9322aab57e6ea0409ef52993dedbba8cf19"
+    },
+    "decimal.js/LICENCE.md": {
+      "package": "decimal.js",
+      "version": "10.6.0",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/decimal.js@10.6.0/LICENCE.md",
+      "bytes": 1104,
+      "sha256": "3108b546bcff5d346923a82f48b2d252ca722f9088076db6d145f6b67757ad6c"
+    },
+    "exceljs/exceljs.min.js": {
+      "package": "exceljs",
+      "version": "4.4.0",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js",
+      "bytes": 947702,
+      "sha256": "7e49da68588e250dbb8bba190d2caa8ab3787cc0284bda1d8b2f805c4df742c9"
+    },
+    "exceljs/LICENSE": {
+      "package": "exceljs",
+      "version": "4.4.0",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/LICENSE",
+      "bytes": 1084,
+      "sha256": "2ed526b7e7c7681dc2347995b5036ddf73dc27d0539cdea59b6d4a72b63a57a0"
+    },
+    "pdfmake/pdfmake.min.js": {
+      "package": "pdfmake",
+      "version": "0.3.16",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/pdfmake@0.3.16/build/pdfmake.min.js",
+      "bytes": 896120,
+      "sha256": "28badb36711234eadc7b7e02fbf645de1a33ded496db18fb975fd82d888a35e4"
+    },
+    "pdfmake/vfs_fonts.js": {
+      "package": "pdfmake",
+      "version": "0.3.16",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/pdfmake@0.3.16/build/vfs_fonts.js",
+      "bytes": 854773,
+      "sha256": "f3db5ac36ce8c9a6a3f55d5d00c2a0e21a3d7698db149dff22f4e670ffcfd5c4"
+    },
+    "pdfmake/LICENSE": {
+      "package": "pdfmake",
+      "version": "0.3.16",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/pdfmake@0.3.16/LICENSE",
+      "bytes": 1113,
+      "sha256": "ab919430421c2e244dbb8694d70916eae16235b75c0ea07e9a6c67cd4265c954"
+    },
+    "turkey-geojson/tr-cities.json": {
+      "package": "alpers/Turkey-Maps-GeoJSON",
+      "version": "8bbe6554c83c45dbe3605b470d0948f499478dbc",
+      "license": "Apache-2.0",
+      "source": "https://cdn.jsdelivr.net/gh/alpers/Turkey-Maps-GeoJSON@8bbe6554c83c45dbe3605b470d0948f499478dbc/tr-cities.json",
+      "bytes": 241608,
+      "sha256": "8fe1cf3fbac8fab8a5fe7ebfc588dd01d62802ca994bf959f715c991a8382e11"
+    },
+    "turkey-geojson/LICENSE": {
+      "package": "alpers/Turkey-Maps-GeoJSON",
+      "version": "8bbe6554c83c45dbe3605b470d0948f499478dbc",
+      "license": "Apache-2.0",
+      "source": "https://cdn.jsdelivr.net/gh/alpers/Turkey-Maps-GeoJSON@8bbe6554c83c45dbe3605b470d0948f499478dbc/LICENSE",
+      "bytes": 11323,
+      "sha256": "6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a"
+    }
+  }
+}

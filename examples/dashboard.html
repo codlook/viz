@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LookChart – Dashboard Örneği</title>
+    <style>
+    body {
+      margin: 0;
+      font: 14px/1.5 system-ui, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    body.dark {
+      background: #0b1220;
+      color: #e2e8f0;
+    }
+    header {
+      padding: 12px 24px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    header h1 {
+      font-size: 16px;
+      margin: 0;
+    }
+    header button {
+      font: inherit;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      font-size: 13px;
+    }
+    header .right {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+    main {
+      padding: 16px 24px 32px;
+    }
+    .lc-root {
+      padding: 12px;
+      border-radius: 10px;
+    }
+    p.note {
+      margin: 0 0 10px;
+      color: #64748b;
+      font-size: 13px;
+    }
+    pre#log {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      max-height: 160px;
+      overflow: auto;
+      margin: 16px 0 0;
+    }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>LookChart dashboard</h1>
+      <span id="count"></span>
+      <div class="right">
+        <button id="add">Bileşen ekle</button>
+        <button id="toggle">Koyu tema</button>
+      </div>
+    </header>
+    <main>
+      <p class="note">
+        Tüm veriler bu geliştirme sunucusunun sahte API'sinden gelir: <code>/api/sales</code> (REST, 5 sayfa × 500 satır),
+        <code>/api/sales/summary</code> (sunucu tarafı filtreli özet), <code>/graphql</code> (bölgeler) ve <code>/ws/ticks</code> (canlı fiyat akışı).
+        Üstteki filtreler tüm bileşenleri etkiler; grafik çubuğuna tıklamak çapraz filtre uygular. "Düzenle" ile sürükleyip boyutlandırın;
+        yerleşim <code>localStorage</code>'a kaydedilir.
+      </p>
+      <div id="dash"></div>
+      <pre id="log"></pre>
+    </main>
+    <script type="module">
+    import { render } from "../src/index.js";
+
+    const log = document.getElementById("log");
+    const say = (msg) => {
+      log.textContent = `${new Date().toLocaleTimeString("tr-TR")}  ${msg}\n${log.textContent}`.split(
+        "\n",
+      ).slice(0, 40).join("\n");
+    };
+
+    const spec = {
+      type: "dashboard",
+      id: "satis-panosu",
+      title: "Satış panosu 2026",
+      columns: 12,
+      rowHeight: 64,
+      gap: 12,
+      editable: false,
+      storage: { key: "ornek-satis" },
+      refresh: 60000,
+      datasources: {
+        sales: {
+          type: "rest",
+          url: "/api/sales",
+          pagination: { mode: "all", pageSize: 500 },
+          mapping: { items: "data.items", total: "data.total" },
+          cache: 30000,
+        },
+        regionSummary: {
+          type: "rest",
+          url: "/api/sales/summary",
+          params: {
+            by: "region",
+            start: "{{ filters.dateFrom }}",
+            end: "{{ filters.dateTo }}",
+            category: "{{ filters.category }}",
+          },
+          mapping: { items: "data" },
+        },
+        gqlRegions: {
+          type: "graphql",
+          url: "/graphql",
+          query: "query Regions($year: Int) { regions(year: $year) { region total count } }",
+          variables: { year: 2026 },
+        },
+        ticks: {
+          type: "websocket",
+          url: "/ws/ticks",
+          mode: "upsert",
+          key: "symbol",
+          mapping: { items: "items" },
+          throttle: 250,
+        },
+      },
+      filters: [
+        { field: "date", label: "Tarih", type: "daterange", default: "thisYear" },
+        { field: "region", label: "Bölge", optionsFrom: { datasource: "sales", field: "region" } },
+        { field: "channel", label: "Kanal", type: "multiselect", options: ["Mağaza", "Web", "Bayi"] },
+        {
+          field: "category",
+          label: "Kategori",
+          optionsFrom: { datasource: "sales", field: "category" },
+        },
+        { field: "minAmount", label: "Min. tutar", type: "number", op: "gte", width: 110 },
+      ],
+      templates: {
+        kpi: {
+          w: 3,
+          h: 2,
+          component: {
+            type: "stat",
+            datasource: "sales",
+            field: "{{ tpl.field }}",
+            fn: "{{ tpl.fn }}",
+            label: "{{ tpl.label }}",
+            format: "{{ tpl.format }}",
+          },
+        },
+      },
+      pages: [
+        {
+          id: "ozet",
+          title: "Özet",
+          widgets: [
+            {
+              id: "ciro",
+              template: "kpi",
+              with: { field: "amount", fn: "sum", label: "Ciro", format: "currency" },
+              x: 0,
+              y: 0,
+            },
+            {
+              id: "adet",
+              template: "kpi",
+              with: { field: "qty", fn: "sum", label: "Adet", format: "integer" },
+              x: 3,
+              y: 0,
+            },
+            {
+              id: "ort",
+              template: "kpi",
+              with: { field: "amount", fn: "avg", label: "Ortalama sepet", format: "currency" },
+              x: 6,
+              y: 0,
+            },
+            {
+              id: "islem",
+              template: "kpi",
+              with: { field: "id", fn: "count", label: "İşlem", format: "integer" },
+              x: 9,
+              y: 0,
+            },
+            {
+              id: "aylik",
+              title: "Aylık ciro",
+              x: 0,
+              y: 2,
+              w: 8,
+              h: 5,
+              component: {
+                type: "chart",
+                chart: "line",
+                datasource: "sales",
+                computed: [{ field: "month", expr: "substring(date, 0, 7)" }],
+                groupBy: "month",
+                aggregates: [{ field: "amount", fn: "sum", as: "amount" }],
+                xField: "month",
+                yField: "amount",
+                smooth: true,
+                area: true,
+                format: "currency",
+              },
+            },
+            {
+              id: "bolge",
+              title: "Bölgeye göre ciro (tıkla: çapraz filtre)",
+              x: 8,
+              y: 2,
+              w: 4,
+              h: 5,
+              component: {
+                type: "chart",
+                chart: "bar",
+                datasource: "sales",
+                groupBy: "region",
+                aggregates: [{ field: "amount", fn: "sum", as: "amount" }],
+                sort: "-amount",
+                xField: "region",
+                yField: "amount",
+                horizontal: true,
+                format: "currency",
+              },
+            },
+            {
+              id: "kanal",
+              title: "Kanal payı",
+              x: 0,
+              y: 7,
+              w: 4,
+              h: 4,
+              component: {
+                type: "chart",
+                chart: "donut",
+                datasource: "sales",
+                groupBy: "channel",
+                aggregates: [{ field: "amount", fn: "sum", as: "amount" }],
+                xField: "channel",
+                yField: "amount",
+                format: "currency",
+              },
+            },
+            {
+              id: "sunucu-ozet",
+              title: "Sunucu tarafı özet (tarih/kategori parametre olarak gider)",
+              x: 4,
+              y: 7,
+              w: 4,
+              h: 4,
+              component: {
+                type: "table",
+                datasource: "regionSummary",
+                columns: [
+                  { field: "region", header: "Bölge" },
+                  { field: "amount", header: "Ciro", type: "currency", aggregate: "sum" },
+                  { field: "count", header: "İşlem", type: "integer", aggregate: "sum" },
+                ],
+                totals: true,
+                height: 200,
+              },
+            },
+            {
+              id: "gql",
+              title: "GraphQL: bölgeler",
+              x: 8,
+              y: 7,
+              w: 4,
+              h: 4,
+              applyFilters: false,
+              component: {
+                type: "chart",
+                chart: "bar",
+                datasource: "gqlRegions",
+                xField: "region",
+                yField: "count",
+              },
+            },
+            {
+              id: "liste",
+              title: "Son satışlar",
+              x: 0,
+              y: 11,
+              w: 12,
+              h: 6,
+              component: {
+                type: "table",
+                datasource: "sales",
+                sort: "-date",
+                pagination: { pageSize: 25 },
+                searchable: true,
+                columns: [
+                  { field: "date", header: "Tarih", type: "date" },
+                  { field: "region", header: "Bölge" },
+                  { field: "city", header: "Şehir" },
+                  { field: "category", header: "Kategori" },
+                  { field: "channel", header: "Kanal" },
+                  { field: "customer", header: "Müşteri" },
+                  { field: "qty", header: "Adet", type: "integer" },
+                  { field: "amount", header: "Tutar", type: "currency", aggregate: "sum" },
+                ],
+              },
+            },
+          ],
+        },
+        {
+          id: "canli",
+          title: "Canlı",
+          widgets: [
+            {
+              id: "ticks",
+              title: "Fiyat akışı (WebSocket, upsert)",
+              x: 0,
+              y: 0,
+              w: 7,
+              h: 6,
+              applyFilters: false,
+              component: {
+                type: "table",
+                datasource: "ticks",
+                sort: "symbol",
+                columns: [
+                  { field: "symbol", header: "Sembol" },
+                  {
+                    field: "price",
+                    header: "Fiyat",
+                    type: "number",
+                    format: { style: "decimal", minimumFractionDigits: 2 },
+                  },
+                  { field: "change", header: "Değişim", type: "number" },
+                  { field: "volume", header: "Hacim", type: "integer" },
+                  { field: "at", header: "Zaman", type: "datetime" },
+                ],
+                height: 320,
+              },
+            },
+            {
+              id: "tick-kpi",
+              x: 7,
+              y: 0,
+              w: 5,
+              h: 2,
+              applyFilters: false,
+              component: {
+                type: "stat",
+                datasource: "ticks",
+                label: "Toplam hacim (son mesajlar)",
+                field: "volume",
+                fn: "sum",
+                format: "integer",
+              },
+            },
+            {
+              id: "tick-chart",
+              title: "Anlık fiyatlar",
+              x: 7,
+              y: 2,
+              w: 5,
+              h: 4,
+              applyFilters: false,
+              component: {
+                type: "chart",
+                chart: "bar",
+                datasource: "ticks",
+                xField: "symbol",
+                yField: "price",
+                animation: false,
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    const t0 = performance.now();
+    const handle = render("#dash", spec, {
+      theme: "light",
+      onError: (err) => say(`HATA ${err.code}: ${err.message}`),
+    });
+    handle.on("filters", (f) => say(`filtre → ${JSON.stringify(f)}`));
+    handle.on("layout", (e) => say(`yerleşim (${e.reason}) sayfa=${e.page}`));
+    handle.on("select", (e) => say(`çapraz filtre: ${e.field} = ${e.value ?? "∅"}`));
+    handle.on("retry", (e) => say(`yeniden deneme #${e.attempt} ${e.url}`));
+    handle.on("live", (e) => say(`canlı: ${e.state}`));
+    handle.ready.then(() => {
+      document.getElementById("count").textContent = `${Math.round(performance.now() - t0)} ms`;
+      say("pano hazır");
+    });
+    window.dashboard = handle;
+
+    let extra = 0;
+    document.getElementById("add").addEventListener("click", () => {
+      extra++;
+      handle.instance.addWidget({
+        id: `ek-${extra}`,
+        title: `Ek bileşen ${extra}`,
+        w: 4,
+        h: 2,
+        component: {
+          type: "stat",
+          datasource: "sales",
+          field: "amount",
+          fn: "max",
+          label: "En yüksek tutar",
+          format: "currency",
+        },
+      });
+    });
+    document.getElementById("toggle").addEventListener("click", () => {
+      const dark = document.body.classList.toggle("dark");
+      document.getElementById("toggle").textContent = dark ? "Açık tema" : "Koyu tema";
+      handle.update({ theme: dark ? "dark" : "light" });
+    });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>LookChart – Grafik Benchmark</title>
+    <style>
+    body {
+      font: 14px/1.5 system-ui, sans-serif;
+      margin: 24px;
+      color: #0f172a;
+    }
+    table {
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    td,
+    th {
+      border: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      text-align: right;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    #host {
+      width: 900px;
+      height: 360px;
+    }
+    button {
+      padding: 6px 12px;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Grafik benchmark (gerçek ölçüm)</h1>
+    <p>Her senaryo 3 kez çalıştırılır; medyan raporlanır. Option = buildOption süresi; Render = render() çağrısından ready olana kadar (ECharts setOption dahil); Paint = tüm tuvalin zorunlu tam çizimi (getDataURL). rAF tabanlı ölçüm kullanılmaz, çünkü arka plandaki sekmelerde kareler 1 sn'ye kısılır.</p>
+    <button id="run">Çalıştır</button>
+    <table id="results">
+      <thead>
+        <tr>
+          <th>Senaryo</th>
+          <th>Satır</th>
+          <th>Option (ms)</th>
+          <th>Render→ready (ms)</th>
+          <th>Paint (ms)</th>
+          <th>Toplam (ms)</th>
+          <th>JS heap (MB)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="host"></div>
+    <script type="module">
+    import { render } from "../src/index.js";
+    import { buildOption } from "../src/charts/option-builder.js";
+    import { lightTheme } from "../src/core/theme.js";
+    import { getECharts } from "../src/charts/component.js";
+
+    const heap =
+      () => (performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(1) : "n/a");
+    const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+
+    function makeRows(n) {
+      const out = new Array(n);
+      for (let i = 0; i < n; i++) {
+        out[i] = {
+          x: i,
+          y: Math.round(1000 + Math.sin(i / 50) * 400 + (i % 13) * 7),
+          cat: `c${i % 20}`,
+        };
+      }
+      return out;
+    }
+
+    const scenarios = [
+      { name: "line 1.000", rows: 1000, spec: { chart: "line", xField: "x", yField: "y" } },
+      { name: "line 10.000", rows: 10000, spec: { chart: "line", xField: "x", yField: "y" } },
+      { name: "line 100.000", rows: 100000, spec: { chart: "line", xField: "x", yField: "y" } },
+      {
+        name: "line 100.000 (kategori ekseni)",
+        rows: 100000,
+        spec: { chart: "line", xField: "x", yField: "y", xAxisType: "category" },
+      },
+      { name: "bar 10.000", rows: 10000, spec: { chart: "bar", xField: "x", yField: "y" } },
+      { name: "scatter 10.000", rows: 10000, spec: { chart: "scatter", xField: "x", yField: "y" } },
+      { name: "scatter 100.000", rows: 100000, spec: { chart: "scatter", xField: "x", yField: "y" } },
+      {
+        name: "stacked column 20 seri x 500",
+        rows: 10000,
+        spec: { chart: "column", xField: "x", yField: "y", seriesField: "cat", stacked: true },
+      },
+    ];
+
+    async function run() {
+      const tbody = document.querySelector("#results tbody");
+      tbody.replaceChildren();
+      const out = [];
+      for (const s of scenarios) {
+        const rows = makeRows(s.rows);
+        const optionMs = [], renderMs = [], paintMs = [], totalMs = [];
+        for (let i = 0; i < 3; i++) {
+          const host = document.getElementById("host");
+          host.replaceChildren();
+          const t0 = performance.now();
+          buildOption({ ...s.spec }, rows, { theme: lightTheme, locale: "tr-TR" });
+          const t1 = performance.now();
+          const handle = render(host, {
+            type: "chart",
+            animation: false,
+            legend: false,
+            ...s.spec,
+            data: rows,
+          });
+          await handle.ready;
+          const t2 = performance.now();
+          const inst = getECharts().getInstanceByDom(host.querySelector(".lc-chart-canvas"));
+          inst.getDataURL({ type: "png", pixelRatio: 1 });
+          const t3 = performance.now();
+          optionMs.push(t1 - t0);
+          renderMs.push(t2 - t1);
+          paintMs.push(t3 - t2);
+          totalMs.push(t3 - t0);
+          handle.destroy();
+        }
+        const row = {
+          name: s.name,
+          rows: s.rows,
+          option: median(optionMs),
+          render: median(renderMs),
+          paint: median(paintMs),
+          total: median(totalMs),
+          heap: heap(),
+        };
+        out.push(row);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${row.name}</td><td>${row.rows.toLocaleString("tr-TR")}</td><td>${
+          row.option.toFixed(1)
+        }</td><td>${row.render.toFixed(1)}</td><td>${row.paint.toFixed(1)}</td><td>${
+          row.total.toFixed(1)
+        }</td><td>${row.heap}</td>`;
+        tbody.append(tr);
+      }
+      window.__benchmark = {
+        userAgent: navigator.userAgent,
+        date: new Date().toISOString(),
+        results: out,
+      };
+      console.log(JSON.stringify(window.__benchmark, null, 2));
+      return out;
+    }
+    document.getElementById("run").addEventListener("click", run);
+    window.runBenchmark = run;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+benchmarks/results/*.json
+!benchmarks/results/.gitkeep
+!benchmarks/results/2026-12-25.json
+.coverage/
+/dist/
+/release/

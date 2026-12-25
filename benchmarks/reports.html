@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>LookChart – Rapor Benchmark</title>
+    <style>
+    body {
+      font: 14px/1.5 system-ui, sans-serif;
+      margin: 24px;
+      color: #0f172a;
+    }
+    table {
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    td,
+    th {
+      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      text-align: right;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    #stage {
+      position: absolute;
+      left: -10000px;
+      width: 900px;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Rapor motoru benchmark (gerçek ölçüm)</h1>
+    <p>Gruplu tablo + 3 KPI içeren rapor; satır sayısına göre: ekran render (render → ready), model oluşturma, HTML export, PDF (pdfmake), XLSX (ExcelJS). Tek koşum (export kütüphaneleri ilk yüklemede ısınır; 1.000 satır iki kez ölçülür).</p>
+    <button id="run">Çalıştır</button>
+    <table id="out">
+      <thead>
+        <tr>
+          <th>Satır</th>
+          <th>Render (ms)</th>
+          <th>Model (ms)</th>
+          <th>HTML (ms)</th>
+          <th>HTML (KB)</th>
+          <th>PDF (ms)</th>
+          <th>PDF (KB)</th>
+          <th>XLSX (ms)</th>
+          <th>XLSX (KB)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="stage"></div>
+    <script type="module">
+    import { render } from "../src/index.js";
+
+    let seed = 5;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const accounts = Array.from({ length: 30 }, (_, i) => `Cari ${i + 1}`);
+    const rows = (n) =>
+      Array.from({ length: n }, (_, i) => ({
+        date: new Date(2026, i % 12, 1 + (i % 28)),
+        doc: `FT-${10000 + i}`,
+        account: accounts[i % accounts.length],
+        description: `Hareket ${i}`,
+        debit: rnd() < 0.5 ? Math.round(rnd() * 900000) / 100 : null,
+        credit: rnd() < 0.5 ? Math.round(rnd() * 900000) / 100 : null,
+      }));
+    const spec = (data) => ({
+      type: "report",
+      title: "Benchmark raporu",
+      date: "2026-12-24",
+      company: { name: "LookChart" },
+      data,
+      footer: { right: "Sayfa {{ page }} / {{ pages }}" },
+      components: [
+        {
+          type: "row",
+          components: [
+            { type: "stat", title: "Borç", field: "debit", fn: "sum", format: "currency" },
+            { type: "stat", title: "Alacak", field: "credit", fn: "sum", format: "currency" },
+            { type: "stat", title: "Belge", field: "doc", fn: "count", format: "integer" },
+          ],
+        },
+        {
+          type: "table",
+          groupBy: [{ field: "account" }],
+          showTotals: true,
+          columns: [
+            { field: "date", header: "Tarih", type: "date" },
+            { field: "doc", header: "Belge" },
+            { field: "account", header: "Cari" },
+            { field: "description", header: "Açıklama" },
+            { field: "debit", header: "Borç", type: "debit" },
+            { field: "credit", header: "Alacak", type: "credit" },
+          ],
+        },
+      ],
+    });
+    const stage = document.getElementById("stage");
+    window.runBenchmark = async function () {
+      const results = [];
+      for (const n of [1000, 1000, 5000, 10000]) {
+        stage.replaceChildren();
+        const t0 = performance.now();
+        const handle = render(stage, spec(rows(n)));
+        await handle.ready;
+        const renderMs = performance.now() - t0;
+        const t1 = performance.now();
+        const model = await handle.export("model");
+        const modelMs = performance.now() - t1;
+        const t2 = performance.now();
+        const html = await handle.export("html");
+        const htmlMs = performance.now() - t2;
+        const t3 = performance.now();
+        const pdf = await handle.export("pdf");
+        const pdfMs = performance.now() - t3;
+        const t4 = performance.now();
+        const xlsx = await handle.export("xlsx");
+        const xlsxMs = performance.now() - t4;
+        handle.destroy();
+        results.push({
+          rows: n,
+          renderMs,
+          modelMs,
+          htmlMs,
+          htmlKb: html.size / 1024,
+          pdfMs,
+          pdfKb: pdf.size / 1024,
+          xlsxMs,
+          xlsxKb: xlsx.size / 1024,
+          modelKb: model.length / 1024,
+        });
+      }
+      const tbody = document.querySelector("#out tbody");
+      tbody.replaceChildren();
+      for (const r of results) {
+        const tr = document.createElement("tr");
+        for (
+          const v of [
+            r.rows,
+            r.renderMs,
+            r.modelMs,
+            r.htmlMs,
+            r.htmlKb,
+            r.pdfMs,
+            r.pdfKb,
+            r.xlsxMs,
+            r.xlsxKb,
+          ]
+        ) {
+          const td = document.createElement("td");
+          td.textContent = Number.isInteger(v) ? String(v) : v.toFixed(1);
+          tr.append(td);
+        }
+        tbody.append(tr);
+      }
+      return results;
+    };
+    document.getElementById("run").addEventListener("click", () => window.runBenchmark());
+    </script>
+  </body>
+</html>

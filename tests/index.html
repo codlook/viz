@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>LookChart – Tarayıcı Testleri</title>
+    <link rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%232563eb%27/%3E%3C/svg%3E" />
+    <style>
+    body {
+      font: 14px/1.5 system-ui, sans-serif;
+      margin: 24px;
+      color: #0f172a;
+    }
+    h1 {
+      font-size: 20px;
+    }
+    .pass {
+      color: #15803d;
+    }
+    .fail {
+      color: #b91c1c;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      padding: 2px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    pre {
+      background: #fef2f2;
+      padding: 8px;
+      overflow: auto;
+      font-size: 12px;
+    }
+    #sandbox {
+      position: absolute;
+      left: -10000px;
+      top: 0;
+      width: 800px;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>LookChart tarayıcı testleri</h1>
+    <p>Aynı test dosyaları <code>deno task test</code> ile de çalışır; burada DOM gerektiren testler de koşar.</p>
+    <div id="report">
+      <p id="status">Yükleniyor…</p>
+    </div>
+    <div id="sandbox"></div>
+    <script type="module">
+    import { runInBrowser, setCurrentFile } from "./harness.js";
+    import { TEST_FILES } from "./manifest.js";
+    for (const file of TEST_FILES) {
+      setCurrentFile(file.replace("./", ""));
+      await import(file);
+    }
+    document.getElementById("status").remove();
+    await runInBrowser(document.getElementById("report"));
+    </script>
+  </body>
+</html>

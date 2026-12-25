@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lookchart-static",
+      "runtimeExecutable": "C:\\Users\\Huawei\\AppData\\Local\\Microsoft\\WinGet\\Packages\\DenoLand.Deno_Microsoft.Winget.Source_8wekyb3d8bbwe\\deno.exe",
+      "runtimeArgs": ["run", "--allow-net", "--allow-read", "scripts/serve.js", "4173"],
+      "port": 4173
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>LookChart – Veri Hattı Benchmark</title>
+    <style>
+    body {
+      font: 14px/1.5 system-ui, sans-serif;
+      margin: 24px;
+      color: #0f172a;
+    }
+    table.results {
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    .results td,
+    .results th {
+      border: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      text-align: right;
+    }
+    .results th:first-child,
+    .results td:first-child {
+      text-align: left;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Veri hattı benchmark (gerçek ölçüm)</h1>
+    <p>
+      Saf veri hattı (<code>compute → filter → search → sort → group/aggregate</code>) 100.000 ve
+      1.000.000 satır üzerinde; DOM yok. Değerler 3 tekrarın medyanı, bellek Chromium
+      <code>performance.memory</code> farkı. Konsolda <code>await runBenchmark()</code>.
+    </p>
+    <button id="run">Çalıştır</button>
+    <table class="results" id="results">
+      <thead>
+        <tr>
+          <th>Senaryo</th>
+          <th>Satır</th>
+          <th>Süre (ms)</th>
+          <th>Sonuç</th>
+          <th>Heap Δ (MB)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <script type="module">
+    import { aggregate, compute, filter, group, runPipeline, search, sort } from "../src/index.js";
+
+    const tbody = document.querySelector("#results tbody");
+    const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    const heapMb = () => (performance.memory ? performance.memory.usedJSHeapSize / 1048576 : NaN);
+    const accounts = ["Acme", "Beta", "Ceta", "Delta", "Efe", "Fırat", "Gama", "Hera"];
+    const cities = ["İstanbul", "Ankara", "İzmir", "Bursa", "Antalya"];
+    let seed = 11;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    function makeRows(n) {
+      const out = new Array(n);
+      for (let i = 0; i < n; i++) {
+        out[i] = {
+          id: i + 1,
+          date: `2026-${String(1 + (i % 12)).padStart(2, "0")}-${
+            String(1 + (i % 28)).padStart(2, "0")
+          }`,
+          account: accounts[i % 8],
+          city: cities[Math.floor(rnd() * 5)],
+          description: `Hareket ${i}`,
+          amount: Math.round(rnd() * 1000000) / 100,
+          qty: 1 + Math.floor(rnd() * 20),
+          paid: rnd() < 0.6,
+        };
+      }
+      return out;
+    }
+
+    /** Runs `fn` 3 times; returns median ms, last result summary and heap delta of the last run. */
+    function measure(name, n, fn, summarize) {
+      const times = [];
+      let result;
+      let heapDelta = NaN;
+      for (let i = 0; i < 3; i++) {
+        const h0 = heapMb();
+        const t0 = performance.now();
+        result = fn();
+        times.push(performance.now() - t0);
+        heapDelta = heapMb() - h0;
+      }
+      const row = {
+        scenario: name,
+        rows: n,
+        ms: median(times),
+        result: summarize(result),
+        heapMb: heapDelta,
+      };
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${row.scenario}</td><td>${n.toLocaleString("tr-TR")}</td><td>${
+        row.ms.toFixed(1)
+      }</td><td>${row.result}</td><td>${Number.isNaN(row.heapMb) ? "n/a" : row.heapMb.toFixed(1)}</td>`;
+      tbody.append(tr);
+      result = null;
+      return row;
+    }
+
+    const computed = [
+      { field: "total", expr: "amount * qty" },
+      { field: "size", expr: "qty > 10 ? 'büyük' : 'küçük'" },
+    ];
+    const aggregates = [
+      { field: "amount", fn: "sum", as: "amount" },
+      { field: "amount", fn: "avg", as: "avg" },
+      { fn: "count", as: "n" },
+    ];
+
+    async function scenarios(n) {
+      const rows = makeRows(n);
+      const out = [];
+      out.push(
+        measure(
+          "compute (2 alan, ifade)",
+          n,
+          () => compute(rows, computed),
+          (r) => r.length + " satır",
+        ),
+      );
+      out.push(
+        measure(
+          "filter (alan, gte)",
+          n,
+          () => filter(rows, { field: "amount", op: "gte", value: 5000 }),
+          (r) => r.length + " satır",
+        ),
+      );
+      out.push(
+        measure(
+          "filter (ifade && ==)",
+          n,
+          () => filter(rows, { expr: "amount > 5000 && city == 'İzmir'" }),
+          (r) => r.length + " satır",
+        ),
+      );
+      out.push(
+        measure(
+          "filter (in, 3 değer)",
+          n,
+          () => filter(rows, { field: "account", op: "in", value: ["Acme", "Efe", "Hera"] }),
+          (r) => r.length + " satır",
+        ),
+      );
+      out.push(
+        measure("search (tüm alanlar)", n, () => search(rows, "ankara"), (r) => r.length + " satır"),
+      );
+      out.push(
+        measure(
+          "sort (sayı, desc)",
+          n,
+          () => sort(rows, { field: "amount", dir: "desc" }),
+          (r) => r[0].amount,
+        ),
+      );
+      out.push(
+        measure(
+          "sort (metin tr, 2 kolon)",
+          n,
+          () => sort(rows, [{ field: "city" }, { field: "account" }]),
+          (r) => r[0].city,
+        ),
+      );
+      out.push(
+        measure(
+          "group 2 seviye + sum/avg/count",
+          n,
+          () => group(rows, ["city", "account"], aggregates),
+          (r) => r.length + " grup",
+        ),
+      );
+      out.push(
+        measure(
+          "aggregate (sum/avg/count)",
+          n,
+          () => aggregate(rows, aggregates),
+          (r) => Math.round(r.amount),
+        ),
+      );
+      out.push(
+        measure("runPipeline (compute+filter+sort+group+totals)", n, () =>
+          runPipeline(rows, {
+            computed,
+            filters: [{ field: "paid", op: "isTrue" }],
+            sort: "-total",
+            groupBy: "city",
+            aggregates: [{ field: "total", fn: "sum", as: "total" }],
+          }), (r) => `${r.rows.length} satır / ${r.groups.length} grup`),
+      );
+      await new Promise((r) => setTimeout(r, 0));
+      return out;
+    }
+
+    window.runBenchmark = async function () {
+      tbody.replaceChildren();
+      const results = [];
+      for (const n of [100000, 1000000]) results.push(...(await scenarios(n)));
+      // Exact decimal aggregation: the finance module swaps sum/avg for Decimal versions.
+      await import("../src/finance/index.js");
+      const rows = makeRows(1000000);
+      results.push(
+        measure(
+          "aggregate sum/avg (Decimal, finance yüklü)",
+          1000000,
+          () => aggregate(rows, aggregates),
+          (r) => String(r.amount),
+        ),
+      );
+      results.push(
+        measure(
+          "group 2 seviye (Decimal, finance yüklü)",
+          1000000,
+          () => group(rows, ["city", "account"], aggregates),
+          (r) => r.length + " grup",
+        ),
+      );
+      window.__benchmark = { userAgent: navigator.userAgent, date: new Date().toISOString(), results };
+      console.log(JSON.stringify(window.__benchmark, null, 2));
+      return results;
+    };
+    document.getElementById("run").addEventListener("click", () => window.runBenchmark());
+    </script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verify tag matches package version
+        run: |
+          VERSION=$(deno eval 'console.log(JSON.parse(Deno.readTextFileSync("package.json")).version)')
+          test "v$VERSION" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != v$VERSION"; exit 1; }
+      - run: deno task ci
+      - run: deno task test:browser
+      - run: deno task audit
+      - run: deno task build
+      - run: deno task release:check
+      - run: deno task pack
+      - name: Zip dist (CDN / self-hosting)
+        run: cd dist && zip -qr ../release/lookchart-dist-${GITHUB_REF_NAME}.zip . && cd ..
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release/*.tgz release/*.zip dist/integrity.json \
+            --title "LookChart ${GITHUB_REF_NAME}" --notes-file RELEASE-NOTES.md

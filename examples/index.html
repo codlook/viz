@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LookChart – Örnekler</title>
+    <link rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%232563eb%27/%3E%3C/svg%3E" />
+    <style>
+    body {
+      margin: 0;
+      font: 14px/1.5 system-ui, sans-serif;
+      background: #f1f5f9;
+    }
+    header {
+      padding: 16px 24px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+    header button {
+      margin-left: auto;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      cursor: pointer;
+    }
+    main {
+      padding: 24px;
+      display: grid;
+      gap: 24px;
+    }
+    section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15,23,42,.08);
+    }
+    section h2 {
+      font-size: 15px;
+      margin: 0 0 12px;
+      color: #334155;
+    }
+    .lc-root {
+      padding: 16px;
+      border-radius: 8px;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      overflow: auto;
+      font-size: 12px;
+    }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>LookChart örnekleri</h1>
+      <span>Core Engine: stat, text, html, row, column</span>
+      <button id="toggle">Koyu tema</button>
+    </header>
+    <main>
+      <section>
+        <h2>Örnek 1 – Finans KPI satırı (JSON tanımı)</h2>
+        <div id="kpis"></div>
+      </section>
+      <section>
+        <h2>Örnek 2 – Hesaplanmış alanlar, filtre ve ifade şablonları</h2>
+        <div id="computed"></div>
+        <pre id="spec"></pre>
+      </section>
+    </main>
+    <script type="module">
+    import { render } from "../src/index.js";
+
+    const transactions = [
+      { date: "2026-01-05", customer: "Acme A.Ş.", debit: 12500, credit: 0, due: "2026-02-05" },
+      { date: "2026-01-12", customer: "Beta Ltd.", debit: 0, credit: 8200, due: null },
+      { date: "2026-02-02", customer: "Acme A.Ş.", debit: 4300.75, credit: 0, due: "2026-03-02" },
+      { date: "2026-02-18", customer: "Çelik San.", debit: 9800, credit: 2500, due: "2026-03-18" },
+      { date: "2026-03-01", customer: "Delta Tic.", debit: 0, credit: 15000, due: null },
+      { date: "2026-03-09", customer: "Beta Ltd.", debit: 6200, credit: 0, due: "2026-04-09" },
+    ];
+
+    const kpiSpec = {
+      type: "row",
+      title: "Mart 2026 – Özet",
+      data: transactions,
+      components: [
+        {
+          type: "stat",
+          title: "Toplam Borç",
+          field: "debit",
+          format: { type: "currency", currency: "TRY" },
+          compare: { value: 30000, label: "hedef" },
+        },
+        {
+          type: "stat",
+          title: "Toplam Alacak",
+          field: "credit",
+          format: "currency:TRY",
+          compare: { value: 20000, label: "önceki dönem" },
+        },
+        {
+          type: "stat",
+          title: "Bakiye",
+          expr: "sum(rows, 'debit') - sum(rows, 'credit')",
+          format: { type: "currency", currency: "TRY", negative: "parentheses" },
+          colorBySign: true,
+          label: "borç − alacak",
+        },
+        {
+          type: "stat",
+          title: "İşlem",
+          fn: "count",
+          format: "integer",
+          label: "{{ countDistinct(rows, 'customer') }} müşteri",
+        },
+      ],
+    };
+
+    const computedSpec = {
+      type: "column",
+      data: transactions,
+      computed: [
+        { field: "net", expr: "debit - credit" },
+        { field: "overdueDays", expr: "due ? daysBetween(due, '2026-03-31') : null" },
+      ],
+      filters: { field: "net", op: "gt", value: 0 },
+      sort: "-net",
+      aggregates: [{ field: "net", fn: "sum" }, { fn: "count" }],
+      components: [
+        {
+          type: "text",
+          as: "h3",
+          text:
+            "{{ totals.count }} borçlu işlem, toplam net {{ format(totals.sum_net, 'currency:TRY') }}",
+        },
+        {
+          type: "text",
+          text:
+            "En yüksek: {{ first(rows, 'customer') }} – {{ format(first(rows, 'net'), 'currency:TRY') }} ({{ first(rows, 'overdueDays') }} gün gecikme)",
+        },
+        {
+          type: "html",
+          html:
+            "<p>HTML bileşeni <b>temizlenir</b>: <scr\u0069pt>alert(1)</scr\u0069pt><a href='javascript:alert(1)'>zararlı bağlantı</a> kaldırılır, <a href='https://example.com' target='_blank'>güvenli bağlantı</a> kalır.</p>",
+        },
+      ],
+    };
+
+    let theme = "light";
+    let handles = [];
+    function draw() {
+      for (const h of handles) h.destroy();
+      handles = [
+        render("#kpis", { ...kpiSpec, theme }, { onError: (e) => console.error(e) }),
+        render("#computed", { ...computedSpec, theme }),
+      ];
+    }
+    draw();
+    document.getElementById("spec").textContent = JSON.stringify(kpiSpec.components[2], null, 2);
+    document.getElementById("toggle").addEventListener("click", (e) => {
+      theme = theme === "light" ? "dark" : "light";
+      e.target.textContent = theme === "light" ? "Koyu tema" : "Açık tema";
+      draw();
+    });
+    </script>
+  </body>
+</html>

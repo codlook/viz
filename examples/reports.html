@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LookChart – Rapor Motoru Örnekleri</title>
+    <style>
+    body {
+      margin: 0;
+      font: 14px/1.5 system-ui, sans-serif;
+      background: #e2e8f0;
+    }
+    header {
+      padding: 12px 24px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    header h1 {
+      font-size: 16px;
+      margin: 0;
+    }
+    header select,
+    header button {
+      font: inherit;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+    }
+    header .spacer {
+      margin-left: auto;
+    }
+    main {
+      padding: 24px;
+    }
+    .lc-root {
+      border-radius: 4px;
+    }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>LookChart rapor motoru</h1>
+      <select id="pick"></select>
+      <label><input type="checkbox" id="preview" checked /> Sayfa önizleme</label>
+      <span id="status" class="spacer"></span>
+      <button id="toggle">Koyu tema</button>
+    </header>
+    <main id="host"></main>
+    <script type="module">
+    import { render } from "../src/index.js";
+    import * as fin from "../src/finance/index.js";
+    import { templates } from "../src/reports/index.js";
+
+    const accounts = ["Acme Tekstil", "Beta Lojistik", "Ceta Gıda", "Delta Yazılım", "Efe Metal"];
+    const products = ["Kumaş", "Nakliye", "Un", "Lisans", "Çelik"];
+    let seed = 3;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const pad = (n) => String(n).padStart(2, "0");
+    const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const money = (max) => (Math.round(rnd() * max * 100) / 100).toFixed(2);
+
+    const ledger = Array.from({ length: 40 }, (_, i) => {
+      const d = new Date(2026, Math.floor(i / 14), 1 + (i * 2) % 28);
+      const debit = rnd() < 0.55 ? money(9000) : null;
+      return {
+        date: iso(d),
+        doc: `${debit ? "FT" : "TH"}-${1000 + i}`,
+        description: debit ? `${products[i % 5]} satışı` : "Tahsilat",
+        debit,
+        credit: debit ? null : money(7000),
+        dueDate: debit ? iso(new Date(d.getTime() + 30 * 864e5)) : null,
+      };
+    });
+    const cf = fin.carryForward(ledger, { from: "2026-02-01" });
+    const ledgerRows = fin.runningBalance(cf.rows, { opening: cf.opening }).map((r) => ({
+      ...r,
+      balance: fin.fixed(r.balance),
+    }));
+
+    const sales = Array.from({ length: 60 }, (_, i) => {
+      const d = new Date(2026, i % 3, 1 + (i * 3) % 28);
+      const quantity = 1 + (i % 7);
+      const price = Number(money(900)) + 50;
+      return {
+        date: iso(d),
+        doc: `FT-${2000 + i}`,
+        customer: accounts[i % 5],
+        product: products[(i * 2) % 5],
+        quantity,
+        amount: Math.round(quantity * price * 100) / 100,
+        region: ["Marmara", "Ege", "İç Anadolu"][i % 3],
+      };
+    });
+    const invoices = sales.map((s) => {
+      const vatRate = [1, 10, 20][s.doc.length % 3];
+      const line = fin.invoiceLine({ quantity: 1, unitPrice: s.amount, vatRate });
+      return {
+        date: s.date,
+        doc: s.doc,
+        account: s.customer,
+        vatRate,
+        net: line.net,
+        vat: line.vat,
+        total: line.total,
+      };
+    });
+    const open = sales.slice(0, 25).map((s, i) => ({
+      account: s.customer,
+      doc: s.doc,
+      amount: s.amount,
+      dueDate: iso(new Date(2026, 0, 5 + i * 6)),
+    }));
+    const balances = accounts.map((a) => {
+      const rows = ledger.filter((r) => products.includes(r.description.split(" ")[0]) || true).slice(
+        0,
+        8,
+      );
+      const b = fin.balance(rows.map((r) => ({ debit: r.debit, credit: r.credit })));
+      return {
+        account: a,
+        debit: b.debit,
+        credit: b.credit,
+        balance: fin.fixed(b.balance.plus(accounts.indexOf(a) * 1234.5)),
+      };
+    });
+    const cash = Array.from(
+      { length: 20 },
+      (_, i) => ({
+        date: iso(new Date(2026, 2, 1 + i)),
+        doc: `KS-${i + 1}`,
+        description: i % 2 ? "Ödeme" : "Tahsilat",
+        inflow: i % 2 ? null : money(5000),
+        outflow: i % 2 ? money(3000) : null,
+      }),
+    );
+    const cashRows = fin.runningBalance(
+      cash.map((r) => ({ ...r, debit: r.inflow, credit: r.outflow })),
+      { opening: "12500" },
+    ).map(({ debit: _d, credit: _c, ...r }) => ({ ...r, balance: fin.fixed(r.balance) }));
+    const stock = products.flatMap((p, i) =>
+      ["Merkez", "Depo 2"].map((w, k) => ({
+        sku: `SKU-${i + 1}${k}`,
+        product: p,
+        warehouse: w,
+        quantity: 10 + i * 7 + k * 3,
+        unitCost: Number(money(400)) + 20,
+      }))
+    );
+
+    const company = {
+      name: "LookChart Demo A.Ş.",
+      address: "Bağdat Cd. No:1, Kadıköy / İstanbul",
+      taxOffice: "Kadıköy",
+      taxId: "1234567890",
+      phone: "+90 216 000 00 00",
+    };
+    // Logo drawn at runtime so the example ships no binary asset.
+    const logo = (() => {
+      const c = document.createElement("canvas");
+      c.width = 160;
+      c.height = 56;
+      const g = c.getContext("2d");
+      g.fillStyle = "#2563eb";
+      g.fillRect(0, 0, 56, 56);
+      g.fillStyle = "#fff";
+      g.font = "bold 28px system-ui, sans-serif";
+      g.textBaseline = "middle";
+      g.fillText("LC", 9, 29);
+      g.fillStyle = "#2563eb";
+      g.font = "600 19px system-ui, sans-serif";
+      g.fillText("LookChart", 66, 29);
+      return c.toDataURL("image/png");
+    })();
+    const common = {
+      company,
+      logo,
+      currency: "TRY",
+      period: { from: "2026-01-01", to: "2026-03-31" },
+      showToolbar: true,
+      footer: {
+        left: "LookChart Demo A.Ş.",
+        center: "{{ date }}",
+        right: "Sayfa {{ page }} / {{ pages }}",
+      },
+    };
+
+    const reports = {
+      "Cari hesap ekstresi": () =>
+        templates.ledgerStatement({
+          ...common,
+          account: "Acme Tekstil",
+          rows: ledgerRows,
+          opening: fin.fixed(cf.opening),
+          period: { from: "2026-02-01", to: "2026-03-31" },
+          filtersSummary: "Cari = Acme Tekstil",
+        }),
+      "Satış raporu (grafikli)": () =>
+        templates.salesReport({ ...common, rows: sales, groupBy: "customer", chart: "bar" }),
+      "Yaşlandırma raporu": () =>
+        templates.agingReport({ ...common, rows: open, asOf: "2026-03-31", watermark: "TASLAK" }),
+      "KDV raporu": () =>
+        templates.vatReport({
+          ...common,
+          rows: invoices,
+          page: { size: "A4", orientation: "landscape" },
+        }),
+      "Cari bakiye raporu": () => templates.balanceReport({ ...common, rows: balances }),
+      "Kâr-zarar raporu": () =>
+        templates.profitLossReport({
+          ...common,
+          income: [{ group: "Satışlar", description: "Yurt içi", amount: 184250.4 }, {
+            group: "Satışlar",
+            description: "İhracat",
+            amount: 42100,
+          }, { group: "Diğer", description: "Faiz geliri", amount: 1250.75 }],
+          expenses: [
+            { group: "Satılan mal maliyeti", description: "Hammadde", amount: 96000 },
+            { group: "Genel yönetim", description: "Kira", amount: 18000 },
+            { group: "Genel yönetim", description: "Personel", amount: 52000 },
+            { group: "Finansman", description: "Banka masrafı", amount: 1340.2 },
+          ],
+        }),
+      "Kasa raporu": () =>
+        templates.cashBookReport({ ...common, rows: cashRows, name: "Merkez kasa", opening: "12500" }),
+      "Stok raporu": () => templates.stockReport({ ...common, rows: stock }),
+      "Yönetici özeti (özel)": () => ({
+        type: "report",
+        ...common,
+        title: "Yönetici Özeti",
+        subtitle: "2026 1. çeyrek",
+        date: "2026-03-31",
+        data: sales,
+        page: { size: "A4", orientation: "portrait" },
+        components: [
+          {
+            type: "text",
+            as: "p",
+            text:
+              "Bu özet {{ count }} satış belgesinin konsolide görünümüdür; tüm tutarlar KDV hariçtir.",
+          },
+          {
+            type: "row",
+            components: [
+              { type: "stat", title: "Ciro", field: "amount", fn: "sum", format: "currency" },
+              { type: "stat", title: "Belge", field: "amount", fn: "count", format: "integer" },
+              { type: "stat", title: "Ortalama belge", field: "amount", fn: "avg", format: "currency" },
+              { type: "stat", title: "En büyük belge", field: "amount", fn: "max", format: "currency" },
+            ],
+          },
+          {
+            type: "row",
+            components: [
+              {
+                type: "chart",
+                chart: "bar",
+                title: "Müşteri bazında ciro",
+                xField: "customer",
+                yField: "amount",
+                aggregate: "sum",
+                height: 240,
+              },
+              {
+                type: "chart",
+                chart: "donut",
+                title: "Bölge payı",
+                nameField: "region",
+                valueField: "amount",
+                height: 240,
+              },
+            ],
+          },
+          {
+            type: "chart",
+            chart: "line",
+            title: "Günlük satış",
+            xField: "date",
+            yField: "amount",
+            aggregate: "sum",
+            sort: { field: "date", dir: "asc" },
+            height: 220,
+            pageBreak: "after",
+          },
+          {
+            type: "table",
+            sectionTitle: "Ürün bazında satış",
+            groupBy: [{ field: "product" }],
+            groupsCollapsed: true,
+            showTotals: true,
+            columns: [{ field: "doc", header: "Belge" }, {
+              field: "quantity",
+              header: "Miktar",
+              type: "number",
+            }, { field: "amount", header: "Tutar", type: "currency" }],
+          },
+          {
+            type: "table",
+            sectionTitle: "Belge dökümü",
+            sort: [{ field: "date", dir: "asc" }],
+            showTotals: true,
+            columns: [
+              { field: "date", header: "Tarih", type: "date" },
+              { field: "doc", header: "Belge" },
+              { field: "customer", header: "Müşteri" },
+              { field: "product", header: "Ürün" },
+              { field: "quantity", header: "Miktar", type: "number", aggregate: "sum" },
+              { field: "amount", header: "Tutar", type: "currency" },
+            ],
+          },
+        ],
+      }),
+    };
+
+    const pick = document.getElementById("pick");
+    for (const name of Object.keys(reports)) pick.append(new Option(name, name));
+    const host = document.getElementById("host");
+    const status = document.getElementById("status");
+    let theme = "light";
+    let handle = null;
+    function show() {
+      handle?.destroy();
+      host.replaceChildren();
+      const spec = reports[pick.value]();
+      spec.page = { ...(spec.page ?? {}), preview: document.getElementById("preview").checked };
+      const t0 = performance.now();
+      handle = render(host, { theme, ...spec }, {
+        onError: (e) => {
+          console.error(e);
+          status.textContent = `Hata: ${e.message}`;
+        },
+      });
+      window.reportHandle = handle;
+      handle.ready.then(() => {
+        status.textContent = `${pick.value}: ${(performance.now() - t0).toFixed(0)} ms`;
+      }).catch(() => {});
+    }
+    pick.addEventListener("change", show);
+    document.getElementById("preview").addEventListener("change", show);
+    document.getElementById("toggle").addEventListener("click", (e) => {
+      theme = theme === "light" ? "dark" : "light";
+      e.target.textContent = theme === "light" ? "Koyu tema" : "Açık tema";
+      show();
+    });
+    show();
+    </script>
+  </body>
+</html>

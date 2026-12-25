@@ -1,0 +1,68 @@
+# LookChart
+
+JSON ile çalışan, açık kaynaklı (MIT), tarayıcı-native Raporlama, BI ve Veri Görselleştirme motoru.
+
+- Derleme yok, Node.js yok: doğrudan tarayıcıda çalışan ES modülleri.
+- Grafik, DataGrid, Harita, Finansal Hesaplama, Rapor, Dashboard, REST/GraphQL veri kaynakları,
+  PDF/Excel export.
+- Muhasebe, finans, ticaret ve stok yazılımları için tasarlandı; herhangi bir REST, GraphQL veya
+  JSON kaynağıyla çalışır.
+
+## Hızlı Başlangıç
+
+```html
+<div id="app"></div>
+<script type="module">
+import { render } from "./src/index.js";
+
+render("#app", {
+  type: "chart",
+  chart: "bar",
+  title: "Satış Analizi",
+  data: [
+    { month: "Ocak", sales: 12000 },
+    { month: "Şubat", sales: 18000 },
+    { month: "Mart", sales: 25000 },
+  ],
+  xField: "month",
+  yField: "sales",
+});
+</script>
+```
+
+Yerel geliştirme için depo bir statik sunucuyla sunulmalıdır (`deno task serve`).
+
+## Kurulum
+
+| Yol                                      | Açıklama                                                                         |
+| ---------------------------------------- | -------------------------------------------------------------------------------- |
+| `npm install lookchart`                  | `import { render } from "lookchart"` (kaynak ESM, TypeScript bildirimleri dâhil) |
+| `dist/lookchart/esm/index.js`            | Minified, kod bölmeli ESM; `deno task build` üretir, sürüm arşivinde gelir       |
+| `dist/lookchart/bundle/lookchart.min.js` | Tek dosya ESM                                                                    |
+| `src/index.js`                           | Derlemesiz kaynak; `vendor/` ile birlikte yayınlanır                             |
+
+`vendor/` (ECharts, Leaflet, decimal.js, ExcelJS, pdfmake) yalnızca ilgili bileşen kullanıldığında
+yüklenir. Ayrıntı: `docs/guides/installation.md`, sürüm notları:
+[RELEASE-NOTES.md](RELEASE-NOTES.md).
+
+## Belgeler
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) – mimari ve karar kayıtları
+- [TECHNOLOGY-RESEARCH.md](TECHNOLOGY-RESEARCH.md) – teknoloji karşılaştırması
+- [LICENSE-AUDIT.md](LICENSE-AUDIT.md) – bağımlılık lisansları
+- [ROADMAP.md](ROADMAP.md) – geliştirme aşamaları
+- [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md)
+- `docs/` – geliştirici portalı (LookChart'ın kendi bileşenleriyle inşa edilir): `deno task serve`
+  sonrası `http://localhost:4173/docs/` – canlı örnekler, Playground, şemadan üretilen API referansı
+
+## Durum
+
+**0.1.0** – 12 fazın tamamı (Core, Chart Engine, DataGrid, Financial Engine, Report Engine, Map
+Engine, DataSource & Dashboard, Designer, Documentation, Testing & Optimization, Release)
+tamamlandı. Benchmark sonuçları: reports/BENCHMARKS.md. Ayrıntı için ROADMAP.md, CHANGELOG.md ve
+reports/.
+
+## Lisans
+
+MIT. Üçüncü parti bağımlılıkların lisansları `vendor/` altındaki lisans dosyalarında ve
+LICENSE-AUDIT.md içinde listelenir.

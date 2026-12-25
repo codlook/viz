@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LookChart – Veri Kaynağı Örnekleri</title>
+    <style>
+    body {
+      margin: 0;
+      font: 14px/1.5 system-ui, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    header {
+      padding: 12px 24px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    header h1 {
+      font-size: 16px;
+      margin: 0;
+    }
+    main {
+      padding: 24px;
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 16px 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .1);
+    }
+    .card h2 {
+      font-size: 15px;
+      margin: 0 0 4px;
+    }
+    .card p.note {
+      margin: 0 0 8px;
+      color: #64748b;
+      font-size: 13px;
+    }
+    .card pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      overflow: auto;
+      max-height: 150px;
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+    }
+    .card button {
+      font: inherit;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      margin: 0 4px 8px 0;
+    }
+    .lc-root {
+      padding: 8px;
+    }
+    </style>
+  </head>
+  <body>
+    <header><h1>LookChart veri kaynakları</h1><span id="count"></span></header>
+    <main id="main"></main>
+    <script type="module">
+    import { render, resolveDataSource } from "../src/index.js";
+
+    const main = document.getElementById("main");
+    const cards = [];
+    /** @param {string} title @param {string} note @param {(host: HTMLElement, log: (s: string) => void, card: HTMLElement) => Promise<unknown>|unknown} run */
+    function card(title, note, run) {
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `<h2>${title}</h2><p class="note">${note}</p>`;
+      const host = document.createElement("div");
+      const pre = document.createElement("pre");
+      el.append(host, pre);
+      main.append(el);
+      const log = (
+        s,
+      ) => (pre.textContent = `${s}\n${pre.textContent}`.split("\n").slice(0, 14).join("\n"));
+      cards.push(
+        Promise.resolve().then(() => run(host, log, el)).catch((e) => log(`HATA: ${e.message}`)),
+      );
+    }
+    const opts = (extra = {}) => ({ onError: (e) => console.warn(e), ...extra });
+
+    card(
+      "REST – sayfa sayfa tümünü çek",
+      "<code>pagination.mode: all</code>, 500'lük sayfalar birleştirilir; <code>mapping.items</code> ile iç içe yanıt eşlenir.",
+      async (host, log) => {
+        const h = render(host, {
+          type: "stat",
+          label: "Toplam satır",
+          field: "id",
+          fn: "count",
+          format: "integer",
+          datasource: {
+            type: "rest",
+            url: "/api/sales",
+            pagination: { mode: "all", pageSize: 500 },
+            mapping: { items: "data.items", total: "data.total" },
+          },
+        }, opts());
+        const t = performance.now();
+        await h.ready;
+        log(`${h.instance.rows.length} satır, ${Math.round(performance.now() - t)} ms (5 istek)`);
+      },
+    );
+
+    card(
+      "REST – imleç (cursor) sayfalama",
+      "<code>type: cursor</code>; yanıt <code>nextCursor</code> döndürür, boş olunca durur.",
+      async (host, log) => {
+        const h = render(host, {
+          type: "stat",
+          label: "Akdeniz satırları",
+          field: "amount",
+          fn: "sum",
+          format: "currency",
+          datasource: {
+            type: "rest",
+            url: "/api/sales/cursor",
+            params: { region: "Akdeniz" },
+            pagination: { mode: "all", type: "cursor", pageSize: 100 },
+            mapping: { items: "items", cursor: "nextCursor" },
+          },
+        }, opts());
+        await h.ready;
+        log(`${h.instance.rows.length} satır imleçle çekildi`);
+      },
+    );
+
+    card(
+      "REST – sunucu tarafı sayfalama, sıralama, arama ve filtre",
+      "<code>pagination.mode: server</code>: tablo sayfa/sıralama/arama/kolon filtresini <code>page, pageSize, sort, q, &lt;alan&gt;</code> parametreleriyle sunucuya gönderir; her etkileşim yeni istektir.",
+      async (host, log) => {
+        const h = render(host, {
+          type: "table",
+          pagination: { pageSize: 10, pageSizes: [10, 25, 50] },
+          searchable: true,
+          height: 360,
+          columns: [
+            { field: "id", header: "#", type: "integer", width: 70 },
+            { field: "date", header: "Tarih", type: "date" },
+            { field: "region", header: "Bölge" },
+            { field: "city", header: "Şehir" },
+            { field: "amount", header: "Tutar", type: "currency" },
+          ],
+          datasource: {
+            type: "rest",
+            url: "/api/sales",
+            pagination: {
+              mode: "server",
+              pageSize: 10,
+              sortParam: "sort",
+              searchParam: "q",
+              filterParams: true,
+            },
+            mapping: { items: "data.items", total: "data.total" },
+          },
+        }, opts());
+        h.on("data", (e) => log(`sunucudan ${e.rows.length} satır / toplam ${e.total}`));
+        await h.ready;
+      },
+    );
+
+    card(
+      "REST – kimlik doğrulama sağlayıcıları",
+      "Token JSON'da değil <code>render</code> seçeneklerinde: <code>auth: { type: 'bearer', token }</code>. Sağlayıcısız istek 401 alır.",
+      async (host, log) => {
+        const ds = {
+          type: "rest",
+          url: "/api/secure/sales",
+          mapping: { items: "data.items" },
+          retry: false,
+          cache: false,
+        };
+        const noAuth = render(document.createElement("div"), {
+          type: "text",
+          text: "x",
+          datasource: ds,
+        }, { onError: (e) => log(`sağlayıcısız → HTTP ${e.details?.status}: ${e.message}`) });
+        await noAuth.ready.catch(() => {});
+        const bearer = render(host, {
+          type: "stat",
+          label: "Bearer ile satır",
+          field: "id",
+          fn: "count",
+          datasource: ds,
+        }, opts({ auth: { type: "bearer", token: "demo-token" } }));
+        await bearer.ready;
+        log(`bearer → ${bearer.instance.rows.length} satır`);
+        const key = render(
+          document.createElement("div"),
+          { type: "text", text: "x", datasource: ds },
+          opts({ auth: { type: "apiKey", key: "demo-key" } }),
+        );
+        await key.ready;
+        log(`X-API-Key → ${key.instance.rows.length} satır`);
+        const fn = render(
+          document.createElement("div"),
+          { type: "text", text: "x", datasource: ds },
+          opts({ auth: async () => ({ Authorization: "Bearer demo-token" }) }),
+        );
+        await fn.ready;
+        log(`fonksiyon sağlayıcı → ${fn.instance.rows.length} satır`);
+      },
+    );
+
+    card(
+      "REST – yeniden deneme ve zaman aşımı",
+      "<code>/api/flaky</code> her 3. istekte başarılıdır (503 + Retry-After); <code>/api/slow</code> 1,5 s bekler, <code>timeout: 300</code> ile iptal edilir.",
+      async (host, log) => {
+        const h = render(host, {
+          type: "stat",
+          label: "Flaky uç noktadan satır",
+          field: "id",
+          fn: "count",
+          datasource: {
+            type: "rest",
+            url: "/api/flaky",
+            retry: { attempts: 4, delay: 100 },
+            mapping: { items: "data.items" },
+            cache: false,
+          },
+        }, opts());
+        h.on(
+          "retry",
+          (e) => log(`yeniden deneme #${e.attempt} (HTTP ${e.status ?? "ağ"}) ${e.delay} ms sonra`),
+        );
+        await h.ready;
+        log(`başarılı: ${h.instance.rows.length} satır`);
+        const slow = render(document.createElement("div"), {
+          type: "text",
+          text: "x",
+          datasource: {
+            type: "rest",
+            url: "/api/slow",
+            params: { ms: 1500 },
+            timeout: 300,
+            retry: false,
+          },
+        }, {
+          onError: (e) => log(`zaman aşımı → ${e.message}`),
+        });
+        await slow.ready.catch(() => {});
+      },
+    );
+
+    card(
+      "REST – CSV yanıtı",
+      "<code>responseType: csv</code>; ayraç otomatik (;), başlık satırı alan adı olur. Sayılar metin gelir, <code>computed</code> ile çevrilir.",
+      async (host, log) => {
+        const h = render(host, {
+          type: "table",
+          height: 220,
+          computed: [{ field: "tutar", expr: "number(amount)" }],
+          columns: [{ field: "id" }, { field: "date", header: "Tarih" }, {
+            field: "city",
+            header: "Şehir",
+          }, { field: "tutar", header: "Tutar", type: "currency" }],
+          datasource: {
+            type: "rest",
+            url: "/api/sales.csv",
+            params: { limit: 40 },
+            responseType: "csv",
+          },
+        }, opts());
+        await h.ready;
+        log(`${h.instance.rows.length} CSV satırı`);
+      },
+    );
+
+    card(
+      "GraphQL – sorgu, değişkenler, hata",
+      "POST <code>/graphql</code>; <code>errors</code> dizisi geldiğinde bileşen hata gösterir (sessizce yutulmaz).",
+      async (host, log) => {
+        const h = render(host, {
+          type: "chart",
+          chart: "bar",
+          xField: "region",
+          yField: "total",
+          format: "currency",
+          height: 220,
+          datasource: {
+            type: "graphql",
+            url: "/graphql",
+            query: "query Regions($year: Int) { regions(year: $year) { region total count } }",
+            variables: { year: 2026 },
+          },
+        }, opts());
+        await h.ready;
+        log(`${h.instance.rows.length} bölge`);
+        const bad = render(document.createElement("div"), {
+          type: "text",
+          text: "x",
+          datasource: { type: "graphql", url: "/graphql", query: "{ broken }" },
+        }, { onError: (e) => log(`hatalı sorgu → ${e.message}`) });
+        await bad.ready.catch(() => {});
+      },
+    );
+
+    card(
+      "GraphQL – Relay connection + iç içe eşleme",
+      "<code>edges/node/pageInfo</code> otomatik tanınır; <code>pagination.type: cursor</code> ile tüm sayfalar; <code>mapping.fields</code> iç içe alanları düzleştirir.",
+      async (host, log) => {
+        const h = render(host, {
+          type: "table",
+          height: 240,
+          pagination: { pageSize: 10 },
+          columns: [{ field: "id", header: "#" }, { field: "customer", header: "Müşteri" }, {
+            field: "city",
+            header: "Şehir",
+          }, { field: "amount", header: "Tutar", type: "currency" }],
+          datasource: {
+            type: "graphql",
+            url: "/graphql",
+            query:
+              "query($first: Int, $after: String, $region: String) { sales(first: $first, after: $after, region: $region) { totalCount edges { node { id amount customer { name city } } } pageInfo { endCursor hasNextPage } } }",
+            variables: { region: "Ege" },
+            pagination: { mode: "all", type: "cursor", pageSize: 100 },
+            mapping: {
+              fields: { id: "id", amount: "amount", customer: "customer.name", city: "customer.city" },
+            },
+          },
+        }, opts());
+        await h.ready;
+        log(`${h.instance.rows.length} satır (imleçli connection)`);
+      },
+    );
+
+    card(
+      "GraphQL – mutation",
+      "Mutation'lar yeniden denenmez ve önbelleğe alınmaz. Not ekleyip listeyi yenileyin.",
+      async (host, log, el) => {
+        const btn = document.createElement("button");
+        btn.textContent = "Not ekle (mutation)";
+        el.insertBefore(btn, host);
+        const list = render(host, {
+          type: "table",
+          height: 160,
+          columns: [{ field: "id", header: "#" }, { field: "text", header: "Not" }, {
+            field: "at",
+            header: "Zaman",
+            type: "datetime",
+          }],
+          datasource: {
+            type: "graphql",
+            url: "/graphql",
+            query: "{ notes { id text at } }",
+            cache: false,
+          },
+        }, opts());
+        await list.ready;
+        btn.addEventListener("click", async () => {
+          const gql = await resolveDataSource("graphql");
+          const res = await gql.fetch({
+            spec: {
+              type: "graphql",
+              url: "/graphql",
+              query: "mutation($text: String!) { addNote(text: $text) { id text } }",
+              variables: { text: `Not ${new Date().toLocaleTimeString("tr-TR")}` },
+            },
+            scope: {},
+            ctx: list.ctx,
+          });
+          log(`eklendi: #${res.rows[0].id}`);
+          list.instance.refetch();
+        });
+      },
+    );
+
+    card(
+      "WebSocket – canlı akış",
+      "<code>mode: upsert</code> sembole göre günceller; <code>send</code> ile abonelik mesajı gider; bağlantı koparsa üstel geri çekilmeyle yeniden bağlanır.",
+      async (host, log) => {
+        const h = render(host, {
+          type: "table",
+          height: 260,
+          sort: "symbol",
+          columns: [
+            { field: "symbol", header: "Sembol" },
+            { field: "price", header: "Fiyat", type: "number" },
+            { field: "change", header: "Δ", type: "number" },
+            { field: "volume", header: "Hacim", type: "integer" },
+          ],
+          datasource: {
+            type: "websocket",
+            url: "/ws/ticks",
+            mode: "upsert",
+            key: "symbol",
+            mapping: { items: "items" },
+            send: { subscribe: ["THYAO", "ASELS", "GARAN", "SISE"] },
+            throttle: 300,
+          },
+        }, opts());
+        let n = 0;
+        h.on("data", (e) => {
+          if (e.live) n++;
+          if (n % 5 === 1) log(`${n}. güncelleme: ${e.rows.length} sembol`);
+        });
+        h.on("live", (e) => log(`bağlantı: ${e.state}`));
+        await h.ready;
+      },
+    );
+
+    card(
+      "Yoklama (polling) ile yenileme",
+      "<code>refresh: 3000</code> kaynağı her 3 s yeniden çeker; önbellek atlanır.",
+      async (host, log) => {
+        const h = render(host, {
+          type: "stat",
+          label: "Not sayısı",
+          field: "id",
+          fn: "count",
+          format: "integer",
+          datasource: {
+            type: "graphql",
+            url: "/graphql",
+            query: "{ notes { id } }",
+            refresh: 3000,
+            cache: false,
+          },
+        }, opts());
+        h.on("data", (e) => log(`${e.live ? "yoklama" : "ilk"} → ${e.rows.length} not`));
+        await h.ready;
+      },
+    );
+
+    Promise.all(cards).then(
+      () => (document.getElementById("count").textContent = `${cards.length} kart hazır`),
+    );
+    </script>
+  </body>
+</html>

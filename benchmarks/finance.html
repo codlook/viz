@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>LookChart – Finans Benchmark</title>
+    <style>
+    body {
+      font: 14px/1.5 system-ui, sans-serif;
+      margin: 24px;
+      color: #0f172a;
+    }
+    table {
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    td,
+    th {
+      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      text-align: right;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Finans motoru benchmark (gerçek ölçüm)</h1>
+    <p>Her satır sayısı için: Number ve Decimal toplam, decimal pipeline (gruplama + sum/avg), fatura satırı hesabı, yürüyen bakiye, yaşlandırma. 3 tekrar medyanı, senkron ölçüm.</p>
+    <button id="run">Çalıştır</button>
+    <table id="out">
+      <thead>
+        <tr>
+          <th>Satır</th>
+          <th>Number sum (ms)</th>
+          <th>Decimal sum (ms)</th>
+          <th>Pipeline Number (ms)</th>
+          <th>Pipeline Decimal (ms)</th>
+          <th>invoiceLine (ms)</th>
+          <th>runningBalance (ms)</th>
+          <th>aging (ms)</th>
+          <th>JS heap (MB)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <script type="module">
+    import { runPipeline } from "../src/core/data/index.js";
+    import { registerAggregator } from "../src/core/data/aggregate.js";
+    import * as fin from "../src/finance/index.js";
+
+    let seed = 11;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const accounts = Array.from({ length: 40 }, (_, i) => `Cari ${i + 1}`);
+    function rows(n) {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const debit = rnd() < 0.55 ? (Math.round(rnd() * 900000) / 100).toFixed(2) : null;
+        out.push({
+          account: accounts[i % accounts.length],
+          region: ["Marmara", "Ege", "İç Anadolu"][i % 3],
+          amount: (Math.round(rnd() * 100000) / 100).toFixed(2),
+          debit,
+          credit: debit ? null : (Math.round(rnd() * 800000) / 100).toFixed(2),
+          qty: 1 + (i % 9),
+          dueDate: new Date(2026, i % 12, 1 + (i % 28)),
+        });
+      }
+      return out;
+    }
+    const median = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+    const time = (fn) => {
+      const t = performance.now();
+      fn();
+      return performance.now() - t;
+    };
+    const repeat = (fn) => median([0, 0, 0].map(() => time(fn)));
+
+    const numberSum = (values) => {
+      let s = 0;
+      for (const v of values) {
+        const n = Number(v);
+        if (Number.isFinite(n)) s += n;
+      }
+      return s;
+    };
+    const numberAvg = (values) => {
+      const xs = values.map(Number).filter(Number.isFinite);
+      return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+    };
+
+    window.runBenchmark = function () {
+      const results = [];
+      for (const n of [1000, 10000, 100000]) {
+        const data = rows(n);
+        const amounts = data.map((r) => r.amount);
+        const spec = {
+          groupBy: ["region", "account"],
+          aggregates: [{ fn: "sum", field: "amount" }, { fn: "avg", field: "amount", as: "avg" }],
+        };
+        const numSum = repeat(() => numberSum(amounts));
+        const decSum = repeat(() => fin.sum(amounts));
+        // Pipeline with Number aggregators (temporarily restored), then with decimal ones.
+        registerAggregator("sum", numberSum);
+        registerAggregator("avg", numberAvg);
+        const pipeNum = repeat(() => runPipeline(data, spec));
+        fin.registerDecimalAggregators();
+        const pipeDec = repeat(() => runPipeline(data, spec));
+        const invoice = repeat(() => {
+          for (const r of data) {
+            fin.invoiceLine({
+              quantity: r.qty,
+              unitPrice: r.amount,
+              discounts: [10, 5],
+              vatRate: 20,
+              withholding: "7/10",
+            });
+          }
+        });
+        const running = repeat(() => fin.runningBalance(data));
+        const agingMs = repeat(() => fin.aging(data, { asOf: "2026-07-01" }));
+        const heap = performance.memory
+          ? (performance.memory.usedJSHeapSize / 1048576).toFixed(1)
+          : "n/a";
+        results.push({
+          rows: n,
+          numSum,
+          decSum,
+          pipeNum,
+          pipeDec,
+          invoice,
+          running,
+          aging: agingMs,
+          heap,
+        });
+      }
+      const tbody = document.querySelector("#out tbody");
+      tbody.replaceChildren();
+      for (const r of results) {
+        const tr = document.createElement("tr");
+        for (
+          const v of [
+            r.rows,
+            r.numSum,
+            r.decSum,
+            r.pipeNum,
+            r.pipeDec,
+            r.invoice,
+            r.running,
+            r.aging,
+            r.heap,
+          ]
+        ) {
+          const td = document.createElement("td");
+          td.textContent = typeof v === "number" && !Number.isInteger(v) ? v.toFixed(1) : String(v);
+          tr.append(td);
+        }
+        tbody.append(tr);
+      }
+      return results;
+    };
+    document.getElementById("run").addEventListener("click", () => window.runBenchmark());
+    </script>
+  </body>
+</html>

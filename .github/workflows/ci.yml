@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: fmt · lint · check · test · size · browser · audit · build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Static checks and Deno tests
+        run: deno task ci
+      - name: Browser tests (headless Chromium, preinstalled on ubuntu runners)
+        run: deno task test:browser
+      - name: Dependency audit (OSV)
+        run: deno task audit
+      - name: Build distributable
+        run: deno task build
+      - name: Release consistency
+        run: deno task release:check
+      - name: Package tarball
+        run: deno task pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lookchart-dist
+          path: |
+            dist/
+            release/*.tgz
+          retention-days: 14

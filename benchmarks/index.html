@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>LookChart – Benchmark Koşucusu</title>
+    <style>
+    body {
+      font: 14px/1.5 system-ui, sans-serif;
+      margin: 24px;
+      color: #0f172a;
+    }
+    h2 {
+      margin-top: 28px;
+      font-size: 16px;
+    }
+    table {
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    td,
+    th {
+      border: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    #status {
+      color: #475569;
+    }
+    iframe {
+      width: 1200px;
+      height: 800px;
+      border: 0;
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    textarea {
+      width: 100%;
+      height: 200px;
+      margin-top: 16px;
+      font: 12px monospace;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Benchmark koşucusu</h1>
+    <p>
+      Her benchmark sayfasını sırayla görünür bir iframe'de açar, <code>runBenchmark()</code> çağırır ve
+      sonuçları toplar. Markdown çıktısı <code>reports/BENCHMARKS.md</code> için, JSON
+      <code>benchmarks/results/</code> içindir. Konsolda <code>await runAll()</code>.
+    </p>
+    <button id="run">Tümünü çalıştır</button> <span id="status"></span>
+    <div id="out"></div>
+    <textarea id="md" readonly placeholder="Markdown çıktısı"></textarea>
+    <script type="module">
+    const PAGES = [
+      ["pipeline", "Veri hattı (saf, 100k / 1M satır)"],
+      ["datagrid", "DataGrid (1k / 10k / 100k satır)"],
+      ["charts", "Chart Engine (1k–100k nokta)"],
+      ["maps", "Map Engine (10k marker)"],
+      ["finance", "Financial Engine"],
+      ["reports", "Report Engine + PDF/Excel"],
+      ["dashboard", "Dashboard (çok bileşenli)"],
+      ["designer", "Designer"],
+      ["docs", "Dokümantasyon portalı"],
+    ];
+    const out = document.getElementById("out");
+    const status = document.getElementById("status");
+    const fmt = (v) => typeof v === "number" ? (Number.isInteger(v) ? v.toLocaleString("tr-TR") : v.toFixed(1)) : String(v ?? "");
+
+    function runPage(id) {
+      return new Promise((resolve, reject) => {
+        const frame = document.createElement("iframe");
+        frame.src = `./${id}.html?runner=${Date.now()}`;
+        const timer = setTimeout(() => { frame.remove(); reject(new Error(`${id}: zaman aşımı`)); }, 600000);
+        frame.onload = async () => {
+          try {
+            const win = frame.contentWindow;
+            for (let i = 0; i < 100 && typeof win.runBenchmark !== "function"; i++) await new Promise((r) => setTimeout(r, 100));
+            if (typeof win.runBenchmark !== "function") throw new Error(`${id}: runBenchmark yok`);
+            const results = await win.runBenchmark();
+            clearTimeout(timer);
+            frame.remove();
+            resolve(Array.isArray(results) ? results : []);
+          } catch (err) {
+            clearTimeout(timer);
+            frame.remove();
+            reject(err);
+          }
+        };
+        document.body.append(frame);
+      });
+    }
+
+    function table(rows) {
+      if (!rows.length) return "_(sonuç yok)_";
+      const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+      const head = `| ${keys.join(" | ")} |\n| ${keys.map(() => "---").join(" | ")} |`;
+      const body = rows.map((r) => `| ${keys.map((k) => fmt(r[k])).join(" | ")} |`).join("\n");
+      return `${head}\n${body}`;
+    }
+
+    window.runAll = async function (only) {
+      out.replaceChildren();
+      const report = { userAgent: navigator.userAgent, date: new Date().toISOString(), pages: {} };
+      const md = [`# Benchmark sonuçları`, ``, `Tarih: ${report.date.slice(0, 10)} · Tarayıcı: ${navigator.userAgent}`, ``, `Her değer gerçek ölçümdür; tekrar sayısı ve medyan kuralı ilgili sayfada belirtilir. Tahmini değer yoktur.`, ``];
+      for (const [id, title] of PAGES) {
+        if (only && !only.includes(id)) continue;
+        status.textContent = `${title} çalışıyor…`;
+        const h2 = document.createElement("h2");
+        h2.textContent = title;
+        out.append(h2);
+        try {
+          const rows = await runPage(id);
+          report.pages[id] = rows;
+          const t = document.createElement("table");
+          const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
+          t.innerHTML = `<thead><tr>${keys.map((k) => `<th>${k}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${keys.map((k) => `<td>${fmt(r[k])}</td>`).join("")}</tr>`).join("")}</tbody>`;
+          out.append(t);
+          md.push(`## ${title} (\`benchmarks/${id}.html\`)`, ``, table(rows), ``);
+        } catch (err) {
+          report.pages[id] = { error: String(err) };
+          const p = document.createElement("p");
+          p.textContent = String(err);
+          out.append(p);
+          md.push(`## ${title}`, ``, `Hata: ${String(err)}`, ``);
+        }
+      }
+      status.textContent = "Tamamlandı";
+      document.getElementById("md").value = md.join("\n");
+      window.__benchmarkReport = report;
+      window.__benchmarkMarkdown = md.join("\n");
+      return report;
+    };
+    document.getElementById("run").addEventListener("click", () => window.runAll());
+    </script>
+  </body>
+</html>

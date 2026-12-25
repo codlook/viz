@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>LookChart – Docs Benchmark</title>
+    <style>
+    body {
+      font: 14px system-ui, sans-serif;
+      margin: 24px;
+      color: #0f172a;
+    }
+    table {
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    td,
+    th {
+      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      text-align: right;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    #host {
+      width: 1200px;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Docs portal benchmark</h1>
+    <p>Konsolda <code>await runBenchmark()</code> çağırın. Değerler 3 tekrarın medyanıdır (ms).</p>
+    <table id="out">
+      <thead>
+        <tr>
+          <th>Senaryo</th>
+          <th>Boyut</th>
+          <th>Süre (ms)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="host"></div>
+    <script type="module">
+    import { parseMarkdown } from "../docs/assets/markdown.js";
+    import { renderBlocks } from "../docs/assets/md-dom.js";
+    import { buildIndex, search } from "../docs/assets/search.js";
+    import { PAGES } from "../docs/assets/pages.js";
+    import { createPortal, memoryRouter } from "../docs/assets/portal.js";
+
+    const BASE = new URL("../docs/", location.href).href;
+    const tbody = document.querySelector("#out tbody");
+    const host = document.getElementById("host");
+    const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+    const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+
+    async function measure(name, size, fn, repeats = 3) {
+      const times = [];
+      for (let i = 0; i < repeats; i++) times.push(await fn());
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${name}</td><td>${size}</td><td>${median(times).toFixed(1)}</td>`;
+      tbody.append(tr);
+      return { scenario: name, size, ms: median(times) };
+    }
+    async function settled(root, timeout = 20000) {
+      const start = performance.now();
+      while (performance.now() - start < timeout) {
+        if (!root.querySelector(".dp-article .dp-loading")) return;
+        await tick(10);
+      }
+      throw new Error("timeout");
+    }
+
+    window.runBenchmark = async function () {
+      tbody.replaceChildren();
+      const results = [];
+      const docs = await Promise.all(
+        PAGES.map(async (p) => ({
+          ...p,
+          markdown: await (await fetch(new URL(p.source, BASE))).text(),
+        })),
+      );
+      const totalKb = docs.reduce((s, d) => s + d.markdown.length, 0) / 1024;
+      results.push(
+        await measure(
+          "markdown ayrıştırma (tüm sayfalar)",
+          `${docs.length} sayfa, ${totalKb.toFixed(0)} KB`,
+          () => {
+            const t = performance.now();
+            for (const d of docs) parseMarkdown(d.markdown);
+            return performance.now() - t;
+          },
+        ),
+      );
+      results.push(
+        await measure(
+          "markdown → DOM (tüm sayfalar, canlı bloklar hariç)",
+          `${docs.length} sayfa`,
+          () => {
+            const t = performance.now();
+            for (const d of docs) {
+              renderBlocks(parseMarkdown(d.markdown).blocks, {
+                codeBlock: () => document.createElement("div"),
+              });
+            }
+            return performance.now() - t;
+          },
+        ),
+      );
+      let index;
+      results.push(
+        await measure("arama dizini oluşturma", `${docs.length} sayfa`, () => {
+          const t = performance.now();
+          index = buildIndex(docs);
+          return performance.now() - t;
+        }),
+      );
+      results.push(
+        await measure("arama sorgusu", `${index.sections.length} bölüm × 50 sorgu`, () => {
+          const terms = [
+            "candlestick",
+            "pagination",
+            "kdv",
+            "tema",
+            "websocket",
+            "designer",
+            "filtre",
+            "export",
+            "harita",
+            "schema",
+          ];
+          const t = performance.now();
+          for (let i = 0; i < 50; i++) search(index, terms[i % terms.length]);
+          return performance.now() - t;
+        }),
+      );
+      const router = memoryRouter("#/introduction");
+      const portal = createPortal(host, { baseUrl: BASE, router, theme: "light", setTitle: false });
+      await portal.ready;
+      await settled(host);
+      for (const id of ["json-configuration", "chart-engine", "api-reference"]) {
+        results.push(
+          await measure("sayfa geçişi → içerik hazır", id, async () => {
+            router.set("#/introduction");
+            await tick(0);
+            await settled(host);
+            const t = performance.now();
+            router.set(`#/${id}`);
+            await settled(host);
+            await Promise.allSettled([...portal.pageHandles].map((h) => h.ready));
+            return performance.now() - t;
+          }),
+        );
+      }
+      portal.destroy();
+      return results;
+    };
+    </script>
+  </body>
+</html>

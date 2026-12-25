@@ -1,0 +1,159 @@
+{
+  "$comment": "Pinned third-party browser builds. Source: jsDelivr npm mirror. Run `deno task vendor:sync` to download and `deno task vendor:verify` to check SHA-256 hashes against MANIFEST.lock.json.",
+  "cdn": "https://cdn.jsdelivr.net/npm/",
+  "packages": [
+    {
+      "name": "echarts",
+      "version": "6.1.0",
+      "license": "Apache-2.0",
+      "homepage": "https://echarts.apache.org/",
+      "files": [
+        {
+          "from": "dist/echarts.esm.min.mjs",
+          "to": "echarts/echarts.esm.min.mjs"
+        },
+        {
+          "from": "LICENSE",
+          "to": "echarts/LICENSE"
+        },
+        {
+          "from": "NOTICE",
+          "to": "echarts/NOTICE"
+        }
+      ]
+    },
+    {
+      "name": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD-2-Clause",
+      "homepage": "https://leafletjs.com/",
+      "files": [
+        {
+          "from": "dist/leaflet-src.esm.js",
+          "to": "leaflet/leaflet-src.esm.js"
+        },
+        {
+          "from": "dist/leaflet.css",
+          "to": "leaflet/leaflet.css"
+        },
+        {
+          "from": "dist/images/marker-icon.png",
+          "to": "leaflet/images/marker-icon.png"
+        },
+        {
+          "from": "dist/images/marker-icon-2x.png",
+          "to": "leaflet/images/marker-icon-2x.png"
+        },
+        {
+          "from": "dist/images/marker-shadow.png",
+          "to": "leaflet/images/marker-shadow.png"
+        },
+        {
+          "from": "dist/images/layers.png",
+          "to": "leaflet/images/layers.png"
+        },
+        {
+          "from": "dist/images/layers-2x.png",
+          "to": "leaflet/images/layers-2x.png"
+        },
+        {
+          "from": "LICENSE",
+          "to": "leaflet/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "leaflet.markercluster",
+      "version": "1.5.3",
+      "license": "MIT",
+      "homepage": "https://github.com/Leaflet/Leaflet.markercluster",
+      "files": [
+        {
+          "from": "dist/leaflet.markercluster.js",
+          "to": "leaflet.markercluster/leaflet.markercluster.js"
+        },
+        {
+          "from": "dist/MarkerCluster.css",
+          "to": "leaflet.markercluster/MarkerCluster.css"
+        },
+        {
+          "from": "dist/MarkerCluster.Default.css",
+          "to": "leaflet.markercluster/MarkerCluster.Default.css"
+        },
+        {
+          "from": "MIT-LICENCE.txt",
+          "to": "leaflet.markercluster/MIT-LICENCE.txt"
+        }
+      ]
+    },
+    {
+      "name": "decimal.js",
+      "version": "10.6.0",
+      "license": "MIT",
+      "homepage": "https://github.com/MikeMcl/decimal.js",
+      "files": [
+        {
+          "from": "decimal.mjs",
+          "to": "decimal.js/decimal.mjs"
+        },
+        {
+          "from": "LICENCE.md",
+          "to": "decimal.js/LICENCE.md"
+        }
+      ]
+    },
+    {
+      "name": "exceljs",
+      "version": "4.4.0",
+      "license": "MIT",
+      "homepage": "https://github.com/exceljs/exceljs",
+      "files": [
+        {
+          "from": "dist/exceljs.min.js",
+          "to": "exceljs/exceljs.min.js"
+        },
+        {
+          "from": "LICENSE",
+          "to": "exceljs/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "pdfmake",
+      "version": "0.3.16",
+      "license": "MIT",
+      "homepage": "https://pdfmake.github.io/docs/",
+      "files": [
+        {
+          "from": "build/pdfmake.min.js",
+          "to": "pdfmake/pdfmake.min.js"
+        },
+        {
+          "from": "build/vfs_fonts.js",
+          "to": "pdfmake/vfs_fonts.js"
+        },
+        {
+          "from": "LICENSE",
+          "to": "pdfmake/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "alpers/Turkey-Maps-GeoJSON",
+      "version": "8bbe6554c83c45dbe3605b470d0948f499478dbc",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/alpers/Turkey-Maps-GeoJSON",
+      "cdn": "https://cdn.jsdelivr.net/gh/",
+      "files": [
+        {
+          "from": "tr-cities.json",
+          "to": "turkey-geojson/tr-cities.json"
+        },
+        {
+          "from": "LICENSE",
+          "to": "turkey-geojson/LICENSE"
+        }
+      ]
+    }
+  ]
+}

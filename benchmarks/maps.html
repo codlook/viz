@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>LookChart – Harita Benchmark</title>
+    <style>
+    body {
+      font: 14px/1.5 system-ui, sans-serif;
+      margin: 24px;
+      color: #0f172a;
+    }
+    table {
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    td,
+    th {
+      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      text-align: right;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    #stage {
+      position: absolute;
+      left: -10000px;
+      width: 900px;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Harita motoru benchmark (gerçek ölçüm)</h1>
+    <p>Karosuz (tiles: none) harita; satır sayısına göre render → ready süresi (model + Leaflet katmanları), 3 tekrar medyanı. Choropleth 81 il ile birleştirme.</p>
+    <button id="run">Çalıştır</button>
+    <table id="out">
+      <thead>
+        <tr>
+          <th>Senaryo</th>
+          <th>Satır</th>
+          <th>Render (ms)</th>
+          <th>PNG export (ms)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="stage"></div>
+    <script type="module">
+    import { render } from "../src/index.js";
+
+    let seed = 7;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const points = (n) =>
+      Array.from(
+        { length: n },
+        (_, i) => ({
+          lat: 36 + rnd() * 6,
+          lng: 26 + rnd() * 18,
+          w: 1 + Math.floor(rnd() * 9),
+          il: ["İzmir", "Ankara", "İstanbul", "Van", "Muğla"][i % 5],
+        }),
+      );
+    const stage = document.getElementById("stage");
+    const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    async function measure(spec) {
+      const renders = [], exports = [];
+      for (let i = 0; i < 3; i++) {
+        stage.replaceChildren();
+        const t0 = performance.now();
+        const h = render(stage, spec);
+        await h.ready;
+        renders.push(performance.now() - t0);
+        const t1 = performance.now();
+        await h.export("png");
+        exports.push(performance.now() - t1);
+        h.destroy();
+      }
+      return { render: median(renders), export: median(exports) };
+    }
+    window.runBenchmark = async function () {
+      const results = [];
+      const scenarios = [
+        [
+          "markers (canvas)",
+          1000,
+          (d) => ({
+            layers: [{ type: "markers", latField: "lat", lngField: "lng", valueField: "w" }],
+            data: d,
+          }),
+        ],
+        [
+          "markers (canvas)",
+          10000,
+          (d) => ({
+            layers: [{ type: "markers", latField: "lat", lngField: "lng", valueField: "w" }],
+            data: d,
+          }),
+        ],
+        [
+          "cluster",
+          10000,
+          (d) => ({ layers: [{ type: "cluster", latField: "lat", lngField: "lng" }], data: d }),
+        ],
+        [
+          "heat",
+          10000,
+          (d) => ({
+            layers: [{ type: "heat", latField: "lat", lngField: "lng", valueField: "w" }],
+            data: d,
+          }),
+        ],
+        [
+          "heat",
+          50000,
+          (d) => ({
+            layers: [{ type: "heat", latField: "lat", lngField: "lng", valueField: "w" }],
+            data: d,
+          }),
+        ],
+        [
+          "choropleth TR (81 il)",
+          10000,
+          (d) => ({
+            layers: [{ type: "choropleth", geo: "turkey-provinces", keyField: "il", valueField: "w" }],
+            data: d,
+          }),
+        ],
+        [
+          "choropleth TR (echarts)",
+          10000,
+          (d) => ({
+            provider: "echarts",
+            layers: [{ type: "choropleth", geo: "turkey-provinces", keyField: "il", valueField: "w" }],
+            data: d,
+          }),
+        ],
+      ];
+      for (const [name, n, make] of scenarios) {
+        const r = await measure({ type: "map", height: 500, tiles: "none", ...make(points(n)) });
+        results.push({ scenario: name, rows: n, ...r });
+      }
+      const tbody = document.querySelector("#out tbody");
+      tbody.replaceChildren();
+      for (const r of results) {
+        const tr = document.createElement("tr");
+        for (const v of [r.scenario, r.rows, r.render.toFixed(1), r.export.toFixed(1)]) {
+          const td = document.createElement("td");
+          td.textContent = String(v);
+          tr.append(td);
+        }
+        tbody.append(tr);
+      }
+      return results;
+    };
+    document.getElementById("run").addEventListener("click", () => window.runBenchmark());
+    </script>
+  </body>
+</html>

@@ -1,0 +1,93 @@
+{
+  "name": "lookchart",
+  "version": "0.1.0",
+  "description": "JSON-driven, browser-native, open source Reporting, BI & Data Visualization engine",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./core": {
+      "types": "./dist/types/core/index.d.ts",
+      "default": "./src/core/index.js"
+    },
+    "./charts": {
+      "types": "./dist/types/charts/index.d.ts",
+      "default": "./src/charts/index.js"
+    },
+    "./datagrid": {
+      "types": "./dist/types/datagrid/index.d.ts",
+      "default": "./src/datagrid/index.js"
+    },
+    "./maps": {
+      "types": "./dist/types/maps/index.d.ts",
+      "default": "./src/maps/index.js"
+    },
+    "./finance": {
+      "types": "./dist/types/finance/index.d.ts",
+      "default": "./src/finance/index.js"
+    },
+    "./reports": {
+      "types": "./dist/types/reports/index.d.ts",
+      "default": "./src/reports/index.js"
+    },
+    "./dashboard": {
+      "types": "./dist/types/dashboard/index.d.ts",
+      "default": "./src/dashboard/index.js"
+    },
+    "./datasource": {
+      "types": "./dist/types/datasource/rest.d.ts",
+      "default": "./src/datasource/rest.js"
+    },
+    "./datasource/graphql": {
+      "types": "./dist/types/datasource/graphql.d.ts",
+      "default": "./src/datasource/graphql.js"
+    },
+    "./datasource/websocket": {
+      "types": "./dist/types/datasource/websocket.d.ts",
+      "default": "./src/datasource/websocket.js"
+    },
+    "./designer": {
+      "types": "./dist/types/designer/index.d.ts",
+      "default": "./src/designer/index.js"
+    },
+    "./dist/*": "./dist/*",
+    "./vendor/*": "./vendor/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "vendor",
+    "dist",
+    "LICENSE",
+    "README.md",
+    "LICENSE-AUDIT.md",
+    "CHANGELOG.md",
+    "RELEASE-NOTES.md"
+  ],
+  "sideEffects": [
+    "./src/index.js"
+  ],
+  "scripts": {
+    "test": "deno task ci",
+    "build": "deno task build",
+    "prepack": "deno task build && deno task release:check"
+  },
+  "keywords": [
+    "reporting",
+    "bi",
+    "charts",
+    "datagrid",
+    "dashboard",
+    "finance",
+    "json",
+    "echarts",
+    "leaflet"
+  ],
+  "dependencies": {},
+  "devDependencies": {}
+}
