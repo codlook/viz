@@ -34,7 +34,7 @@
   },
   "fmt": {
     "include": ["src/", "tests/", "scripts/", "docs/assets/", "examples/", "benchmarks/"],
-    "exclude": ["vendor/"],
+    "exclude": ["vendor/", "benchmarks/results/"],
     "lineWidth": 100,
     "indentWidth": 2,
     "semiColons": true,
