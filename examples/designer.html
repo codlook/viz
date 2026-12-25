@@ -92,6 +92,8 @@
     </main>
     <script type="module">
     import { render } from "../src/index.js";
+    import { requireMockApi } from "./assets/mock-banner.js";
+    requireMockApi();
     import { TEMPLATES } from "../src/designer/index.js";
 
     // Deterministic sample: 180 sales rows over 2026.

@@ -30,7 +30,7 @@ src/
 │                ifade motoru, veri hattı (filter/sort/group/aggregate/compute), formatlama,
 │                tema uygulama, HTML/URL güvenliği, hata tipleri, sürüm/migrasyon.
 ├── charts/      JSON grafik tanımı -> ECharts option dönüşümü, etkileşimler, export.
-├── datagrid/    Sanal kaydırmalı tablo, kolon yönetimi, seçim, düzenleme, finansal kolonlar.
+├── datagrid/    Sanal kaydırmalı tablo, kolon yönetimi, seçim, düzenleme, finansal kolonlar; pivot bileşeni.
 ├── maps/        Sağlayıcı bağımsız harita modeli; Leaflet ve ECharts geo adaptörleri; Türkiye il sınırları.
 ├── datasource/  rest, graphql, websocket adaptörleri; ortak http (auth, retry, eşleme, önbellek) ve paging.
 ├── dashboard/   Grid yerleşim motoru, filtre çubuğu modeli ve dashboard bileşeni.
@@ -117,8 +117,11 @@ Pratt parser'ımızla AST'ye dönüştürülür ve yorumlanır.
 
 ## 6. Veri Hattı
 
-Saf fonksiyonlar: `compute`, `filter`, `sort`, `group`, `aggregate`, `page`, `pivot` (Faz 4). Her
-biri satır dizisi alır ve yeni dizi döndürür; girdi değiştirilmez.
+Saf fonksiyonlar: `compute`, `filter`, `sort`, `group`, `aggregate`, `page`, `pivot`. Her biri satır
+dizisi alır ve yeni dizi döndürür; girdi değiştirilmez. `pivot(rows, spec)` satır × sütun
+boyutlarını tek `group()` geçişiyle kurar ve `{ columns, rows, totals }` döndürür; `pivot` bileşeni
+(`datagrid/pivot.js`) bu sonucu türetilmiş bir tablo spec'iyle DataGrid'e verir, böylece sanal
+kaydırma, sıralama, CSV ve rapor çıktısı ek kod olmadan çalışır.
 
 Toplama fonksiyonları (`sum`, `avg`, `min`, `max`, `count`, `countDistinct`, `first`, `last`) bir
 kayıt defterindedir. Core'daki varsayılanlar `Number` kullanır. `finance/` modülü import edildiğinde
@@ -274,9 +277,12 @@ bilinmeyen anahtarlar dâhil) doğrular; dokümantasyon kütüphanenin yapamadı
   tutulur; böylece `core/vendor.js` içindeki `../../vendor/` yolu `dist/vendor/`'a çözülür ve
   `setVendorBase()` gerekmez.
 - Tip bildirimleri JSDoc'tan üretilir (`dist/types/`, tsc `emitDeclarationOnly`; TypeScript yalnızca
-  derleme zamanı aracıdır, dağıtılmaz). `package.json` `exports` her alt yol için `types` +
-  `default` verir; `./export`/`./themes` gibi var olmayan girişler bulunmaz (`release:check`
-  doğrular).
+  derleme zamanı aracıdır, dağıtılmaz). Bileşen bazında spec tipleri (`ChartSpec`, `PivotSpec`, …,
+  `LookChartSpec`) çalışma zamanının JSON şemalarından üretilir (`scripts/types-from-schema.js` →
+  `dist/types/specs.d.ts`) ve build sırasında `tsc --strict` ile örnek spec'lere karşı denetlenir;
+  şema tek doğruluk kaynağıdır, el yazısı tip sapamaz. `package.json` `exports` her alt yol için
+  `types` + `default` verir; `./export`/`./themes` gibi var olmayan girişler bulunmaz
+  (`release:check` doğrular).
 - Bütünlük: `dist/integrity.json` her dist dosyası için SRI `sha384` ve ham/gzip boyut tutar; vendor
   dosyaları ayrıca `vendor/MANIFEST.lock.json` SHA-256 kilidiyle doğrulanır.
 - CommonJS/Node derlemesi bilinçli olarak yoktur: kütüphane DOM gerektirir; saf katmanlar Deno'da
@@ -287,7 +293,7 @@ bilinmeyen anahtarlar dâhil) doğrular; dokümantasyon kütüphanenin yapamadı
   Release). npm tarball `deno task pack` ile npm'siz üretilir; `npm publish` `prepack` ile build'i
   çalıştırır.
 - CDN: paketin `dist/` klasörü olduğu gibi yayınlanır (örn.
-  `https://cdn.jsdelivr.net/npm/lookchart@0.1.0/dist/lookchart/esm/index.js`).
+  `https://cdn.jsdelivr.net/npm/lookchart@0.2.0/dist/lookchart/esm/index.js`).
 
 ## 14. Karar Kayıtları (ADR)
 

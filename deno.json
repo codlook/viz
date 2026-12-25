@@ -1,6 +1,6 @@
 {
   "name": "lookchart",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "exports": "./src/index.js",
   "tasks": {
     "serve": "deno run --allow-net --allow-read scripts/serve.js",
@@ -18,6 +18,7 @@
     "build": "deno run --allow-read --allow-write --allow-run --allow-env --allow-net scripts/build.js",
     "pack": "deno run --allow-read --allow-write --allow-run scripts/pack.js",
     "release:check": "deno run --allow-read scripts/release-check.js",
+    "shots": "deno run --allow-net --allow-read --allow-run --allow-env --allow-write scripts/screenshots.js",
     "ci": "deno task fmt:check && deno task lint && deno task check && deno task test && deno task vendor:verify && deno task size"
   },
   "compilerOptions": {

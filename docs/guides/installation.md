@@ -13,13 +13,14 @@ statik sunucudan sunmaktan ibarettir; paket yöneticisi, bundler veya Node.js ge
 
 ## Dağıtım biçimleri
 
-| Biçim                     | Yol                                              | Ne zaman                                                                      |
-| ------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------- |
-| Kaynak ES modülleri       | `src/index.js` (+ `vendor/`)                     | Geliştirme, okunabilir kaynak, kendi bundler'ınız                             |
-| Minified, kod bölmeli ESM | `dist/lookchart/esm/index.js` (+ `dist/vendor/`) | Üretim; motorlar ayrı parçalar olarak tembel yüklenir (~128 KB gzip tümü)     |
-| Tek dosya ESM             | `dist/lookchart/bundle/lookchart.min.js`         | Tek istek isteyen sayfalar (~118 KB gzip; vendor yine tembel)                 |
-| TypeScript bildirimleri   | `dist/types/**/*.d.ts`                           | Editör desteği; `package.json` `exports` `types` alanlarıyla otomatik çözülür |
-| Bütünlük                  | `dist/integrity.json`                            | Her dist dosyası için `sha384-…` SRI özeti ve ham/gzip boyut                  |
+| Biçim                     | Yol                                              | Ne zaman                                                                                                                |
+| ------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Kaynak ES modülleri       | `src/index.js` (+ `vendor/`)                     | Geliştirme, okunabilir kaynak, kendi bundler'ınız                                                                       |
+| Minified, kod bölmeli ESM | `dist/lookchart/esm/index.js` (+ `dist/vendor/`) | Üretim; motorlar ayrı parçalar olarak tembel yüklenir (~128 KB gzip tümü)                                               |
+| Tek dosya ESM             | `dist/lookchart/bundle/lookchart.min.js`         | Tek istek isteyen sayfalar (~118 KB gzip; vendor yine tembel)                                                           |
+| TypeScript bildirimleri   | `dist/types/**/*.d.ts`                           | Editör desteği; `package.json` `exports` `types` alanlarıyla otomatik çözülür                                           |
+| Spec tipleri              | `dist/types/specs.d.ts`                          | JSON şemalarından üretilir: `ChartSpec`, `TableSpec`, `PivotSpec`, …, `LookChartSpec` birleşimi, `RestDataSourceSpec` … |
+| Bütünlük                  | `dist/integrity.json`                            | Her dist dosyası için `sha384-…` SRI özeti ve ham/gzip boyut                                                            |
 
 `dist/` depoda tutulmaz; `deno task build` ile üretilir ve sürüm arşivine (GitHub Release, npm
 tarball) dâhil edilir. npm paketi (`npm install lookchart`) `src/`, `dist/` ve `vendor/` dizinlerini
@@ -27,9 +28,20 @@ birlikte getirir; `import { render } from "lookchart"` kaynak ESM'i,
 `"lookchart/dist/lookchart/esm/index.js"` minified parçaları işaret eder. CDN'den kullanırken
 paketin `dist/` klasörünü olduğu gibi yayınlayın; bundle'lar `dist/vendor/`'ı göreli yolla bulur.
 
+TypeScript ile spec'leri daraltmak için:
+
+```ts
+import { render } from "lookchart";
+import type { LookChartSpec, PivotSpec } from "lookchart";
+
+const spec: PivotSpec = { type: "pivot", rows: "bolge", values: [{ field: "tutar", fn: "sum" }] };
+const specs: LookChartSpec[] = [spec];
+render(document.getElementById("app")!, specs[0]);
+```
+
 ```html
 <script type="module">
-import { render } from "https://cdn.example.com/lookchart@0.1.0/dist/lookchart/esm/index.js";
+import { render } from "https://cdn.example.com/lookchart@0.2.0/dist/lookchart/esm/index.js";
 </script>
 ```
 

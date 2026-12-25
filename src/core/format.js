@@ -11,6 +11,7 @@
  * @property {number} [minimumFractionDigits]
  * @property {number} [maximumFractionDigits]
  * @property {boolean} [useGrouping]
+ * @property {"standard"|"compact"} [notation] "compact" renders 2500000 as "2,5 Mn" / "2.5M" (Intl compact notation; used by chart value axes by default).
  * @property {"minus"|"parentheses"} [negative] How to render negatives. Default "minus".
  * @property {"auto"|"always"|"never"} [sign]
  * @property {"short"|"medium"|"long"|"full"} [dateStyle]
@@ -140,6 +141,14 @@ function numberFormatter(spec, locale) {
     }
   }
   if (spec.useGrouping !== undefined) options.useGrouping = spec.useGrouping;
+  if (spec.notation === "compact") {
+    options.notation = "compact";
+    options.compactDisplay = "short";
+    if (spec.precision === undefined && spec.maximumFractionDigits === undefined) {
+      options.maximumFractionDigits = 1;
+      options.minimumFractionDigits = 0;
+    }
+  }
   if (spec.sign === "always") options.signDisplay = "always";
   if (spec.sign === "never") options.signDisplay = "never";
   const key = locale + JSON.stringify(options);

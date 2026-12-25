@@ -109,6 +109,25 @@ export const LIBRARY = [
       pagination: { pageSize: 10 },
     }),
   },
+  {
+    id: "pivot",
+    type: "pivot",
+    label: "Pivot tablo",
+    icon: "⊞",
+    category: "data",
+    size: { w: 12, h: 6 },
+    build: (fields) => {
+      const d = pickDefaults(fields);
+      const dims = fields.filter((f) => f.type !== "number").map((f) => f.name);
+      return {
+        type: "pivot",
+        title: "Pivot",
+        rows: dims[0] ?? d.measure ?? "",
+        ...(dims[1] ? { columns: dims[1] } : {}),
+        values: d.measure ? [{ field: d.measure, fn: "sum" }] : [{ fn: "count" }],
+      };
+    },
+  },
   chart(
     "bar",
     "Sütun grafik",

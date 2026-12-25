@@ -1,68 +1,182 @@
 # LookChart
 
-JSON ile çalışan, açık kaynaklı (MIT), tarayıcı-native Raporlama, BI ve Veri Görselleştirme motoru.
+**JSON in, dashboards out.** An open-source (MIT), browser-native reporting, BI and data
+visualization engine. Describe charts, data grids, maps, financial calculations, printable reports
+and dashboards as JSON; LookChart renders them with ES modules straight in the browser. No build
+step, no Node.js, no server.
 
-- Derleme yok, Node.js yok: doğrudan tarayıcıda çalışan ES modülleri.
-- Grafik, DataGrid, Harita, Finansal Hesaplama, Rapor, Dashboard, REST/GraphQL veri kaynakları,
-  PDF/Excel export.
-- Muhasebe, finans, ticaret ve stok yazılımları için tasarlandı; herhangi bir REST, GraphQL veya
-  JSON kaynağıyla çalışır.
+Türkçe: [README.tr.md](README.tr.md) · Docs (Turkish): `docs/` · [Release notes](RELEASE-NOTES.md) ·
+[Changelog](CHANGELOG.md)
 
-## Hızlı Başlangıç
+[![Dashboard example](docs/assets/screenshots/dashboard.png)](examples/dashboard.html)
+
+## Why LookChart
+
+- **One JSON, every component.** `render(el, spec)` draws `chart` (17 types, 7 financial presets),
+  `table` (virtual scrolling, grouping, inline editing, 100k rows), `pivot` (rows × columns ×
+  measures on the same grid), `map` (Leaflet / ECharts, 81 Turkish provinces built in), `report`
+  (A4/A3/Letter, PDF/Excel/HTML/CSV), `dashboard` (grid layout, global filters, cross-filtering),
+  `stat`, `text`, `html`, `row`, `column` and a visual `designer`.
+- **Money that adds up.** Financial functions run on decimal.js: VAT, discounts, withholding, FX,
+  aging, installments, profit/loss, Decimal aggregators. No floating-point cents lost.
+- **Any backend.** REST (pagination, retry, caching, auth providers), GraphQL (Relay connections),
+  WebSocket streams; named sources are fetched once and shared between components.
+- **Secure by construction.** No `eval`/`Function`, sandboxed expression engine, allow-listed HTML
+  sanitizer, prototype-pollution guards, URL scheme checks. Secrets never live in a spec: auth
+  providers are passed to `render`, not serialized.
+- **Measured, not estimated.** 100k-row grid first paint 333 ms, 1M-row pipeline 2.0 s / 89 MB,
+  100k-point chart 352 ms, 10k markers 103 ms. Every number comes from `benchmarks/` pages you can
+  rerun; see [reports/BENCHMARKS.md](reports/BENCHMARKS.md).
+- **Small and lazy.** Core is 53 KB gzip; engines and vendor libraries (ECharts, Leaflet,
+  decimal.js, ExcelJS, pdfmake) load only when a spec uses them.
+
+## Quick start
 
 ```html
 <div id="app"></div>
 <script type="module">
-import { render } from "./src/index.js";
+import { render } from "./lookchart/src/index.js";
 
 render("#app", {
   type: "chart",
   chart: "bar",
-  title: "Satış Analizi",
+  title: "Sales by month",
   data: [
-    { month: "Ocak", sales: 12000 },
-    { month: "Şubat", sales: 18000 },
-    { month: "Mart", sales: 25000 },
+    { month: "Jan", sales: 12000 },
+    { month: "Feb", sales: 18000 },
+    { month: "Mar", sales: 25000 },
   ],
   xField: "month",
   yField: "sales",
+  format: { type: "currency", currency: "USD" },
 });
 </script>
 ```
 
-Yerel geliştirme için depo bir statik sunucuyla sunulmalıdır (`deno task serve`).
+Serve the folder with any static server (`deno task serve` in this repository) and open the page.
+The `vendor/` folder must be published next to `src/`.
 
-## Kurulum
+## Install
 
-| Yol                                      | Açıklama                                                                         |
-| ---------------------------------------- | -------------------------------------------------------------------------------- |
-| `npm install lookchart`                  | `import { render } from "lookchart"` (kaynak ESM, TypeScript bildirimleri dâhil) |
-| `dist/lookchart/esm/index.js`            | Minified, kod bölmeli ESM; `deno task build` üretir, sürüm arşivinde gelir       |
-| `dist/lookchart/bundle/lookchart.min.js` | Tek dosya ESM                                                                    |
-| `src/index.js`                           | Derlemesiz kaynak; `vendor/` ile birlikte yayınlanır                             |
+| How                                      | What you get                                                                |
+| ---------------------------------------- | --------------------------------------------------------------------------- |
+| `npm install lookchart`                  | `import { render } from "lookchart"` (source ESM + TypeScript declarations) |
+| `dist/lookchart/esm/index.js`            | Minified, code-split ESM built by `deno task build`; ships in every release |
+| `dist/lookchart/bundle/lookchart.min.js` | Single-file ESM                                                             |
+| Copy `src/` + `vendor/`                  | Readable source, no tooling at all                                          |
 
-`vendor/` (ECharts, Leaflet, decimal.js, ExcelJS, pdfmake) yalnızca ilgili bileşen kullanıldığında
-yüklenir. Ayrıntı: `docs/guides/installation.md`, sürüm notları:
-[RELEASE-NOTES.md](RELEASE-NOTES.md).
+`dist/integrity.json` carries SRI `sha384` hashes for every distributed file. Details and CDN usage:
+`docs/guides/installation.md` (portal page **Kurulum**). There is intentionally no CommonJS build:
+the library needs a DOM; the pure layers (expressions, data pipeline, finance) run under Deno and
+are tested there.
 
-## Belgeler
+## A taste of the JSON
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) – mimari ve karar kayıtları
-- [TECHNOLOGY-RESEARCH.md](TECHNOLOGY-RESEARCH.md) – teknoloji karşılaştırması
-- [LICENSE-AUDIT.md](LICENSE-AUDIT.md) – bağımlılık lisansları
-- [ROADMAP.md](ROADMAP.md) – geliştirme aşamaları
-- [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md)
-- `docs/` – geliştirici portalı (LookChart'ın kendi bileşenleriyle inşa edilir): `deno task serve`
-  sonrası `http://localhost:4173/docs/` – canlı örnekler, Playground, şemadan üretilen API referansı
+```json
+{
+  "type": "dashboard",
+  "columns": 12,
+  "datasources": {
+    "sales": {
+      "type": "rest",
+      "url": "/api/sales",
+      "pagination": { "mode": "all", "pageSize": 500 },
+      "mapping": { "items": "data.items", "total": "data.total" }
+    }
+  },
+  "filters": [
+    { "field": "date", "label": "Date", "type": "daterange", "default": "thisYear" },
+    {
+      "field": "region",
+      "label": "Region",
+      "optionsFrom": { "datasource": "sales", "field": "region" }
+    }
+  ],
+  "widgets": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 2,
+      "component": {
+        "type": "stat",
+        "datasource": "sales",
+        "field": "amount",
+        "fn": "sum",
+        "format": "currency:TRY"
+      }
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "w": 9,
+      "h": 4,
+      "component": {
+        "type": "chart",
+        "chart": "area",
+        "datasource": "sales",
+        "xField": "month",
+        "yField": "amount"
+      }
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "w": 12,
+      "h": 6,
+      "component": {
+        "type": "table",
+        "datasource": "sales",
+        "columns": [
+          { "field": "date", "format": "date" },
+          { "field": "customer" },
+          { "field": "amount", "format": "currency:TRY" }
+        ],
+        "groupBy": "region"
+      }
+    }
+  ]
+}
+```
 
-## Durum
+More: [examples/](examples/) (every engine has a page), the portal's Playground, and the
+schema-generated API reference in `docs/`.
 
-**0.1.0** – 12 fazın tamamı (Core, Chart Engine, DataGrid, Financial Engine, Report Engine, Map
-Engine, DataSource & Dashboard, Designer, Documentation, Testing & Optimization, Release)
-tamamlandı. Benchmark sonuçları: reports/BENCHMARKS.md. Ayrıntı için ROADMAP.md, CHANGELOG.md ve
-reports/.
+## Screenshots
 
-## Lisans
+| Charts                                                                | DataGrid                                                                    | Designer                                                                    |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [![Charts](docs/assets/screenshots/charts.png)](examples/charts.html) | [![DataGrid](docs/assets/screenshots/datagrid.png)](examples/datagrid.html) | [![Designer](docs/assets/screenshots/designer.png)](examples/designer.html) |
 
-MIT. Üçüncü parti bağımlılıkların lisansları `vendor/` altındaki lisans dosyalarında ve
-LICENSE-AUDIT.md içinde listelenir.
+| Maps                                                            | Reports                                                                  | Docs portal                                        |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------- |
+| [![Maps](docs/assets/screenshots/maps.png)](examples/maps.html) | [![Reports](docs/assets/screenshots/reports.png)](examples/reports.html) | [![Docs](docs/assets/screenshots/docs.png)](docs/) |
+
+## Development
+
+Requires [Deno](https://deno.com) 2.x only (one binary; used for the dev server, tests, lint, type
+checks and builds). The library itself never depends on it.
+
+```
+deno task serve          # http://127.0.0.1:4173/ – landing page, docs, examples, tests, benchmarks
+deno task ci             # fmt + lint + strict JSDoc type check + Deno tests + vendor lock + size budget
+deno task test:browser   # browser suite in headless Chromium (unit, integration, e2e, security, visual)
+deno task build          # dist/: minified ESM, single bundle, vendor copy, .d.ts, SRI manifest
+deno task release:check  # version/exports/changelog/integrity consistency
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [ARCHITECTURE.md](ARCHITECTURE.md) (design decisions),
+[SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Development reports for
+each phase live in `reports/`.
+
+## Status
+
+**0.2.0** – adds the pivot table, schema-generated TypeScript spec types and the plugin guide on top
+of 0.1.0, the first release in which all twelve development phases (core, charts, data grid,
+finance, reports, maps, data sources & dashboards, designer, documentation, testing & optimization,
+release) are complete. Roadmap: [ROADMAP.md](ROADMAP.md).
+
+## License
+
+MIT. Third-party libraries keep their own licenses (Apache-2.0, BSD-2-Clause, MIT), listed in
+[LICENSE-AUDIT.md](LICENSE-AUDIT.md) and shipped under `vendor/`.

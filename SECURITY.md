@@ -4,8 +4,8 @@
 
 | Sürüm | Destek                             |
 | ----- | ---------------------------------- |
-| 0.1.x | Güvenlik düzeltmeleri alır         |
-| < 0.1 | Yayınlanmamış geliştirme sürümleri |
+| 0.2.x | Güvenlik düzeltmeleri alır         |
+| < 0.2 | Destek dışı (0.1.0 → 0.2.0 kırıcı değişiklik içermez) |
 
 Yalnızca en son minor sürüm güvenlik düzeltmesi alır. Her sürümde `deno task audit` (OSV) ve
 `tests/security/` paketi (XSS korpusu, ifade kaçışları, URL şemaları, prototip kirliliği, bozuk

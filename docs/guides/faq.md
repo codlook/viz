@@ -99,9 +99,9 @@ Evet; `unsafe-eval` gerekmez. Satır içi stiller için `setStyleNonce` ile nonc
 ### Yol haritası ve sürümler?
 
 [Yol Haritası](#/roadmap) ve [Changelog](#/changelog) depodaki dosyalardan doğrudan yüklenir. İlk
-yayın **0.1.0**'dır (12 fazın tamamı); sürüm notları [Sürüm Notları](#/release-notes) sayfasındadır.
-Semantic Versioning uygulanır: JSON spec kırıcı değişikliği yalnızca major sürümde ve `migrate.js`
-geçişiyle gelir.
+yayın **0.1.0**'dır (12 fazın tamamı), **0.2.0** pivot tablo, TypeScript spec tipleri ve eklenti
+rehberini ekler; sürüm notları [Sürüm Notları](#/release-notes) sayfasındadır. Semantic Versioning
+uygulanır: JSON spec kırıcı değişikliği yalnızca major sürümde ve `migrate.js` geçişiyle gelir.
 
 ### Nasıl katkı verebilirim?
 

@@ -128,7 +128,7 @@ async function validateDeep(spec, where, extraKeys = []) {
 }
 
 test("docs: every manifest page has a source file with a single H1 and no duplicate ids", async () => {
-  assert.equal(PAGES.length, 31, "29 spec pages + playground + release notes");
+  assert.equal(PAGES.length, 32, "29 spec pages + playground + release notes + plugins");
   const ids = new Set(PAGES.map((p) => p.id));
   assert.equal(ids.size, PAGES.length, "unique ids");
   for (const page of PAGES) {

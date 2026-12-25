@@ -129,4 +129,14 @@ Durum göstergeleri: `[ ]` planlandı, `[~]` devam ediyor, `[x]` tamamlandı ve 
 - [x] Sürümleme: 0.1.0 (`package.json`, `deno.json`, `VERSION`), CHANGELOG `[0.1.0]`,
       `RELEASE-NOTES.md`, Semantic Versioning kuralı
 - [x] Yayın hazırlığı: GitHub Actions `ci.yml` / `release.yml` (etiketle yayın), issue/PR şablonları
-- [ ] `v0.1.0` git etiketi ve npm yayını – depo sahibinin onayıyla (kütüphane dışı adım)
+- [x] `v0.1.0` git etiketi (yerel); npm yayını ve GitHub push depo sahibinin adımı
+
+## 0.2.0 – Açık kaynak olgunluğu `[x]`
+
+- [x] Pivot tablo bileşeni (core `pivot()` + DataGrid üzerinde `pivot` bileşeni, designer paleti)
+- [x] Şemadan üretilen TypeScript spec tipleri (`dist/types/specs.d.ts`, build sırasında tsc ile
+      doğrulama)
+- [x] Eklenti rehberi ve testi (bileşen, veri kaynağı, fonksiyon, toplayıcı, tema)
+- [x] Açılış sayfası, ekran görüntüleri, İngilizce README, GitHub Pages iş akışı, bağlantı denetimi
+- [ ] İngilizce dokümantasyon portalı (31 sayfa çeviri) – sonraki sürüm
+- [ ] Linux headless görsel baseline'ı – Linux makinede `deno task test:browser --record-visual`

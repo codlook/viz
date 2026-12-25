@@ -62,6 +62,7 @@ export const GROUPS = [
       { id: "security", title: "Güvenlik" },
       { id: "performance", title: "Performans" },
       { id: "testing", title: "Test" },
+      { id: "plugins", title: "Eklentiler" },
     ],
   },
   {

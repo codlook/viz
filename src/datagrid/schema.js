@@ -121,3 +121,96 @@ export const schema = {
     csvSeparator: { type: "string", default: ";" },
   },
 };
+
+const dimension = {
+  type: ["string", "object"],
+  description: "Field name, or { field, label, sort, dateUnit } like groupBy.",
+};
+
+/** Display keys of the table schema that also apply to the pivot grid. */
+const GRID_DISPLAY_KEYS = [
+  "currency",
+  "locale",
+  "rowHeight",
+  "headerHeight",
+  "height",
+  "maxHeight",
+  "virtual",
+  "overscan",
+  "striped",
+  "bordered",
+  "compact",
+  "sortable",
+  "multiSort",
+  "searchable",
+  "toolbar",
+  "columnMenu",
+  "resizable",
+  "selection",
+  "copy",
+  "pagination",
+  "pageSize",
+  "pageSizes",
+  "rowStyles",
+  "rowClass",
+  "rowNumbers",
+  "emptyText",
+  "csvSeparator",
+  "totalsLabel",
+];
+
+/** JSON schema for the "pivot" component: a DataGrid over a row × column × measure matrix. */
+export const pivotSchema = {
+  type: "object",
+  required: ["rows", "values"],
+  properties: {
+    type: { const: "pivot" },
+    rows: {
+      type: ["string", "array", "object"],
+      items: dimension,
+      description: "Row dimension(s); each leaf combination becomes one grid row.",
+    },
+    columns: {
+      type: ["string", "array", "object"],
+      items: dimension,
+      description: "Column dimension(s); each distinct value becomes a column group.",
+    },
+    values: {
+      type: "array",
+      minItems: 1,
+      items: {
+        type: "object",
+        required: ["fn"],
+        properties: {
+          field: { type: "string" },
+          fn: { type: "string", description: "Aggregator: sum, avg, count, min, max, …" },
+          header: { type: "string" },
+          format: { type: ["string", "object"] },
+          expr: { type: "string" },
+        },
+      },
+      description: "Measures; one generated column per column key × measure.",
+    },
+    format: { type: ["string", "object"], description: "Default format for measure columns." },
+    rowTotals: {
+      type: "boolean",
+      description: "Total column per measure (default: when columns exist).",
+    },
+    columnTotals: {
+      type: "boolean",
+      default: true,
+      description: "Grand-total row (additive measures).",
+    },
+    totalsHeader: { type: "string", default: "Toplam" },
+    columnSort: { type: "string", enum: ["asc", "desc"], default: "asc" },
+    maxColumns: { type: "integer", minimum: 1, default: 100 },
+    separator: { type: "string", default: " · " },
+    pinRows: { type: "boolean", default: true, description: "Pin row-dimension columns left." },
+    blankZero: { type: "boolean", default: false },
+    ...Object.fromEntries(
+      GRID_DISPLAY_KEYS.map((
+        k,
+      ) => [k, schema.properties[/** @type {keyof typeof schema.properties} */ (k)]]),
+    ),
+  },
+};

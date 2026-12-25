@@ -4,6 +4,42 @@ Bu proje Semantic Versioning kullanır.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
+### Added
+
+- **Pivot tablo** (`type: "pivot"`): satır × sütun boyutları, çoklu ölçü, `dateUnit` ile tarih
+  kovalama, satır toplamı sütunları ve genel toplam satırı, `maxColumns` sınırı; pivot öncesi
+  `filters`/`computed`; DataGrid üzerinde çalıştığı için sanal kaydırma, sıralama, arama, CSV ve
+  rapor dışa aktarımı hazır. Saf işlem `pivot(rows, spec)` core'dan dışa aktarılır. Designer
+  paletinde "Pivot tablo", portal galerisinde örnek, DataGrid rehberinde bölüm.
+- **Şemadan üretilen TypeScript spec tipleri**: `deno task build` artık `dist/types/specs.d.ts`
+  üretir (`ChartSpec`, `TableSpec`, `PivotSpec`, …, `LookChartSpec` birleşimi, `RestDataSourceSpec`
+  …) ve `index.d.ts`'ten dışa aktarır; derleme sırasında tsc ile örnek spec'lere karşı doğrulanır
+  (`scripts/types-from-schema.js`).
+- **Eklenti rehberi** (`docs/guides/plugins.md`): özel bileşen, veri kaynağı, ifade fonksiyonu,
+  toplayıcı, tema ve geçiş kayıtları; `tests/core/plugins.test.js` rehberdeki örnekleri birebir
+  çalıştırır.
+- Kök açılış sayfası (`index.html`): canlı grafik, özellik ızgarası, ekran görüntüleri; GitHub Pages
+  iş akışı (`pages.yml`), Dependabot (GitHub Actions), `CODE_OF_CONDUCT.md`, İngilizce `README.md`
+  (Türkçe `README.tr.md`), `deno task shots` ekran görüntüsü betiği, `scripts/chromium.js` ortak
+  headless yardımcıları, `tests/docs/links.test.js` bağlantı denetimi,
+  `examples/assets/mock-banner.js` (statik barındırmada sahte API uyarısı),
+  `deno task test:browser --visual-soft`.
+- `format.notation: "compact"` (Intl compact: "2,5 Mn"); grafik değer ekseni etiketleri varsayılan
+  olarak compact, `yAxis.format.notation: "standard"` ile tam biçim.
+
+### Changed
+
+- Grafik değer ekseni etiketleri varsayılan olarak compact biçimde (`format.notation: "compact"`);
+  davranış değişikliği yalnızca eksen etiketlerindedir, tooltip ve etiketler aynı.
+
+### Fixed
+
+- Portaldaki Örnekler sayfasının 17 bağlantısı `docs/examples/…` yoluna gidiyordu (404); artık
+  `../../examples/`.
+- Dashboard örneğinde para birimi eksen etiketleri üst üste biniyordu (compact eksen biçimi).
+
 ## [0.1.0] - 2026-12-25
 
 İlk yayın. Sürüm notları: [RELEASE-NOTES.md](RELEASE-NOTES.md). Aşağıdaki PHASE 1–12 girdileri bu

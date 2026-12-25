@@ -28,6 +28,24 @@ test("formatValue numbers in tr-TR", () => {
   assert.equal(formatValue(NaN, "number"), "");
 });
 
+test("formatValue compact notation for axis-sized labels", () => {
+  /** @param {string} s */
+  const plain = (s) => s.replace(/[\u202f\u00a0]/g, " ");
+  const tr = { locale: "tr-TR" };
+  assert.equal(plain(formatValue(2500000, { type: "number", notation: "compact" }, tr)), "2,5 Mn");
+  assert.equal(
+    plain(formatValue(600000, { type: "currency", currency: "TRY", notation: "compact" }, tr)),
+    "₺600 B",
+  );
+  assert.equal(plain(formatValue(950, { type: "number", notation: "compact" }, tr)), "950");
+  const en = { locale: "en-US" };
+  assert.equal(formatValue(1234567, { type: "number", notation: "compact" }, en), "1.2M");
+  assert.equal(
+    formatValue(1234567, { type: "number", notation: "compact", precision: 2 }, en),
+    "1.23M",
+  );
+});
+
 test("formatValue currency and accounting negatives", () => {
   assert.equal(nbsp(formatValue(-1500, { type: "currency", currency: "TRY" })), "-₺1.500,00");
   assert.equal(

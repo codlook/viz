@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # Vendor libraries are pinned in vendor/manifest.json and refreshed with `deno task vendor:sync`;
+  # Dependabot only tracks the GitHub Actions used by the workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -163,3 +163,32 @@ KB gzip, 91 `.d.ts`. Tam benchmark tablosu `reports/BENCHMARKS.md`.
 3. JSON şemasından bileşen başına TS tipleri (`ChartSpec`, `TableSpec`, …).
 4. Web Worker veri hattı (1M satır etkileşimli senaryo için, ölçümle).
 5. PDF üretiminin worker'a taşınması (10k satır 4.6 s).
+
+## 8. Ek – açık kaynak hazırlık turu (25.12.2026, etiket sonrası)
+
+Kullanıcı geri bildirimi: portaldaki Örnekler sayfası `docs/examples/finance.html` gibi var olmayan
+yollara gidiyordu; proje "gerçek bir açık kaynak rakip" gibi görünmüyordu. Yapılanlar:
+
+| Konu               | Değişiklik                                                                                                                                 | Doğrulama                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kırık bağlantılar  | `docs/guides/examples.md` içindeki 17 bağlantı `../../examples/`, `../../benchmarks/` oldu (portal bağlantıları kaynak dosyaya göre çözer) | `tests/docs/links.test.js`: portal sayfaları + kök Markdown + giriş sayfalarındaki tüm göreli bağlantılar (70+) var olan dosyaya gidiyor       |
+| Eksen etiketleri   | `format.notation: "compact"`; değer eksenleri varsayılan compact ("600 B", "2,5 Mn"), tooltip tam biçim                                    | `tests/core/format.test.js`, `tests/charts/option-builder.test.js`; dashboard ekran görüntüsünde üst üste binme yok                            |
+| Açılış sayfası     | `index.html`: canlı grafik (kütüphanenin kendisiyle), özellik ızgarası, ekran görüntüleri, bağlantılar                                     | tarayıcıda hatasız; `links.test.js` kapsar                                                                                                     |
+| Ekran görüntüleri  | `deno task shots` (`scripts/screenshots.js`, headless Chromium, sahte API dâhil) → `docs/assets/screenshots/*.png` (7 dosya, 984 KB)       | README ve açılış sayfasında kullanılıyor                                                                                                       |
+| README             | İngilizce `README.md` (ön kapı), Türkçe `README.tr.md`; dashboard JSON örneği gerçek şemaya karşı doğrulandı                               | `validate` + `resolveComponent` ile betik doğrulaması                                                                                          |
+| GitHub Pages       | `pages.yml`: `main` push'unda depo + taze `dist/` statik site olarak yayınlanır                                                            | Düz statik sunucuda (`@std/http/file-server`) denendi: dashboard örneği uyarı bandı gösteriyor, grafik örneği temiz, portal bağlantıları doğru |
+| Statik barındırma  | `examples/assets/mock-banner.js`: sahte API yoksa tek uyarı bandı (dashboard, datasource, designer)                                        | yukarıdaki deneme                                                                                                                              |
+| CI görsel testleri | `--visual-soft`: Linux'ta görüntü farkları uyarı, DOM baseline'ları zorunlu; Linux baseline kaydı belgelendi                               | `scripts/browser-test.js`, `ci.yml`                                                                                                            |
+| Topluluk dosyaları | `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1 uyarlaması), `.github/dependabot.yml` (Actions)                                             | –                                                                                                                                              |
+| Ortak kod          | `scripts/chromium.js`: tarayıcı bulma ve headless bayrakları `browser-test.js` ve `screenshots.js` tarafından paylaşılır                   | `deno task ci`                                                                                                                                 |
+
+Sonuç: `deno task ci` 206/206 Deno testi; headless Chromium 261/261; pencereli Chromium 261/261;
+`release:check` geçti. Depoda uzak adres olmadığı için badge'ler ve `package.json`
+`repository`/`homepage` alanları GitHub URL'si bilinince eklenecek.
+
+Rakiplerle (örn. Metabase, Superset, AG Grid, Tabulator, ECharts) karşılaştırıldığında bu tarihte
+eksik olanlar (pivot tablo, daraltılmış TypeScript tipleri ve eklenti belgesi 0.2.0 ile kapatıldı,
+bkz. [POST-RELEASE-0.2.0.md](POST-RELEASE-0.2.0.md)): pivot tablo, SQL/veritabanı bağlayıcıları
+(tarayıcı kütüphanesi olduğu için bilinçli olarak yok), İngilizce dokümantasyon portalı, bileşen
+bazında daraltılmış TypeScript tipleri, eklenti (plugin) API'si belgesi, Node.js/sunucu tarafı
+render.

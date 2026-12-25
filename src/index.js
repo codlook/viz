@@ -6,6 +6,7 @@ import { registerLazyComponent, registerLazyDataSource } from "./core/registry.j
 
 registerLazyComponent("chart", () => import("./charts/index.js"));
 registerLazyComponent("table", () => import("./datagrid/index.js"));
+registerLazyComponent("pivot", () => import("./datagrid/index.js").then((m) => m.pivotDefinition));
 registerLazyComponent("map", () => import("./maps/index.js"));
 registerLazyComponent("report", () => import("./reports/index.js"));
 registerLazyComponent("dashboard", () => import("./dashboard/index.js"));

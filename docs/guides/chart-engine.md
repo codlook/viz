@@ -177,18 +177,18 @@ sağlar. `drill` olayı her seviyede yayımlanır.
 
 ## Eksenler, biçim, etkileşim
 
-| Anahtar                                    | Açıklama                                                                                  |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `xAxis`, `yAxis`, `yAxes`                  | Eksen başlığı, `format`, `min`/`max`, `position`, `xAxisType` (`category`/`time`/`value`) |
-| `format`                                   | Değer biçimi: tooltip, etiket ve eksende kullanılır                                       |
-| `legend`, `tooltip`, `crosshair`, `labels` | `true`/`false` ya da nesne                                                                |
-| `dataZoom`                                 | `true`, `"slider"`, `"inside"` ya da nesne                                                |
-| `toolbox`                                  | ECharts araç kutusu (kaydet, yakınlaştır)                                                 |
-| `colors`, `colorField`                     | Palet ya da satır başına renk alanı                                                       |
-| `animation`                                | Varsayılan `true`; testlerde ve rapor baskısında `false`                                  |
-| `renderer`                                 | `canvas` (varsayılan) ya da `svg`                                                         |
-| `largeThreshold`                           | Bu satır sayısını aşan seriler ECharts "large" moduna geçer (varsayılan 10.000)           |
-| `echarts`                                  | Oluşturulan seçeneğe en son derin birleştirilen ham ECharts nesnesi (kaçış kapağı)        |
+| Anahtar                                    | Açıklama                                                                                                                                                                      |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `xAxis`, `yAxis`, `yAxes`                  | Eksen başlığı, `format`, `min`/`max`, `position`, `xAxisType` (`category`/`time`/`value`)                                                                                     |
+| `format`                                   | Değer biçimi: tooltip, etiket ve eksende kullanılır; değer ekseni etiketleri varsayılan olarak compact ("600 B", "2,5 Mn"), `yAxis.format.notation: "standard"` ile tam biçim |
+| `legend`, `tooltip`, `crosshair`, `labels` | `true`/`false` ya da nesne                                                                                                                                                    |
+| `dataZoom`                                 | `true`, `"slider"`, `"inside"` ya da nesne                                                                                                                                    |
+| `toolbox`                                  | ECharts araç kutusu (kaydet, yakınlaştır)                                                                                                                                     |
+| `colors`, `colorField`                     | Palet ya da satır başına renk alanı                                                                                                                                           |
+| `animation`                                | Varsayılan `true`; testlerde ve rapor baskısında `false`                                                                                                                      |
+| `renderer`                                 | `canvas` (varsayılan) ya da `svg`                                                                                                                                             |
+| `largeThreshold`                           | Bu satır sayısını aşan seriler ECharts "large" moduna geçer (varsayılan 10.000)                                                                                               |
+| `echarts`                                  | Oluşturulan seçeneğe en son derin birleştirilen ham ECharts nesnesi (kaçış kapağı)                                                                                            |
 
 ## Olaylar ve API
 

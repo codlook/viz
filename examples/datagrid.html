@@ -127,6 +127,24 @@
 
     const examples = [
       {
+        name: "Pivot tablo – cari × ay matrisi, satır ve genel toplamlar, ön filtre",
+        spec: {
+          type: "pivot",
+          title: "Aylık satış pivotu",
+          subtitle: "{{ count }} cari satırı; sütunlar aya göre, değerler toplam borç",
+          data: ledgerRows(240),
+          filters: { field: "debit", op: "gt", value: 0 },
+          rows: [{ field: "account", label: "Cari" }, { field: "city", label: "Şehir" }],
+          columns: { field: "date", dateUnit: "month", label: "Ay" },
+          values: [{ field: "debit", fn: "sum", header: "Borç" }],
+          format: { type: "currency", currency: "TRY", maximumFractionDigits: 0 },
+          blankZero: true,
+          compact: true,
+          height: 320,
+          searchable: true,
+        },
+      },
+      {
         name: "Cari ekstre – finansal kolon tipleri, dondurulmuş kolon, toplamlar, koşullu biçim",
         spec: {
           type: "table",

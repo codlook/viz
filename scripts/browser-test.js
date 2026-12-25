@@ -1,58 +1,27 @@
 // Runs the browser test suite (tests/index.html) in headless Chromium and fails on any failure.
 // Starts its own static server on a free port, so nothing else needs to be running.
-// Usage: deno task test:browser [--budget=120000] [--url=/tests/] [--keep] [--record-visual]
+// Usage: deno task test:browser [--budget=600000] [--url=/tests/] [--keep] [--record-visual]
+//        deno task test:browser "--url=/tests/?trace=1"  → prints the tests that use most time
+//                               [--visual-soft]
 //   --record-visual runs the suite in recording mode and writes tests/visual/baselines.headless.js
+//   --visual-soft   reports visual-regression mismatches as warnings instead of failures (for a
+//                   machine whose fonts/rasterizer differ from the recorded baselines, e.g. CI)
 //   LOOKCHART_BROWSER=/path/to/chrome overrides browser discovery.
 
 import { serve } from "./serve.js";
+import { findBrowser, headlessArgs, parseArgs } from "./chromium.js";
 
-const args = Object.fromEntries(
-  Deno.args.filter((a) => a.startsWith("--")).map((a) => {
-    const [k, v] = a.slice(2).split("=");
-    return [k, v ?? "true"];
-  }),
-);
-const budget = Number(args.budget ?? 120000);
+const args = parseArgs(Deno.args);
+// Virtual-time budget: the whole suite consumes ~122 s of virtual time (heavy vendor modules and
+// 50 ms waits are fast-forwarded), so 120 s was borderline and failed every other run. A hung page
+// still exits quickly: with nothing scheduled, virtual time jumps straight to the end of the budget.
+const budget = Number(args.budget ?? 600000);
 const record = args["record-visual"] === "true";
+const soft = args["visual-soft"] === "true";
 const base = args.url ?? "/tests/";
 const path = `${base}${base.includes("?") ? "&" : "?"}visual-profile=headless${
-  record ? "&visual=record" : ""
+  record ? "&visual=record" : soft ? "&visual=soft" : ""
 }`;
-
-const CANDIDATES = [
-  Deno.env.get("LOOKCHART_BROWSER"),
-  "google-chrome",
-  "google-chrome-stable",
-  "chromium",
-  "chromium-browser",
-  "microsoft-edge",
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-].filter((c) => typeof c === "string" && c.length > 0);
-
-/** @param {string} cmd */
-async function works(cmd) {
-  try {
-    const out = await new Deno.Command(cmd, {
-      args: ["--version"],
-      stdout: "piped",
-      stderr: "null",
-    })
-      .output();
-    return out.success;
-  } catch {
-    return false;
-  }
-}
-
-async function findBrowser() {
-  for (const c of CANDIDATES) if (await works(/** @type {string} */ (c))) return c;
-  return null;
-}
 
 /**
  * @param {Record<string, any>} sig
@@ -109,15 +78,7 @@ console.log(`browser: ${browser}\nurl: ${url}\nvirtual time budget: ${budget} ms
 const started = performance.now();
 const run = await new Deno.Command(browser, {
   args: [
-    "--headless=new",
-    "--disable-gpu",
-    "--no-sandbox",
-    "--no-first-run",
-    "--disable-extensions",
-    "--hide-scrollbars",
-    "--window-size=1400,1000",
-    "--font-render-hinting=none",
-    `--user-data-dir=${profile}`,
+    ...headlessArgs({ profile }),
     `--virtual-time-budget=${budget}`,
     "--dump-dom",
     url,
@@ -129,6 +90,11 @@ await server.shutdown();
 if (!args.keep) await Deno.remove(profile, { recursive: true }).catch(() => {});
 const html = new TextDecoder().decode(run.stdout);
 if (record) {
+  const warn = html.match(/<pre id="lc-visual-warnings"[^>]*>([\s\S]*?)<\/pre>/);
+  if (warn) {
+    const list = JSON.parse(textOf(warn[1]));
+    for (const w of list) console.log(`⚠ visual (soft): ${w}`);
+  }
   const m = html.match(/<pre id="lc-visual-signatures"[^>]*>([\s\S]*?)<\/pre>/);
   if (!m) {
     console.error("recording requested but no signatures found in the page");
@@ -153,9 +119,22 @@ if (!summary) {
   console.error(
     `No summary found after ${
       Math.round(performance.now() - started)
-    } ms; page text (first 800 chars):\n${text.trim().slice(0, 800)}`,
+    } ms; page text (first 400 chars):\n${
+      text.trim().slice(0, 400)
+    }\n…\nlast 1200 chars (the test in progress is the one after the last ✓/✗):\n${
+      text.trim().slice(-1200)
+    }`,
   );
   Deno.exit(1);
+}
+// With ?trace=1 in --url the harness appends "[N ms]" per test: list the biggest consumers of
+// (virtual) time, which is what exhausts --virtual-time-budget.
+const traced = [...text.matchAll(/[✓✗] ([^\n]*?) \[(\d+) ms\]/g)]
+  .map((m) => ({ name: m[1], ms: Number(m[2]) })).sort((a, b) => b.ms - a.ms);
+if (traced.length) {
+  const total = traced.reduce((s, t) => s + t.ms, 0);
+  console.log(`trace: ${traced.length} tests, ${total} ms virtual time in total; slowest:`);
+  for (const t of traced.slice(0, 12)) console.log(`  ${String(t.ms).padStart(7)} ms  ${t.name}`);
 }
 const failed = Number(summary[2]);
 const failures = text.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("✗"));

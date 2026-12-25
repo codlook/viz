@@ -1,7 +1,7 @@
 // Pure function: (spec, rows, env) -> ECharts option. No DOM, no ECharts import, so it is
 // unit-tested under Deno. The chart component feeds the result to echarts.setOption().
 
-import { formatValue, toDate } from "../core/format.js";
+import { formatValue, normalizeFormat, toDate } from "../core/format.js";
 import { safeGet } from "../core/safe.js";
 import { num } from "../core/expression/functions.js";
 import { getAggregator } from "../core/data/aggregate.js";
@@ -24,6 +24,20 @@ const CARTESIAN = new Set([
   "heatmap",
 ]);
 const NAME_VALUE = new Set(["pie", "donut", "funnel", "treemap", "gauge"]);
+
+/**
+ * Value-axis labels use compact notation ("600 B", "2,5 Mn") unless the format says otherwise:
+ * full currency strings with two decimals do not fit next to each other on an axis. Tooltips and
+ * labels keep the full format.
+ * @param {import("../core/format.js").FormatSpec | string | undefined} f
+ * @returns {import("../core/format.js").FormatSpec}
+ */
+export function axisFormat(f) {
+  const spec = normalizeFormat(f ?? "number");
+  const type = spec.type ?? "number";
+  if (spec.notation !== undefined || !["number", "integer", "currency"].includes(type)) return spec;
+  return { ...spec, notation: "compact" };
+}
 
 /**
  * @param {Spec} spec
@@ -382,7 +396,7 @@ function axes(spec, env, cats, horizontal, cartesian, xType = detectXType(spec, 
     axisLabel: {
       ...axisStyle.axisLabel,
       formatter: (/** @type {unknown} */ v) =>
-        formatValue(v, y.format ?? yFmt ?? "number", { locale: env.locale }),
+        formatValue(v, axisFormat(y.format ?? yFmt), { locale: env.locale }),
     },
     ...(spec.percentStacked ? { max: 100, axisLabel: { formatter: "{value}%" } } : {}),
     ...y,
@@ -681,7 +695,7 @@ function gaugeOption(spec, rows, env) {
       color: t.chart?.textColor,
       fontSize: 10,
       formatter: (/** @type {number} */ v) =>
-        formatValue(v, formatFor(spec, "y") ?? "integer", { locale: env.locale }),
+        formatValue(v, axisFormat(formatFor(spec, "y") ?? "integer"), { locale: env.locale }),
     },
     pointer: { show: true, width: 4 },
     title: {

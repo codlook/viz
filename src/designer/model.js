@@ -217,6 +217,7 @@ export function defaultWidgetSize(component) {
     case "html":
       return { w: 12, h: 1 };
     case "table":
+    case "pivot":
       return { w: 12, h: 6 };
     case "map":
       return { w: 6, h: 5 };
@@ -372,6 +373,7 @@ const TYPE_LABELS = /** @type {Record<string, string>} */ ({
   stat: "KPI",
   chart: "Grafik",
   table: "Tablo",
+  pivot: "Pivot",
   map: "Harita",
 });
 

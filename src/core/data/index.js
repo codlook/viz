@@ -12,3 +12,4 @@ export { compute, rowScope } from "./compute.js";
 export { page } from "./page.js";
 export { parseCsv } from "./csv.js";
 export { runPipeline } from "./pipeline.js";
+export { pivot } from "./pivot.js";

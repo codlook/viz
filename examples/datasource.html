@@ -77,6 +77,8 @@
     <main id="main"></main>
     <script type="module">
     import { render, resolveDataSource } from "../src/index.js";
+    import { requireMockApi } from "./assets/mock-banner.js";
+    requireMockApi();
 
     const main = document.getElementById("main");
     const cards = [];

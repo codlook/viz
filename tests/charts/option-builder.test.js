@@ -1,10 +1,17 @@
 import { assert, test } from "../harness.js";
-import { buildOption, mergeOption, resolveSeries } from "../../src/charts/option-builder.js";
+import {
+  axisFormat,
+  buildOption,
+  mergeOption,
+  resolveSeries,
+} from "../../src/charts/option-builder.js";
 import { applyPreset } from "../../src/charts/presets.js";
 import { toEChartsTheme } from "../../src/charts/theme.js";
 import { lightTheme } from "../../src/core/theme.js";
 
 const env = { theme: lightTheme, locale: "tr-TR" };
+/** Intl separates currency and compact suffixes with narrow no-break spaces. @param {string} s */
+const plain = (s) => s.replace(/[\u202f\u00a0]/g, " ");
 const sales = [
   { month: "Ocak", region: "Ege", sales: 100, cost: 60 },
   { month: "Şubat", region: "Ege", sales: 150, cost: 70 },
@@ -36,7 +43,9 @@ test("bar chart aggregates duplicates per category and formats axis", () => {
   assert.deepEqual(opt.xAxis.data, ["Ocak", "Şubat"]);
   assert.deepEqual(opt.series[0].data, [300, 200]);
   assert.equal(opt.series[0].type, "bar");
-  assert.equal(opt.yAxis[0].axisLabel.formatter(1500).replace(/\u00a0/g, " "), "₺1.500,00");
+  // Value axes are compact by default (Intl compact notation starts at 1000).
+  assert.equal(plain(opt.yAxis[0].axisLabel.formatter(1500)), "₺1,5 B");
+  assert.equal(plain(opt.yAxis[0].axisLabel.formatter(150)), "₺150");
   assert.equal(opt.tooltip.trigger, "axis");
   assert.equal(opt.tooltip.valueFormatter(null), "-");
   assert.equal(opt.color[0], "#2563eb");
@@ -114,6 +123,37 @@ test("line/area options: smooth, area, gradient, thresholds, dataZoom, multiple 
   assert.equal(opt.yAxis[1].position, "right");
   assert.equal(opt.series[0].label.show, true);
   assert.equal(opt.xAxis.boundaryGap, false);
+});
+
+test("value axis labels are compact by default; tooltips keep the full format", () => {
+  const spec = {
+    chart: "bar",
+    xField: "month",
+    yField: "sales",
+    format: { type: "currency", currency: "TRY" },
+  };
+  const opt = /** @type {any} */ (buildOption(spec, sales, env));
+  const axis = Array.isArray(opt.yAxis) ? opt.yAxis[0] : opt.yAxis;
+  assert.equal(plain(axis.axisLabel.formatter(600000)), "₺600 B");
+  assert.equal(plain(axis.axisLabel.formatter(2500000)), "₺2,5 Mn");
+  assert.equal(plain(axis.axisLabel.formatter(120)), "₺120");
+  assert.deepEqual(axisFormat("currency:TRY"), {
+    type: "currency",
+    currency: "TRY",
+    notation: "compact",
+  });
+  assert.deepEqual(axisFormat({ type: "number", notation: "standard" }), {
+    type: "number",
+    notation: "standard",
+  });
+  assert.deepEqual(axisFormat("percent"), { type: "percent" });
+  const standard = /** @type {any} */ (buildOption(
+    { ...spec, yAxis: { format: { type: "currency", currency: "TRY", notation: "standard" } } },
+    sales,
+    env,
+  ));
+  const sAxis = Array.isArray(standard.yAxis) ? standard.yAxis[0] : standard.yAxis;
+  assert.equal(plain(sAxis.axisLabel.formatter(600000)), "₺600.000,00");
 });
 
 test("horizontal bar swaps axes; scatter and bubble use value axes", () => {

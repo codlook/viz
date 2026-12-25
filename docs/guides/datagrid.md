@@ -110,6 +110,45 @@ Tablodaki `groupBy`, satırları açılır-kapanır gruplar hâlinde gösterir (
 `aggregates` ile birlikte kullanıldığında ise önce özetleme yapılır. Birden çok seviye için dizi
 verin.
 
+## Pivot tablo
+
+`pivot` bileşeni, uzun satırları satır boyutu × sütun boyutu × ölçü matrisine çevirir ve sonucu
+DataGrid ile çizer: sanal kaydırma, sıralama, arama, sütun menüsü, CSV ve rapor dışa aktarımı aynen
+çalışır.
+
+```json live
+{
+  "type": "pivot",
+  "data": [
+    { "bolge": "Ege", "urun": "A", "ay": "2026-01-10", "tutar": 100 },
+    { "bolge": "Ege", "urun": "B", "ay": "2026-01-20", "tutar": 50 },
+    { "bolge": "Ege", "urun": "A", "ay": "2026-02-05", "tutar": 70 },
+    { "bolge": "Marmara", "urun": "A", "ay": "2026-01-15", "tutar": 300 },
+    { "bolge": "Marmara", "urun": "B", "ay": "2026-03-01", "tutar": 20 },
+    { "bolge": "Akdeniz", "urun": "B", "ay": "2026-02-11", "tutar": 90 }
+  ],
+  "rows": { "field": "bolge", "label": "Bölge" },
+  "columns": { "field": "ay", "dateUnit": "month" },
+  "values": [{ "field": "tutar", "fn": "sum", "header": "Tutar" }],
+  "format": "currency",
+  "compact": true,
+  "toolbar": false
+}
+```
+
+| Anahtar                          | Açıklama                                                                                             |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `rows`                           | Satır boyutları: alan adı ya da `{ field, label, sort, dateUnit }`; dizi verilirse iç içe seviyeler  |
+| `columns`                        | Sütun boyutları; her farklı değer bir sütun grubu olur (`dateUnit` ile ay/çeyrek/yıl)                |
+| `values`                         | Ölçüler: `{ field, fn, header, format, expr }`; `fn` kayıtlı herhangi bir toplayıcı                  |
+| `rowTotals`, `columnTotals`      | Ölçü başına toplam sütunu ve genel toplam satırı; toplamsal olmayan ölçüler (avg) dipnotta boş kalır |
+| `columnSort`, `maxColumns`       | Sütun anahtarı sırası ve güvenlik sınırı (varsayılan 100)                                            |
+| `filters`, `computed`            | Pivottan **önce** ham satırlara uygulanır; tablo arama/sıralama matris üzerinde çalışır              |
+| `format`, `blankZero`, `pinRows` | Ölçü sütunlarının biçimi, sıfırları boş gösterme, boyut sütunlarını sola sabitleme                   |
+
+Finans modülü yüklüyse `sum`/`avg` Decimal ile hesaplanır; dashboard filtreleri ve adlandırılmış
+veri kaynakları tabloyla aynı biçimde çalışır. Saf işlem `pivot(rows, spec)` olarak dışa aktarılır.
+
 ## Düzenleme, seçim ve pano
 
 ```json live

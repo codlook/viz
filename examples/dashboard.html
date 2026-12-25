@@ -89,6 +89,8 @@
     </main>
     <script type="module">
     import { render } from "../src/index.js";
+    import { requireMockApi } from "./assets/mock-banner.js";
+    requireMockApi();
 
     const log = document.getElementById("log");
     const say = (msg) => {

@@ -107,8 +107,12 @@ alanlar doğrudan ifade alır.
 }
 ```
 
-Tarihler için `{ "type": "date", "pattern": "dd.MM.yyyy" }` ya da `dateStyle`/`timeStyle`. Yerel,
-`render` seçeneği `locale` ya da spec'teki `locale` ile belirlenir.
+Sayısal alanlar: `precision`, `minimumFractionDigits`/`maximumFractionDigits`, `useGrouping`, `sign`
+(`auto`/`always`/`never`), `negative` (`minus`/`parentheses`), `prefix`/`suffix` ve `notation`:
+`"compact"` 2.500.000'i "2,5 Mn" (en-US: "2.5M") olarak kısaltır. Grafik değer eksenleri varsayılan
+olarak compact gösterir; tooltip ve etiketler tam biçimi korur (`yAxis.format.notation: "standard"`
+ile kapatılır). Tarihler için `{ "type": "date", "pattern": "dd.MM.yyyy" }` ya da
+`dateStyle`/`timeStyle`. Yerel, `render` seçeneği `locale` ya da spec'teki `locale` ile belirlenir.
 
 ## Görünürlük ve stil
 

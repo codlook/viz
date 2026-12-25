@@ -3,6 +3,7 @@
 //   dist/lookchart/bundle/   single-file minified ES module (lookchart.min.js)
 //   dist/vendor/             copy of vendored third-party builds + licenses (lazy-loaded at runtime)
 //   dist/types/              TypeScript declarations generated from the JSDoc (tsc via npm:typescript)
+//                            plus specs.d.ts: per-component spec types generated from the JSON schemas
 //   dist/integrity.json      SRI (sha384) + sizes for every file in dist
 // The relative depth of the bundles matches src/<engine>/, so `../../vendor/` resolves to dist/vendor.
 // Usage: deno task build [--no-types]
@@ -89,8 +90,51 @@ await copyDir(new URL("vendor/", ROOT), new URL("vendor/", DIST));
 
 if (skipTypes) console.log("4/5 types skipped (--no-types)");
 else {
-  console.log("4/5 types (tsc --emitDeclarationOnly)");
+  console.log("4/5 types (tsc --emitDeclarationOnly + spec types from schemas)");
   await deno(["run", "-A", TSC, "-p", "scripts/tsconfig.types.json"]);
+  await deno([
+    "run",
+    "--allow-read",
+    "--allow-write",
+    "scripts/types-from-schema.js",
+    "dist/types/specs.d.ts",
+  ]);
+  const indexDts = new URL("types/index.d.ts", DIST);
+  const idx = await Deno.readTextFile(indexDts);
+  if (!idx.includes("./specs.js")) {
+    await Deno.writeTextFile(indexDts, idx + 'export * from "./specs.js";\n');
+  }
+  // Probe: the generated types must type-check and accept real specs.
+  const probeDir = await Deno.makeTempDir({ prefix: "lookchart-types-" });
+  const probe = `${probeDir}/probe.ts`;
+  await Deno.writeTextFile(
+    probe,
+    `import type { ChartSpec, LookChartSpec, PivotSpec, RestDataSourceSpec } from "${
+      new URL("types/index.d.ts", DIST).pathname.replace(/^\/([A-Za-z]:)/, "$1")
+    }";
+const chart: ChartSpec = { type: "chart", chart: "bar", xField: "ay", yField: "tutar", data: [] };
+const pivot: PivotSpec = { type: "pivot", rows: "bolge", values: [{ field: "tutar", fn: "sum" }] };
+const ds: RestDataSourceSpec = { type: "rest", url: "/api/sales" };
+const all: LookChartSpec[] = [chart, pivot];
+console.log(all.length, ds.url);
+`,
+  );
+  await deno([
+    "run",
+    "-A",
+    TSC,
+    "--noEmit",
+    "--strict",
+    "--skipLibCheck",
+    "--target",
+    "ES2022",
+    "--module",
+    "ESNext",
+    "--moduleResolution",
+    "Bundler",
+    probe,
+  ]);
+  await Deno.remove(probeDir, { recursive: true }).catch(() => {});
 }
 
 console.log("5/5 integrity");

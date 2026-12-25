@@ -97,6 +97,7 @@ if (await exists("dist/integrity.json")) {
     const t = /** @type {any} */ (value).types;
     if (t) check(await exists(t), `types for "${key}" → ${t}`);
   }
+  check(await exists("dist/types/specs.d.ts"), "spec types generated from the JSON schemas");
   check(await exists("dist/lookchart/esm/index.js"), "dist/lookchart/esm/index.js built");
   check(
     await exists("dist/lookchart/bundle/lookchart.min.js"),

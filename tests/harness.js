@@ -187,14 +187,19 @@ export async function runInBrowser(root) {
   };
   const list = root ? root.appendChild(document.createElement("ul")) : null;
   const start = performance.now();
+  // ?trace=1 appends each test's wall-clock duration; under headless virtual time this exposes
+  // tests that leave long timers behind (virtual time fast-forwards to them).
+  const trace = new URLSearchParams(location.search).has("trace");
   for (const t of collected) {
     const li = list ? list.appendChild(document.createElement("li")) : null;
+    const t0 = Date.now();
     try {
       await t.fn();
       results.passed++;
       if (li) {
         li.className = "pass";
         li.textContent = `✓ ${t.file} › ${t.name}`;
+        if (trace) li.textContent += ` [${Date.now() - t0} ms]`;
       }
     } catch (err) {
       results.failed++;

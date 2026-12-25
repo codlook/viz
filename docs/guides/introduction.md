@@ -4,7 +4,8 @@ LookChart, **JSON tanımıyla çalışan**, açık kaynaklı (MIT), tarayıcı-n
 ve veri görselleştirme motorudur. Derleme adımı ve Node.js gerektirmez: ES modülleri doğrudan
 tarayıcıda çalışır. Muhasebe, finans, ticaret ve stok yazılımlarının ihtiyaç duyduğu grafik, veri
 tablosu, harita, finansal hesaplama, basılabilir rapor, dashboard ve dışa aktarma yeteneklerini tek
-bir `render()` çağrısının arkasında toplar.
+bir `render()` çağrısının arkasında toplar. Pivot tablo, şemadan üretilen TypeScript tipleri ve
+eklenti noktaları (bkz. Eklentiler) 0.2.0 ile gelir.
 
 ```lc-version
 ```

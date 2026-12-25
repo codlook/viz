@@ -16,6 +16,22 @@ const BASELINES = PROFILE === "headless" ? HEADLESS : DESKTOP;
 const W = 32, H = 18;
 const g = /** @type {any} */ (globalThis);
 g.__visualSignatures = g.__visualSignatures ?? {};
+const soft = () => typeof location !== "undefined" && /[?&]visual=soft/.test(location.search);
+/** In soft mode a mismatch is recorded here (and in #lc-visual-warnings) instead of failing. */
+const warnings = /** @type {string[]} */ ([]);
+/** @param {string} msg */
+function warn(msg) {
+  warnings.push(msg);
+  let pre = document.getElementById("lc-visual-warnings");
+  if (!pre) {
+    pre = document.createElement("pre");
+    pre.id = "lc-visual-warnings";
+    pre.hidden = true;
+    document.body.append(pre);
+  }
+  pre.textContent = JSON.stringify(warnings);
+  console.warn("visual (soft):", msg);
+}
 const recording = () =>
   Boolean(g.__VISUAL_RECORD__) ||
   (typeof location !== "undefined" && /[?&]visual=record/.test(location.search));
@@ -137,12 +153,12 @@ function compare(name, actual) {
   );
   if (actual.kind === "image" && stored?.kind === "image") {
     const diff = imageDiff(actual.pixels, stored.pixels);
-    assert.ok(
-      diff.mean <= 6 && diff.bigFraction <= 0.03,
-      `${name}: image differs (mean ${diff.mean.toFixed(1)}, ${
-        (diff.bigFraction * 100).toFixed(1)
-      }% pixels changed a lot)`,
-    );
+    const ok = diff.mean <= 6 && diff.bigFraction <= 0.03;
+    const msg = `${name}: image differs (mean ${diff.mean.toFixed(1)}, ${
+      (diff.bigFraction * 100).toFixed(1)
+    }% pixels changed a lot)`;
+    if (!ok && soft()) warn(msg);
+    else assert.ok(ok, msg);
   } else if (actual.kind === "dom" && stored?.kind === "dom") {
     assert.equal(actual.nodes, stored.nodes, `${name}: node count changed`);
     assert.equal(

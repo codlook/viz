@@ -8,15 +8,15 @@ sayfanın devamında bileşen galerisi ve birleşik senaryolar yer alır.
 
 ```lc-gallery
 [
-  { "title": "Core: KPI satırı ve hesaplanmış alanlar", "description": "stat, text, html, row, column; filtre ve ifade şablonları.", "href": "../examples/index.html", "tags": ["core"] },
-  { "title": "Chart Engine", "description": "17 grafik türü, finansal ön ayarlar, eşikler, drill-down, dışa aktarma.", "href": "../examples/charts.html", "tags": ["chart"] },
-  { "title": "DataGrid", "description": "100.000 satır sanal kaydırma, gruplama, düzenleme, seçim, detail satırları.", "href": "../examples/datagrid.html", "tags": ["table"] },
-  { "title": "Financial Engine", "description": "Fatura, KDV/tevkifat, kur farkı, yaşlandırma ve vade hesapları.", "href": "../examples/finance.html", "tags": ["finance"] },
-  { "title": "Report Engine", "description": "Cari ekstre, yaşlandırma, KDV raporu; PDF/Excel/HTML çıktısı.", "href": "../examples/reports.html", "tags": ["report"] },
-  { "title": "Map Engine", "description": "İşaretçi, küme, ısı, rota ve Türkiye il choropleth'i.", "href": "../examples/maps.html", "tags": ["map"] },
-  { "title": "DataSource", "description": "REST (sayfalama, kimlik, yeniden deneme, CSV), GraphQL, WebSocket, polling.", "href": "../examples/datasource.html", "tags": ["rest", "graphql", "websocket"] },
-  { "title": "Dashboard", "description": "KPI şablonları, global filtreler, çapraz filtre, sayfalar, canlı veri, koyu tema.", "href": "../examples/dashboard.html", "tags": ["dashboard"] },
-  { "title": "Designer", "description": "Sürükle-bırak rapor ve dashboard tasarımı, JSON içe/dışa aktarma.", "href": "../examples/designer.html", "tags": ["designer"] }
+  { "title": "Core: KPI satırı ve hesaplanmış alanlar", "description": "stat, text, html, row, column; filtre ve ifade şablonları.", "href": "../../examples/index.html", "tags": ["core"] },
+  { "title": "Chart Engine", "description": "17 grafik türü, finansal ön ayarlar, eşikler, drill-down, dışa aktarma.", "href": "../../examples/charts.html", "tags": ["chart"] },
+  { "title": "DataGrid", "description": "100.000 satır sanal kaydırma, gruplama, düzenleme, seçim, detail satırları.", "href": "../../examples/datagrid.html", "tags": ["table"] },
+  { "title": "Financial Engine", "description": "Fatura, KDV/tevkifat, kur farkı, yaşlandırma ve vade hesapları.", "href": "../../examples/finance.html", "tags": ["finance"] },
+  { "title": "Report Engine", "description": "Cari ekstre, yaşlandırma, KDV raporu; PDF/Excel/HTML çıktısı.", "href": "../../examples/reports.html", "tags": ["report"] },
+  { "title": "Map Engine", "description": "İşaretçi, küme, ısı, rota ve Türkiye il choropleth'i.", "href": "../../examples/maps.html", "tags": ["map"] },
+  { "title": "DataSource", "description": "REST (sayfalama, kimlik, yeniden deneme, CSV), GraphQL, WebSocket, polling.", "href": "../../examples/datasource.html", "tags": ["rest", "graphql", "websocket"] },
+  { "title": "Dashboard", "description": "KPI şablonları, global filtreler, çapraz filtre, sayfalar, canlı veri, koyu tema.", "href": "../../examples/dashboard.html", "tags": ["dashboard"] },
+  { "title": "Designer", "description": "Sürükle-bırak rapor ve dashboard tasarımı, JSON içe/dışa aktarma.", "href": "../../examples/designer.html", "tags": ["designer"] }
 ]
 ```
 
@@ -24,14 +24,14 @@ sayfanın devamında bileşen galerisi ve birleşik senaryolar yer alır.
 
 ```lc-gallery
 [
-  { "title": "Charts", "href": "../benchmarks/charts.html", "description": "Tür bazında ilk çizim, büyük seri modu." },
-  { "title": "DataGrid", "href": "../benchmarks/datagrid.html", "description": "Render, sıralama, filtre, arama, gruplama, heap." },
-  { "title": "Finance", "href": "../benchmarks/finance.html", "description": "Number vs Decimal, pipeline, fatura, yaşlandırma." },
-  { "title": "Reports", "href": "../benchmarks/reports.html", "description": "Model, HTML, PDF, Excel üretimi." },
-  { "title": "Maps", "href": "../benchmarks/maps.html", "description": "Markers, cluster, heat, choropleth." },
-  { "title": "Dashboard", "href": "../benchmarks/dashboard.html", "description": "Widget sayısına göre render, filtre, yerleşim, REST." },
-  { "title": "Designer", "href": "../benchmarks/designer.html", "description": "Model, geçmiş, form üretimi, tuval." },
-  { "title": "Docs", "href": "../benchmarks/docs.html", "description": "Markdown ayrıştırma, arama dizini, sayfa geçişi." }
+  { "title": "Charts", "href": "../../benchmarks/charts.html", "description": "Tür bazında ilk çizim, büyük seri modu." },
+  { "title": "DataGrid", "href": "../../benchmarks/datagrid.html", "description": "Render, sıralama, filtre, arama, gruplama, heap." },
+  { "title": "Finance", "href": "../../benchmarks/finance.html", "description": "Number vs Decimal, pipeline, fatura, yaşlandırma." },
+  { "title": "Reports", "href": "../../benchmarks/reports.html", "description": "Model, HTML, PDF, Excel üretimi." },
+  { "title": "Maps", "href": "../../benchmarks/maps.html", "description": "Markers, cluster, heat, choropleth." },
+  { "title": "Dashboard", "href": "../../benchmarks/dashboard.html", "description": "Widget sayısına göre render, filtre, yerleşim, REST." },
+  { "title": "Designer", "href": "../../benchmarks/designer.html", "description": "Model, geçmiş, form üretimi, tuval." },
+  { "title": "Docs", "href": "../../benchmarks/docs.html", "description": "Markdown ayrıştırma, arama dizini, sayfa geçişi." }
 ]
 ```
 

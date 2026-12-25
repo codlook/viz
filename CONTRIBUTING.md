@@ -10,23 +10,24 @@ winget install DenoLand.Deno
 
 ## Komutlar
 
-| Komut                     | Açıklama                                                                                                               |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `deno task serve`         | Depoyu `http://localhost:4173` adresinde sunar (ES modülleri `file://` ile çalışmaz)                                   |
-| `deno task test`          | Mantık testlerini Deno'da koşar                                                                                        |
-| `deno task lint`          | Lint                                                                                                                   |
-| `deno task fmt`           | Biçimlendirme                                                                                                          |
-| `deno task check`         | JSDoc tip denetimi                                                                                                     |
-| `deno task vendor:sync`   | `vendor/manifest.json`'daki dosyaları indirir ve lock yazar                                                            |
-| `deno task vendor:verify` | Vendor dosyalarının SHA-256 özetlerini doğrular                                                                        |
-| `deno task size`          | Modül başına byte boyutlarını raporlar                                                                                 |
-| `deno task ci`            | fmt:check + lint + check + test + vendor:verify + size                                                                 |
-| `deno task test:browser`  | Tarayıcı testlerini headless Chromium'da koşar (kendi sunucusunu açar); `--record-visual` görsel baseline'ları yeniler |
-| `deno task coverage`      | Deno kapsam raporu                                                                                                     |
-| `deno task audit`         | Vendor paketlerini OSV açık veritabanına sorar                                                                         |
-| `deno task build`         | `dist/` üretir (minified ESM, tek dosya, vendor kopyası, `.d.ts`, SRI)                                                 |
-| `deno task release:check` | Sürüm tutarlılığı ve paket bütünlüğü                                                                                   |
-| `deno task pack`          | npm tarball (`release/`)                                                                                               |
+| Komut                     | Açıklama                                                                                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deno task serve`         | Depoyu `http://localhost:4173` adresinde sunar (ES modülleri `file://` ile çalışmaz)                                                                                                  |
+| `deno task test`          | Mantık testlerini Deno'da koşar                                                                                                                                                       |
+| `deno task lint`          | Lint                                                                                                                                                                                  |
+| `deno task fmt`           | Biçimlendirme                                                                                                                                                                         |
+| `deno task check`         | JSDoc tip denetimi                                                                                                                                                                    |
+| `deno task vendor:sync`   | `vendor/manifest.json`'daki dosyaları indirir ve lock yazar                                                                                                                           |
+| `deno task vendor:verify` | Vendor dosyalarının SHA-256 özetlerini doğrular                                                                                                                                       |
+| `deno task size`          | Modül başına byte boyutlarını raporlar                                                                                                                                                |
+| `deno task ci`            | fmt:check + lint + check + test + vendor:verify + size                                                                                                                                |
+| `deno task test:browser`  | Tarayıcı testlerini headless Chromium'da koşar (kendi sunucusunu açar); `--record-visual` görsel baseline'ları yeniler; `"--url=/tests/?trace=1"` en çok zaman tüketen testleri yazar |
+| `deno task coverage`      | Deno kapsam raporu                                                                                                                                                                    |
+| `deno task audit`         | Vendor paketlerini OSV açık veritabanına sorar                                                                                                                                        |
+| `deno task build`         | `dist/` üretir (minified ESM, tek dosya, vendor kopyası, `.d.ts`, SRI)                                                                                                                |
+| `deno task release:check` | Sürüm tutarlılığı ve paket bütünlüğü                                                                                                                                                  |
+| `deno task pack`          | npm tarball (`release/`)                                                                                                                                                              |
+| `deno task shots`         | README ve açılış sayfası ekran görüntülerini headless Chromium ile yeniler (`docs/assets/screenshots/`)                                                                               |
 
 Tarayıcı testleri: `deno task serve` sonrası `http://localhost:4173/tests/` adresini açın.
 
@@ -39,6 +40,25 @@ Tarayıcı testleri: `deno task serve` sonrası `http://localhost:4173/tests/` a
 - `eval`, `new Function`, `innerHTML` ile ham veri yazımı yasaktır.
 - Hatalar yutulmaz; `LookChartError` ile fırlatılır veya `error` olayı yayınlanır.
 - Commit mesajları Conventional Commits biçimindedir (`feat(core): ...`, `fix(datagrid): ...`).
+
+## Statik site ve bağlantılar
+
+- `.github/workflows/pages.yml` her `main` push'unda depoyu (açılış sayfası, portal, örnekler,
+  testler, benchmark'lar ve taze bir `dist/`) GitHub Pages'e yayınlar. Sahte API'ye bağımlı örnekler
+  statik barındırmada `examples/assets/mock-banner.js` ile uyarı gösterir.
+- `tests/docs/links.test.js` portal sayfaları, kök Markdown dosyaları ve giriş sayfalarındaki her
+  göreli bağlantının var olan bir dosyaya gittiğini doğrular; Markdown bağlantıları portalın yaptığı
+  gibi kaynak dosyaya göre çözülür (`docs/guides/x.md` içinden `../../examples/`).
+- Headless koşucu sanal zamanla çalışır (`--virtual-time-budget`, varsayılan 600 s): beklemeler
+  ileri sarılır, paket ~6 s duvar saatinde biter. "No summary found" görürseniz sayfa bütçeyi
+  tüketmiştir; `"--url=/tests/?trace=1"` ile hangi testin zaman yediğini görün, uzun zamanlayıcı
+  bırakan testi düzeltin.
+- Eklenti noktaları (`registerComponent`, `registerDataSource`, …) için örnekler
+  `docs/guides/plugins.md`'de; `tests/core/plugins.test.js` aynı örnekleri çalıştırır, rehberi
+  değiştirirseniz testi de güncelleyin.
+- Görsel regresyon: CI (Linux) `--visual-soft` ile koşar ve görüntü farklarını uyarı olarak yazar;
+  Windows'ta baseline'lar zorunludur. Linux baseline'ı kaydetmek için Linux'ta
+  `deno task test:browser --record-visual` çalıştırıp dosyayı commit edin.
 
 ## Sürüm çıkarma
 

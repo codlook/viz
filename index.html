@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LookChart – JSON ile çalışan, tarayıcı-native raporlama ve BI motoru</title>
+    <meta name="description"
+      content="Açık kaynak (MIT) raporlama, iş zekâsı ve görselleştirme motoru: grafik, tablo, harita, finans, rapor ve dashboard bileşenlerini JSON ile tanımlayın; derleme adımı yok." />
+    <link rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%232563eb%27/%3E%3Cpath d=%27M3 11l3-4 3 2 4-5%27 stroke=%27%23fff%27 stroke-width=%271.6%27 fill=%27none%27/%3E%3C/svg%3E" />
+    <style>
+    :root {
+      color-scheme: light;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --brand: #2563eb;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
+    a {
+      color: var(--brand);
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+    }
+    .wrap {
+      max-width: 68rem;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      height: 3.5rem;
+    }
+    nav .brand {
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-right: auto;
+    }
+    nav .brand span {
+      background: var(--brand);
+      color: #fff;
+      border-radius: .4rem;
+      padding: 0 .4rem;
+      font-size: .85rem;
+    }
+    nav a:not(.brand) {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .95rem;
+    }
+    .hero {
+      padding: 3.5rem 0 2rem;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      line-height: 1.15;
+      margin: 0 0 1rem;
+    }
+    .hero p {
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+      font-size: 1.05rem;
+    }
+    .cta {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+    .cta a {
+      padding: .6rem 1.1rem;
+      border-radius: .5rem;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid var(--line);
+    }
+    .cta a.primary {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .demo {
+      border: 1px solid var(--line);
+      border-radius: .75rem;
+      padding: 1rem;
+      box-shadow: 0 10px 30px -20px rgba(15,23,42,.4);
+    }
+    .demo .lc-root {
+      min-height: 280px;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: .6rem;
+      padding: 1rem;
+      overflow: auto;
+      font-size: .85rem;
+      line-height: 1.5;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: 1rem;
+      padding: 1.5rem 0;
+    }
+    .features div {
+      border: 1px solid var(--line);
+      border-radius: .6rem;
+      padding: 1rem;
+    }
+    .features b {
+      display: block;
+      margin-bottom: .25rem;
+    }
+    .features p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+      gap: 1rem;
+      padding: 1rem 0 2rem;
+    }
+    .shots a {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: .6rem;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .shots img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      border-bottom: 1px solid var(--line);
+    }
+    .shots span {
+      display: block;
+      padding: .6rem .8rem;
+      font-size: .95rem;
+    }
+    h2 {
+      font-size: 1.35rem;
+      margin: 2rem 0 .5rem;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .9rem;
+      padding: 1.5rem 0;
+      margin-top: 2rem;
+    }
+    @media (max-width: 800px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 2rem;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <nav>
+          <a class="brand" href="./"><span>LC</span> LookChart</a>
+          <a href="docs/">Belgeler</a>
+          <a href="docs/#/quick-start">Hızlı başlangıç</a>
+          <a href="examples/">Örnekler</a>
+          <a href="docs/#/playground">Playground</a>
+          <a href="docs/#/release-notes">0.1.0</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <h1>JSON yazın, raporunuz tarayıcıda çizilsin.</h1>
+          <p>LookChart; grafik, veri tablosu, harita, finansal hesaplama, basılabilir rapor ve dashboard
+            bileşenlerini tek bir JSON tanımıyla çizen açık kaynak (MIT) bir raporlama ve iş zekâsı
+            motorudur. Derleme adımı yok, Node.js yok: ES modülleri doğrudan tarayıcıda çalışır.</p>
+          <div class="cta">
+            <a class="primary" href="docs/#/quick-start">Başlayın</a>
+            <a href="examples/">Örnekleri görün</a>
+            <a href="docs/#/installation">Kurulum</a>
+          </div>
+        </div>
+        <div class="demo">
+          <div id="demo"></div>
+        </div>
+      </section>
+
+      <pre id="spec"></pre>
+
+      <section class="features">
+        <div><b>12 bileşen türü</b><p>chart (17 grafik, 7 finansal ön ayar), table, pivot, map, report, dashboard, stat, text, html, row, column, designer.</p></div>
+        <div><b>Finansal doğruluk</b><p>decimal.js üzerinde kuruş kaybetmeyen KDV, iskonto, tevkifat, döviz, yaşlandırma ve taksit hesapları.</p></div>
+        <div><b>Veri kaynakları</b><p>REST (sayfalama, retry, önbellek, kimlik), GraphQL, WebSocket; bileşenler arasında paylaşılan tek istek.</p></div>
+        <div><b>Dışa aktarma</b><p>PDF, Excel, HTML ve CSV; A4/A3/Letter sayfa modeli; ExcelJS ve pdfmake yalnızca gerektiğinde yüklenir.</p></div>
+        <div><b>Güvenlik</b><p>eval yok, sandbox'lı ifade motoru, beyaz listeli HTML temizleyici; spec içinde asla API anahtarı yok.</p></div>
+        <div><b>Ölçülmüş performans</b><p>100k satır tablo 333 ms, 1M satır veri hattı 2,0 s, 100k noktalı grafik 352 ms; tümü depodaki benchmark sayfalarında yeniden koşulabilir.</p></div>
+      </section>
+
+      <h2>Ekran görüntüleri</h2>
+      <section class="shots">
+        <a
+          href="examples/dashboard.html"><img src="docs/assets/screenshots/dashboard.png" alt="Dashboard örneği" loading="lazy" /><span>Dashboard: filtreler, KPI'lar, çapraz filtre</span></a>
+        <a
+          href="examples/charts.html"><img src="docs/assets/screenshots/charts.png" alt="Grafik galerisi" loading="lazy" /><span>Grafik galerisi</span></a>
+        <a
+          href="examples/datagrid.html"><img src="docs/assets/screenshots/datagrid.png" alt="DataGrid örneği" loading="lazy" /><span>DataGrid: 100k satır, gruplama, düzenleme</span></a>
+        <a
+          href="examples/designer.html"><img src="docs/assets/screenshots/designer.png" alt="Designer" loading="lazy" /><span>Designer: sürükle-bırak rapor tasarımı</span></a>
+        <a
+          href="examples/maps.html"><img src="docs/assets/screenshots/maps.png" alt="Harita motoru" loading="lazy" /><span>Haritalar: marker, küme, ısı, il choropleth</span></a>
+        <a
+          href="examples/reports.html"><img src="docs/assets/screenshots/reports.png" alt="Rapor motoru" loading="lazy" /><span>Raporlar: PDF, Excel, HTML</span></a>
+      </section>
+
+      <h2>Depoyla gelen sayfalar</h2>
+      <ul>
+        <li><a href="docs/">Dokümantasyon portalı</a> – LookChart'ın kendi bileşenleriyle inşa edilir; rehberler, API, şema, playground</li>
+        <li><a href="tests/">Tarayıcı testleri</a> – birim, entegrasyon, e2e, güvenlik, görsel regresyon</li>
+        <li><a href="benchmarks/">Benchmark'lar</a> – ölçümler tarayıcıda koşar, sonuçlar JSON olarak indirilir</li>
+        <li><a href="dist/integrity.json">dist/integrity.json</a> – <code>deno task build</code> çıktısının SRI özetleri (yalnızca derlenmiş sitede)</li>
+      </ul>
+    </main>
+
+    <footer>
+      <div
+        class="wrap">MIT lisansı · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Katkı rehberi</a> · <a href="SECURITY.md">Güvenlik</a></div>
+    </footer>
+
+    <script type="module">
+    import { render } from "./src/index.js";
+    const spec = {
+      type: "chart",
+      chart: "column",
+      title: "Aylık satış ve hedef",
+      data: [
+        { ay: "Oca", satis: 412000, hedef: 400000 },
+        { ay: "Şub", satis: 468000, hedef: 420000 },
+        { ay: "Mar", satis: 530000, hedef: 450000 },
+        { ay: "Nis", satis: 495000, hedef: 480000 },
+        { ay: "May", satis: 612000, hedef: 500000 },
+        { ay: "Haz", satis: 655000, hedef: 520000 },
+      ],
+      xField: "ay",
+      series: [
+        { field: "satis", name: "Satış" },
+        { field: "hedef", name: "Hedef", chart: "line" },
+      ],
+      format: { type: "currency", currency: "TRY", maximumFractionDigits: 0 },
+      legend: true,
+    };
+    const shown = { ...spec, data: `[${spec.data.length} satır]` };
+    document.getElementById("spec").textContent = 'render("#demo", ' +
+      JSON.stringify(shown, null, 2).replace(/"\[(\d+) satır\]"/, "[$1 satır]") + ");";
+    render("#demo", spec).ready.catch((e) => {
+      document.getElementById("demo").textContent = "Örnek çizilemedi: " + e.message;
+    });
+    </script>
+  </body>
+</html>

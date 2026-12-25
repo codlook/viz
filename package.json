@@ -1,6 +1,6 @@
 {
   "name": "lookchart",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "JSON-driven, browser-native, open source Reporting, BI & Data Visualization engine",
   "license": "MIT",
   "type": "module",

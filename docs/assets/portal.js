@@ -1064,6 +1064,16 @@ export const GALLERY_SAMPLES = {
     pagination: false,
     toolbar: false,
   },
+  pivot: {
+    type: "pivot",
+    data: DEMO_ROWS,
+    rows: "bolge",
+    columns: "ay",
+    values: [{ field: "satis", fn: "sum", header: "Satış" }],
+    compact: true,
+    toolbar: false,
+    columnMenu: false,
+  },
   stat: {
     type: "stat",
     data: DEMO_ROWS,

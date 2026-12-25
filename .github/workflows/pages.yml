@@ -1,0 +1,47 @@
+name: Pages
+
+# Publishes the repository as a static site: the landing page, the developer portal (docs/), the
+# examples, the benchmark pages, the browser test runner and a fresh dist/ build. Examples that
+# need the mock API show a banner instead of data (see examples/assets/mock-banner.js).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Build distributable (served under /dist/)
+        run: deno task build
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          rsync -a --exclude .git --exclude .github --exclude site --exclude release \
+            --exclude .coverage --exclude node_modules ./ site/
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
