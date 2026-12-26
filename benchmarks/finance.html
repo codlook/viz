@@ -2,12 +2,12 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <title>Codlook VIZ – Finans Benchmark</title>
+    <title data-i18n>Codlook VIZ – Finans Benchmark</title>
     <style>
     body {
-      font: 14px/1.5 system-ui, sans-serif;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
       margin: 24px;
-      color: #0f172a;
+      color: #171717;
     }
     table {
       border-collapse: collapse;
@@ -24,15 +24,30 @@
       text-align: left;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <h1>Finans motoru benchmark (gerçek ölçüm)</h1>
-    <p>Her satır sayısı için: Number ve Decimal toplam, decimal pipeline (gruplama + sum/avg), fatura satırı hesabı, yürüyen bakiye, yaşlandırma. 3 tekrar medyanı, senkron ölçüm.</p>
-    <button id="run">Çalıştır</button>
+    <script type="module">
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    mountNav(null, {
+      active: "benchmarks",
+      lang,
+      title: t("Finans motoru benchmark (gerçek ölçüm)"),
+      theme: false,
+    });
+    </script>
+    <h1
+      data-i18n>Finans motoru benchmark (gerçek ölçüm)</h1>
+    <p
+      data-i18n>Her satır sayısı için: Number ve Decimal toplam, decimal pipeline (gruplama + sum/avg), fatura satırı hesabı, yürüyen bakiye, yaşlandırma. 3 tekrar medyanı, senkron ölçüm.</p>
+    <button id="run" data-i18n>Çalıştır</button>
     <table id="out">
       <thead>
         <tr>
-          <th>Satır</th>
+          <th data-i18n>Satır</th>
           <th>Number sum (ms)</th>
           <th>Decimal sum (ms)</th>
           <th>Pipeline Number (ms)</th>

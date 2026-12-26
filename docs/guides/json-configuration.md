@@ -114,6 +114,46 @@ olarak compact gösterir; tooltip ve etiketler tam biçimi korur (`yAxis.format.
 ile kapatılır). Tarihler için `{ "type": "date", "pattern": "dd.MM.yyyy" }` ya da
 `dateStyle`/`timeStyle`. Yerel, `render` seçeneği `locale` ya da spec'teki `locale` ile belirlenir.
 
+## Dil ve yerelleştirme
+
+Site (belgeler, örnekler, benchmark sayfaları) ziyaretçinin tarayıcı dillerinden sitenin sunduğu
+ilkini açar; hiçbiri yoksa İngilizce. Gezinme çubuğundaki dil menüsü seçimi değiştirir ve hatırlar;
+`?lang=tr` gibi bir adres parametresi her ikisinin önüne geçer. Sunulan diller
+`docs/assets/i18n.js` içindeki `LANGUAGES` listesidir: Türkçe kaynak dildir (metinler sayfaların
+içinde durur), diğer her dil `docs/i18n/<kod>.json` sözlüğüyle gelir (Türkçe metin → çeviri). Yeni
+bir dil eklemek için listeye bir satır ekleyin, `deno task i18n --write` ile boş sözlüğü oluşturup
+doldurun; `deno task i18n` eksik ve kullanılmayan girdileri raporlar ve aynı denetim test olarak
+koşar. Çevirisi olmayan bir metin İngilizceye, o da yoksa Türkçeye düşer.
+
+Kütüphanede dil tek bir yerden gelir: `render` seçeneği `locale` (ya da spec'teki `locale`). Sayı ve
+tarih biçimleri bu yerele göre üretilir; bileşen arayüzü metinleri (DataGrid'in "kayıt"/"Kolonlar"
+gibi etiketleri, pano araç çubuğu, Designer panelleri, doğrulama mesajları) yerelin dil önekine göre
+seçilir: `tr-*` Türkçe, `en-*` İngilizce, `addLanguage` ile eklenmiş başka bir dil varsa o; eşleşme
+yoksa İngilizce. Varsayılan yerel `tr-TR`'dir.
+
+```js
+render(el, spec, { locale: "en-US" }); // İngilizce arayüz, en-US sayı ve tarih biçimi
+```
+
+Kütüphaneye yeni bir arayüz dili `addLanguage` ile eklenir. Her modülün sözlüğü ayrı verilir
+(`core`, `charts`, `datagrid`, `dashboard`, `reports`, `maps`, `finance`, `designer`); anahtarlar
+`src/<modül>/messages.js` dosyalarının `tr` bloğundadır, verilmeyen anahtarlar İngilizceye düşer.
+Modüller tembel yüklendiği için çağrı uygulamanın başında yapılabilir; sözlük modül yüklenince
+birleştirilir.
+
+```js
+import { addLanguage, render } from "codlook-viz";
+
+addLanguage("de", {
+  datagrid: { search: "Suchen", searchPlaceholder: "Suchen…", columns: "Spalten" },
+  charts: { noData: "Keine Daten" },
+});
+render(el, spec, { locale: "de-DE" }); // Almanca arayüz, de-DE sayı ve tarih biçimi
+```
+
+Veri içeriği (kolon başlıkları, etiketler, başlıklar) spec'in bir parçasıdır ve çevrilmez; iki dilli
+bir uygulama, dile göre farklı spec başlıkları geçirir.
+
 ## Görünürlük ve stil
 
 `visible` bir boolean ya da ifade olabilir (`"visible": "count > 0"`). `class` kök öğeye sınıf

@@ -9,6 +9,7 @@ import {
   parseRoute,
 } from "../../docs/assets/portal.js";
 import { PAGES } from "../../docs/assets/pages.js";
+import { loadMessages } from "../../docs/assets/i18n.js";
 
 const BASE = new URL("../../docs/", import.meta.url).href;
 const tick = (/** @type {number} */ ms = 50) => new Promise((r) => setTimeout(r, ms));
@@ -51,11 +52,17 @@ test("portal: route parsing and spec encoding round-trip", () => {
 test.browser("portal: shell, navigation, breadcrumbs, TOC, pager, live block, copy button", async () => {
   const el = host();
   const router = memoryRouter("#/introduction");
-  const portal = createPortal(el, { baseUrl: BASE, router, theme: "light", setTitle: false });
+  const portal = createPortal(el, {
+    baseUrl: BASE,
+    router,
+    theme: "light",
+    setTitle: false,
+    lang: "tr",
+  });
   await portal.ready;
   await settled(portal, el);
   assert.ok(
-    el.querySelector(".dp-header .dp-version")?.textContent?.startsWith("v0."),
+    el.querySelector(".dp-header .cv-nav-version")?.textContent?.startsWith("v0."),
     "version badge",
   );
   assert.equal(
@@ -115,7 +122,13 @@ test.browser("portal: shell, navigation, breadcrumbs, TOC, pager, live block, co
 test.browser("portal: generated blocks – schema tables, component gallery, vendors, include", async () => {
   const el = host();
   const router = memoryRouter("#/api-reference");
-  const portal = createPortal(el, { baseUrl: BASE, router, theme: "light", setTitle: false });
+  const portal = createPortal(el, {
+    baseUrl: BASE,
+    router,
+    theme: "light",
+    setTitle: false,
+    lang: "tr",
+  });
   await portal.ready;
   await settled(portal, el, 15000);
   const schemas = el.querySelectorAll(".dp-schema");
@@ -176,7 +189,13 @@ test.browser("portal: generated blocks – schema tables, component gallery, ven
 test.browser("portal: search dialog, theme toggle, playground presets and designer round-trip", async () => {
   const el = host();
   const router = memoryRouter("#/introduction");
-  const portal = createPortal(el, { baseUrl: BASE, router, theme: "light", setTitle: false });
+  const portal = createPortal(el, {
+    baseUrl: BASE,
+    router,
+    theme: "light",
+    setTitle: false,
+    lang: "tr",
+  });
   await portal.ready;
   await settled(portal, el);
   portal.openSearch();
@@ -249,6 +268,7 @@ test.browser("portal: search dialog, theme toggle, playground presets and design
 test.browser("portal: English mode switches shell, sidebar, sources and search; falls back with a notice", async () => {
   const el = host();
   const router = memoryRouter("#/introduction");
+  await loadMessages("en");
   const portal = createPortal(el, {
     baseUrl: BASE,
     router,
@@ -267,7 +287,7 @@ test.browser("portal: English mode switches shell, sidebar, sources and search; 
     /Docs.*Getting started.*Introduction/,
   );
   assert.equal(el.querySelector(".dp-article h1")?.textContent, "Introduction");
-  assert.equal(el.querySelector(".dp-lang")?.textContent, "Türkçe");
+  assert.equal(el.querySelector(".cv-nav-lang-code")?.textContent, "EN");
   assert.ok(!el.querySelector(".dp-notice"), "guide pages have an English source");
   router.set("#/changelog");
   await tick(30);
@@ -277,7 +297,9 @@ test.browser("portal: English mode switches shell, sidebar, sources and search; 
   const index = await portal.ensureIndex();
   const hit = index.sections.find((s) => s.page === "introduction");
   assert.ok(hit && !/[çğışöü]/.test(hit.title), "search index built from English sources");
-  /** @type {HTMLButtonElement} */ (el.querySelector(".dp-lang")).click();
+  /** @type {HTMLButtonElement} */ (el.querySelector(".cv-nav-lang-btn")).click();
+  /** @type {HTMLButtonElement} */ (el.querySelector(".cv-nav-lang li[data-lang='tr'] button"))
+    .click();
   await tick(30);
   await settled(portal, el);
   assert.equal(portal.lang, "tr");
@@ -290,6 +312,7 @@ test.browser("portal: English mode switches shell, sidebar, sources and search; 
 test.browser("portal: every English page renders without errors", async () => {
   const el = host();
   const router = memoryRouter("#/introduction");
+  await loadMessages("en");
   const portal = createPortal(el, {
     baseUrl: BASE,
     router,
@@ -326,7 +349,13 @@ test.browser("portal: every English page renders without errors", async () => {
 test.browser("portal: every page renders without errors", async () => {
   const el = host();
   const router = memoryRouter("#/introduction");
-  const portal = createPortal(el, { baseUrl: BASE, router, theme: "light", setTitle: false });
+  const portal = createPortal(el, {
+    baseUrl: BASE,
+    router,
+    theme: "light",
+    setTitle: false,
+    lang: "tr",
+  });
   await portal.ready;
   /** @type {string[]} */
   const problems = [];

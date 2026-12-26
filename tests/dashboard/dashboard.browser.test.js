@@ -457,3 +457,54 @@ test.browser("dashboard: server-side paged table requeries with page, sort and s
   h.destroy();
   target.remove();
 });
+
+test.browser("dashboard UI strings follow the render locale", async () => {
+  const labels = async (/** @type {{ locale?: string }} */ options) => {
+    const el = host();
+    const handle = render(el, {
+      type: "dashboard",
+      data: SALES,
+      filters: [
+        { field: "region", default: "Ege" },
+        { field: "date", type: "daterange", presets: ["today", "custom"] },
+      ],
+      widgets: [],
+    }, options);
+    await handle.ready;
+    await tick();
+    const text = (/** @type {string} */ sel) => el.querySelector(sel)?.textContent;
+    const edit = /** @type {HTMLElement} */ (el.querySelector("[data-action=edit]"));
+    const idle = edit.textContent;
+    edit.click();
+    const out = [
+      text("[data-action=refresh]"),
+      idle,
+      text("[data-action=edit]"),
+      text(".cv-dash-empty"),
+      el.querySelector(".cv-chip button")?.getAttribute("aria-label"),
+      [...el.querySelectorAll(".cv-dash-range option")].map((o) => o.textContent).join("|"),
+      text(".cv-dash-filter select option"),
+    ];
+    handle.destroy();
+    el.remove();
+    return out;
+  };
+  assert.deepEqual(await labels({}), [
+    "Yenile",
+    "Düzenle",
+    "Düzenlemeyi bitir",
+    "Bu panoda bileşen yok",
+    "region filtresini kaldır",
+    "Aralık…|Bugün|custom",
+    "Tümü",
+  ]);
+  assert.deepEqual(await labels({ locale: "en-US" }), [
+    "Refresh",
+    "Edit",
+    "Finish editing",
+    "This dashboard has no widgets",
+    "Remove region filter",
+    "Range…|Today|custom",
+    "All",
+  ]);
+});

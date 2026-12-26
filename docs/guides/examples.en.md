@@ -8,7 +8,7 @@ new tab. Further down this page you will find the component gallery and combined
 
 ```cv-gallery
 [
-  { "title": "Core: KPI row and computed fields", "description": "stat, text, html, row, column; filter and expression templates.", "href": "../../examples/index.html", "tags": ["core"] },
+  { "title": "Core: KPI row and computed fields", "description": "stat, text, html, row, column; filter and expression templates.", "href": "../../examples/core.html", "tags": ["core"] },
   { "title": "Chart Engine", "description": "17 chart types, financial presets, thresholds, drill-down, export.", "href": "../../examples/charts.html", "tags": ["chart"] },
   { "title": "DataGrid", "description": "Virtual scrolling over 100,000 rows, grouping, editing, selection, detail rows.", "href": "../../examples/datagrid.html", "tags": ["table"] },
   { "title": "Financial Engine", "description": "Invoice, VAT/withholding, exchange difference, aging and due date calculations.", "href": "../../examples/finance.html", "tags": ["finance"] },

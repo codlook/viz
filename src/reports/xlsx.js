@@ -3,8 +3,10 @@
 // under Deno; `renderXlsx` writes it with the vendored ExcelJS build.
 
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
-import { isDecimalLike, toDate } from "../core/format.js";
+import { DEFAULT_LOCALE, isDecimalLike, toDate } from "../core/format.js";
+import { translator } from "../core/i18n.js";
 import { loadVendorScript } from "../core/vendor.js";
+import { MESSAGES } from "./messages.js";
 import { collectTables } from "./model.js";
 
 /** @typedef {import("./component.js").ReportModel} ReportModel */
@@ -93,11 +95,13 @@ const NUMERIC = new Set([
  * @returns {{ sheets: SheetModel[] }}
  */
 export function buildWorkbookModel(model) {
+  const msg = translator(MESSAGES, model.locale ?? DEFAULT_LOCALE);
   const tables = collectTables(model.sections);
   const used = new Set();
   const sheets = tables.map((t, i) => {
-    const base = (t.title || `Tablo ${i + 1}`).replace(/[\\/*?:[\]]/g, " ").slice(0, 28).trim() ||
-      `Tablo ${i + 1}`;
+    const fallback = msg("sheetTable", { n: i + 1 });
+    const base = (t.title || fallback).replace(/[\\/*?:[\]]/g, " ").slice(0, 28).trim() ||
+      fallback;
     let name = base;
     let k = 2;
     while (used.has(name)) name = `${base} (${k++})`;
@@ -106,8 +110,8 @@ export function buildWorkbookModel(model) {
   });
   if (!sheets.length) {
     sheets.push({
-      name: "Rapor",
-      columns: [{ header: "Bilgi", width: 40 }],
+      name: msg("sheetReport"),
+      columns: [{ header: msg("sheetInfo"), width: 40 }],
       headerRowIndex: 1,
       rows: [],
       meta: [[model.header.title], ...model.header.meta.map((m) => [m.label, m.value])],

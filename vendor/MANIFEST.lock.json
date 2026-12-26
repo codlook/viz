@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T13:56:16.105Z",
+  "generatedAt": "2026-12-26T15:24:54.623Z",
   "files": {
     "echarts/echarts.esm.min.mjs": {
       "package": "echarts",
@@ -224,6 +224,30 @@
       "source": "https://cdn.jsdelivr.net/npm/qrcode-svg@1.1.0/LICENSE",
       "bytes": 1075,
       "sha256": "49995d1c8dd511197214d4ef36a47466b3bde7fb5ced06d69641595dda62c3e1"
+    },
+    "inter/inter-latin-wght-normal.woff2": {
+      "package": "@fontsource-variable/inter",
+      "version": "5.2.8",
+      "license": "OFL-1.1",
+      "source": "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2",
+      "bytes": 48256,
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+    },
+    "inter/inter-latin-ext-wght-normal.woff2": {
+      "package": "@fontsource-variable/inter",
+      "version": "5.2.8",
+      "license": "OFL-1.1",
+      "source": "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-ext-wght-normal.woff2",
+      "bytes": 85068,
+      "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956"
+    },
+    "inter/LICENSE": {
+      "package": "@fontsource-variable/inter",
+      "version": "5.2.8",
+      "license": "OFL-1.1",
+      "source": "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/LICENSE",
+      "bytes": 4477,
+      "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
     },
     "html2canvas/html2canvas.min.js": {
       "package": "html2canvas",

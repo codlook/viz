@@ -3,36 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook VIZ – Finans Motoru Örnekleri</title>
+    <title
+      data-i18n>Codlook VIZ – Finans Motoru Örnekleri</title>
     <style>
     body {
       margin: 0;
-      font: 14px/1.5 system-ui, sans-serif;
-      background: #f1f5f9;
-    }
-    header {
-      padding: 12px 24px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
+      background: #f5f5f5;
     }
     header h1 {
       font-size: 16px;
       margin: 0;
-    }
-    header button {
-      margin-left: auto;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      cursor: pointer;
     }
     main {
       padding: 24px;
@@ -48,7 +29,7 @@
     .card h2 {
       font-size: 13px;
       margin: 0 0 8px;
-      color: #64748b;
+      color: #737373;
       font-weight: 500;
       font-family: ui-monospace, monospace;
       white-space: pre-wrap;
@@ -66,7 +47,7 @@
     .compare div {
       padding: 8px 10px;
       border-radius: 6px;
-      background: #f8fafc;
+      background: #fafafa;
     }
     .compare .bad {
       color: #b91c1c;
@@ -75,21 +56,31 @@
       color: #15803d;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <header>
-      <h1>Codlook VIZ finans motoru örnekleri</h1>
-      <span id="count"></span>
-      <button id="toggle">Koyu tema</button>
-    </header>
+    <div data-nav-slot hidden>
+      <span id="count" class="cv-nav-status"></span>
+    </div>
     <main id="gallery"></main>
     <script type="module">
     import { render } from "../src/index.js";
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
     import * as fin from "../src/finance/index.js";
+    const { lang, t } = await initLang();
+    const nav = mountNav(null, {
+      active: "examples",
+      lang,
+      title: t("Finans motoru"),
+      right: ["[data-nav-slot]"],
+      theme: { initial: "light", persist: false, onChange: (next) => onTheme(next) },
+    });
 
     const lines = [
       {
-        product: "Kumaş (m)",
+        product: t("Kumaş (m)"),
         quantity: 120,
         unitPrice: "84.90",
         discounts: "10,5",
@@ -97,7 +88,7 @@
         withholding: "",
       },
       {
-        product: "Nakliye",
+        product: t("Nakliye"),
         quantity: 1,
         unitPrice: "2500",
         discounts: "",
@@ -105,7 +96,7 @@
         withholding: "2/10",
       },
       {
-        product: "Danışmanlık (saat)",
+        product: t("Danışmanlık (saat)"),
         quantity: "7.5",
         unitPrice: "1333.33",
         discounts: "15",
@@ -113,7 +104,7 @@
         withholding: "9/10",
       },
       {
-        product: "Yazılım lisansı",
+        product: t("Yazılım lisansı"),
         quantity: 3,
         unitPrice: "1299.99",
         discounts: "",
@@ -135,21 +126,21 @@
       {
         date: "2025-12-15",
         doc: "FT-1",
-        description: "Devir öncesi satış",
+        description: t("Devir öncesi satış"),
         debit: "12500.50",
         credit: null,
       },
       {
         date: "2025-12-28",
         doc: "TH-1",
-        description: "Devir öncesi tahsilat",
+        description: t("Devir öncesi tahsilat"),
         debit: null,
         credit: "5000",
       },
       {
         date: "2026-01-05",
         doc: "FT-2",
-        description: "Kumaş satışı",
+        description: t("Kumaş satışı"),
         debit: "8430.75",
         credit: null,
         dueDate: "2026-02-04",
@@ -157,7 +148,7 @@
       {
         date: "2026-01-12",
         doc: "TH-2",
-        description: "Havale",
+        description: t("Havale"),
         debit: null,
         credit: "7500.25",
         dueDate: null,
@@ -165,7 +156,7 @@
       {
         date: "2026-01-20",
         doc: "FT-3",
-        description: "Nakliye",
+        description: t("Nakliye"),
         debit: "1180",
         credit: null,
         dueDate: "2026-02-19",
@@ -173,7 +164,7 @@
       {
         date: "2026-02-02",
         doc: "FT-4",
-        description: "Lisans",
+        description: t("Lisans"),
         debit: "4679.96",
         credit: null,
         dueDate: "2026-04-03",
@@ -181,7 +172,7 @@
       {
         date: "2026-02-10",
         doc: "TH-3",
-        description: "Çek",
+        description: t("Çek"),
         debit: null,
         credit: "3000",
         dueDate: null,
@@ -206,7 +197,10 @@
       dueDate: i.item.dueDate,
       amount: i.remaining,
     }));
-    const agingReport = fin.aging(agingRows, { asOf: "2026-04-30" });
+    const agingReport = fin.aging(agingRows, {
+      asOf: "2026-04-30",
+      labels: t("Vadesi gelmemiş,1-30 gün,31-60 gün,61-90 gün,91-120 gün,121+ gün").split(","),
+    });
 
     const fxItems = [
       { doc: "USD-FT-1", currency: "USD", amount: "1250", rate: "30.1500", side: "receivable" },
@@ -227,7 +221,7 @@
         bookingValue: d.bookingValue,
         closingValue: d.settlementValue,
         difference: d.difference,
-        effect: d.effect === "gain" ? "Kur karı" : d.effect === "loss" ? "Kur zararı" : "-",
+        effect: d.effect === "gain" ? t("Kur karı") : d.effect === "loss" ? t("Kur zararı") : "-",
       };
     });
 
@@ -237,15 +231,20 @@
       ["0.1 + 0.2", 0.1 + 0.2, fin.add("0.1", "0.2")],
       ["19.99 × 100", 19.99 * 100, fin.multiply("19.99", 100)],
       ["1.0 − 0.9", 1.0 - 0.9, fin.subtract("1.0", "0.9")],
-      ["1.005 → 2 hane", Math.round(1.005 * 100) / 100, fin.round("1.005")],
-      ["100 / 3 × 3 (yuvarlamasız)", (100 / 3) * 3, fin.multiply(fin.divide(100, 3), 3)],
+      [t("1.005 → 2 hane"), Math.round(1.005 * 100) / 100, fin.round("1.005")],
+      [
+        t("100 / 3 × 3 (yuvarlamasız)"),
+        (100 / 3) * 3,
+        fin.multiply(fin.divide(100, 3), 3),
+      ],
       ["0.07 + 0.01", 0.07 + 0.01, fin.add("0.07", "0.01")],
     ];
 
     const examples = [
       {
-        name:
+        name: t(
           "Fatura – satır hesabı (çoklu iskonto, KDV, tevkifat); hücreyi düzenleyin, toplamlar decimal olarak yeniden hesaplanır",
+        ),
         custom(host, done) {
           const wrap = document.createElement("div");
           wrap.style.cssText = "display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start";
@@ -257,24 +256,24 @@
           host.append(wrap);
           const spec = {
             type: "table",
-            title: "Fatura kalemleri",
+            title: t("Fatura kalemleri"),
             editable: true,
             showTotals: false,
             height: 230,
             data: lines,
             columns: [
-              { field: "product", header: "Ürün", editable: false, width: 170 },
+              { field: "product", header: t("Ürün"), editable: false, width: 170 },
               {
                 field: "quantity",
-                header: "Miktar",
+                header: t("Miktar"),
                 type: "number",
                 format: { type: "number", maximumFractionDigits: 3 },
               },
-              { field: "unitPrice", header: "Birim fiyat", type: "currency" },
-              { field: "discounts", header: "İskonto %", type: "text", width: 90 },
+              { field: "unitPrice", header: t("Birim fiyat"), type: "currency" },
+              { field: "discounts", header: t("İskonto %"), type: "text", width: 90 },
               {
                 field: "vatRate",
-                header: "KDV %",
+                header: t("KDV %"),
                 type: "integer",
                 editor: "select",
                 options: [0, 1, 10, 20],
@@ -282,26 +281,32 @@
               },
               {
                 field: "withholding",
-                header: "Tevkifat",
+                header: t("Tevkifat"),
                 type: "text",
                 editor: "select",
                 options: ["", "2/10", "3/10", "4/10", "5/10", "7/10", "9/10"],
                 width: 90,
               },
-              { field: "net", header: "Matrah", type: "currency", editable: false },
-              { field: "total", header: "KDV dahil", type: "currency", editable: false },
+              { field: "net", header: t("Matrah"), type: "currency", editable: false },
+              {
+                field: "total",
+                header: t("KDV dahil"),
+                type: "currency",
+                editable: false,
+              },
             ],
           };
           const refresh = () => {
-            const t = computeInvoice();
-            t.lines.forEach((l, i) => {
+            const totals = computeInvoice();
+            totals.lines.forEach((l, i) => {
               lines[i].net = l.net;
               lines[i].total = l.total;
             });
-            renderTotals(right, t);
+            renderTotals(right, totals);
           };
           refresh();
           const handle = render(left, { theme, ...spec }, {
+            locale: localeFor(lang),
             onError: (e) => console.error("invoice", e),
           });
           handle.on("edit", () => {
@@ -313,26 +318,34 @@
         },
       },
       {
-        name:
+        name: t(
           "Cari ekstre – devir (carryForward), yürüyen bakiye (runningBalance) ve decimal toplamlar; tahsilat eşleme (FIFO) + yaşlandırma",
+        ),
         spec: {
           type: "column",
           gap: 16,
           components: [
             {
               type: "table",
-              title: "2026 ekstresi",
-              subtitle: `Devir bakiyesi: ${fin.fixed(cf.opening)} · Kapanış: ${fin.fixed(cf.closing)}`,
+              title: t("2026 ekstresi"),
+              subtitle: `${t("Devir bakiyesi")}: ${fin.fixed(cf.opening)} · ${t("Kapanış")}: ${
+                fin.fixed(cf.closing)
+              }`,
               data: withBalance,
               showTotals: true,
               height: 260,
               columns: [
-                { field: "date", header: "Tarih", type: "date" },
-                { field: "doc", header: "Belge" },
-                { field: "description", header: "Açıklama" },
-                { field: "debit", header: "Borç", type: "debit" },
-                { field: "credit", header: "Alacak", type: "credit" },
-                { field: "balance", header: "Bakiye", type: "balance", aggregate: "last" },
+                { field: "date", header: t("Tarih"), type: "date" },
+                { field: "doc", header: t("Belge") },
+                { field: "description", header: t("Açıklama") },
+                { field: "debit", header: t("Borç"), type: "debit" },
+                { field: "credit", header: t("Alacak"), type: "credit" },
+                {
+                  field: "balance",
+                  header: t("Bakiye"),
+                  type: "balance",
+                  aggregate: "last",
+                },
               ],
             },
             {
@@ -341,7 +354,7 @@
               components: [
                 {
                   type: "table",
-                  title: "Açık faturalar (FIFO eşleme)",
+                  title: t("Açık faturalar (FIFO eşleme)"),
                   span: 1,
                   height: 200,
                   data: matched.items.map((i) => ({
@@ -349,18 +362,26 @@
                     amount: i.amount,
                     paid: i.paid,
                     remaining: i.remaining,
-                    status: { paid: "Kapandı", partial: "Kısmi", open: "Açık" }[i.status],
+                    status: {
+                      paid: t("Kapandı"),
+                      partial: t("Kısmi"),
+                      open: t("Açık"),
+                    }[i.status],
                   })),
                   columns: [
-                    { field: "doc", header: "Belge" },
-                    { field: "amount", header: "Tutar", type: "currency" },
-                    { field: "paid", header: "Tahsil", type: "currency" },
-                    { field: "remaining", header: "Kalan", type: "currency" },
+                    { field: "doc", header: t("Belge") },
+                    { field: "amount", header: t("Tutar"), type: "currency" },
+                    { field: "paid", header: t("Tahsil"), type: "currency" },
+                    { field: "remaining", header: t("Kalan"), type: "currency" },
                     {
                       field: "status",
-                      header: "Durum",
-                      styles: [{ when: "status == 'Açık'", color: "#b91c1c", bold: true }, {
-                        when: "status == 'Kısmi'",
+                      header: t("Durum"),
+                      styles: [{
+                        when: `status == '${t("Açık")}'`,
+                        color: "#b91c1c",
+                        bold: true,
+                      }, {
+                        when: `status == '${t("Kısmi")}'`,
                         color: "#b45309",
                       }],
                     },
@@ -368,8 +389,8 @@
                 },
                 {
                   type: "table",
-                  title: "Yaşlandırma (30.04.2026)",
-                  subtitle: `Toplam açık: ${fin.fixed(agingReport.total)}`,
+                  title: t("Yaşlandırma (30.04.2026)"),
+                  subtitle: `${t("Toplam açık")}: ${fin.fixed(agingReport.total)}`,
                   span: 1,
                   height: 200,
                   data: agingReport.buckets.map((b) => ({
@@ -378,13 +399,16 @@
                     total: b.total,
                   })),
                   columns: [
-                    { field: "bucket", header: "Dilim" },
-                    { field: "count", header: "Adet", type: "integer" },
+                    { field: "bucket", header: t("Dilim") },
+                    { field: "count", header: t("Adet"), type: "integer" },
                     {
                       field: "total",
-                      header: "Tutar",
+                      header: t("Tutar"),
                       type: "currency",
-                      styles: [{ when: "total > 0 && bucket != 'Vadesi gelmemiş'", color: "#b91c1c" }],
+                      styles: [{
+                        when: `total > 0 && bucket != '${t("Vadesi gelmemiş")}'`,
+                        color: "#b91c1c",
+                      }],
                     },
                   ],
                 },
@@ -394,65 +418,75 @@
         },
       },
       {
-        name: "Kur farkı – dönem sonu değerleme (fxDifference), alacak/borç yönü",
+        name: t("Kur farkı – dönem sonu değerleme (fxDifference), alacak/borç yönü"),
         spec: {
           type: "table",
-          title: "Dövizli açık kalemler",
-          subtitle: "Kapanış kurları: USD 32,4567 · EUR 35,1200",
+          title: t("Dövizli açık kalemler"),
+          subtitle: t("Kapanış kurları: USD 32,4567 · EUR 35,1200"),
           showTotals: true,
           data: fxRows,
           columns: [
-            { field: "doc", header: "Belge" },
-            { field: "currency", header: "Döviz" },
-            { field: "amount", header: "Döviz tutarı", type: "number" },
+            { field: "doc", header: t("Belge") },
+            { field: "currency", header: t("Döviz") },
+            { field: "amount", header: t("Döviz tutarı"), type: "number" },
             {
               field: "rate",
-              header: "Kayıt kuru",
+              header: t("Kayıt kuru"),
               type: "number",
               format: { type: "number", minimumFractionDigits: 4 },
             },
             {
               field: "closingRate",
-              header: "Kapanış kuru",
+              header: t("Kapanış kuru"),
               type: "number",
               format: { type: "number", minimumFractionDigits: 4 },
             },
-            { field: "bookingValue", header: "Kayıt TL", type: "currency" },
-            { field: "closingValue", header: "Kapanış TL", type: "currency" },
-            { field: "difference", header: "Kur farkı", type: "balance" },
-            { field: "effect", header: "Etki" },
+            { field: "bookingValue", header: t("Kayıt TL"), type: "currency" },
+            { field: "closingValue", header: t("Kapanış TL"), type: "currency" },
+            { field: "difference", header: t("Kur farkı"), type: "balance" },
+            { field: "effect", header: t("Etki") },
           ],
         },
       },
       {
-        name:
+        name: t(
           "Taksit planı – 48.000 ₺, 6 taksit, aylık %2,49 (installments); taksitler toplamı anapara + faize tam eşittir",
+        ),
         spec: {
           type: "table",
-          title: "Ödeme planı",
-          subtitle: `Toplam ${fin.fixed(plan.total)} · Faiz ${fin.fixed(plan.interest)}`,
+          title: t("Ödeme planı"),
+          subtitle: `${t("Toplam")} ${fin.fixed(plan.total)} · ${t("Faiz")} ${
+            fin.fixed(plan.interest)
+          }`,
           showTotals: true,
           data: plan.installments,
           columns: [
-            { field: "no", header: "Taksit", type: "integer", aggregate: "count" },
-            { field: "payment", header: "Ödeme", type: "currency" },
-            { field: "principal", header: "Anapara", type: "currency" },
-            { field: "interest", header: "Faiz", type: "currency" },
-            { field: "remaining", header: "Kalan", type: "currency", aggregate: "last" },
+            { field: "no", header: t("Taksit"), type: "integer", aggregate: "count" },
+            { field: "payment", header: t("Ödeme"), type: "currency" },
+            { field: "principal", header: t("Anapara"), type: "currency" },
+            { field: "interest", header: t("Faiz"), type: "currency" },
+            {
+              field: "remaining",
+              header: t("Kalan"),
+              type: "currency",
+              aggregate: "last",
+            },
           ],
         },
       },
       {
-        name: "Number ve Decimal karşılaştırması – aynı işlemler",
+        name: t("Number ve Decimal karşılaştırması – aynı işlemler"),
         custom(host, done) {
           const grid = document.createElement("div");
           grid.className = "compare";
-          grid.append(...["İşlem", "JavaScript Number", "Codlook VIZ finance"].map((t) => {
-            const d = document.createElement("div");
-            d.textContent = t;
-            d.style.fontWeight = "600";
-            return d;
-          }));
+          grid.append(
+            ...[t("Hesaplama"), "JavaScript Number", "Codlook VIZ finance"].map((text) => {
+              const d = document.createElement("div");
+              d.textContent = text;
+              d.style.fontWeight = "600";
+              return d;
+            }),
+          );
           for (const [label, n, d] of floatVsDecimal) {
             const a = document.createElement("div");
             a.textContent = label;
@@ -471,17 +505,17 @@
     ];
 
     let totalsHandle = null;
-    function renderTotals(host, t) {
+    function renderTotals(host, totals) {
       totalsHandle?.destroy();
       host.replaceChildren();
       const rows = [
-        ["Brüt", t.gross],
-        ["İskonto", t.discount.neg()],
-        ["Matrah", t.net],
-        ["Hesaplanan KDV", t.vat],
-        ["Tevkif edilen KDV", t.withheld.neg()],
-        ["Tahsil edilecek KDV", t.payableVat],
-        ["Ödenecek tutar", t.payable],
+        [t("Brüt"), totals.gross],
+        [t("İskonto"), totals.discount.neg()],
+        [t("Matrah"), totals.net],
+        [t("Hesaplanan KDV"), totals.vat],
+        [t("Tevkif edilen KDV"), totals.withheld.neg()],
+        [t("Tahsil edilecek KDV"), totals.payableVat],
+        [t("Ödenecek tutar"), totals.payable],
       ];
       const spec = {
         type: "column",
@@ -489,21 +523,21 @@
         components: [
           {
             type: "stat",
-            title: "Ödenecek tutar",
-            value: fin.fixed(t.payable),
+            title: t("Ödenecek tutar"),
+            value: fin.fixed(totals.payable),
             format: "currency",
-            subtitle: `${t.lines.length} kalem`,
+            subtitle: `${totals.lines.length} ${t("kalem")}`,
           },
           {
             type: "table",
-            title: "Toplamlar",
+            title: t("Toplamlar"),
             compact: true,
             showTotals: false,
             maxHeight: 220,
             data: rows.map(([label, amount]) => ({ label, amount })),
-            columns: [{ field: "label", header: "Kalem" }, {
+            columns: [{ field: "label", header: t("Kalem") }, {
               field: "amount",
-              header: "Tutar",
+              header: t("Tutar"),
               type: "balance",
               colorBySign: false,
               align: "right",
@@ -511,9 +545,9 @@
           },
           {
             type: "table",
-            title: "KDV dökümü",
+            title: t("KDV dökümü"),
             compact: true,
-            data: t.byVatRate.map((b) => ({
+            data: totals.byVatRate.map((b) => ({
               rate: b.rate,
               net: b.net,
               vat: b.vat,
@@ -521,19 +555,22 @@
             })),
             showTotals: true,
             columns: [
-              { field: "rate", header: "Oran %", type: "integer" },
-              { field: "net", header: "Matrah", type: "currency" },
-              { field: "vat", header: "KDV", type: "currency" },
-              { field: "withheld", header: "Tevkifat", type: "currency" },
+              { field: "rate", header: t("Oran %"), type: "integer" },
+              { field: "net", header: t("Matrah"), type: "currency" },
+              { field: "vat", header: t("KDV"), type: "currency" },
+              { field: "withheld", header: t("Tevkifat"), type: "currency" },
             ],
           },
         ],
       };
-      totalsHandle = render(host, { theme, ...spec }, { onError: (e) => console.error("totals", e) });
+      totalsHandle = render(host, { theme, ...spec }, {
+        locale: localeFor(lang),
+        onError: (e) => console.error("totals", e),
+      });
     }
 
     const gallery = document.getElementById("gallery");
-    let theme = "light";
+    let theme = nav.theme;
     const handles = [];
     function build() {
       for (const h of handles) h.destroy();
@@ -542,7 +579,9 @@
       let done = 0;
       const bump = () => {
         done++;
-        document.getElementById("count").textContent = `${done} / ${examples.length} örnek çizildi`;
+        document.getElementById("count").textContent = `${done} / ${examples.length} ${
+          t("örnek çizildi")
+        }`;
       };
       for (const ex of examples) {
         const card = document.createElement("section");
@@ -557,6 +596,7 @@
           continue;
         }
         const handle = render(host, { theme, ...ex.spec }, {
+          locale: localeFor(lang),
           onError: (e) => console.error(ex.name, e),
         });
         handle.ready.then(() => {
@@ -567,11 +607,10 @@
       }
     }
     build();
-    document.getElementById("toggle").addEventListener("click", (e) => {
-      theme = theme === "light" ? "dark" : "light";
-      e.target.textContent = theme === "light" ? "Koyu tema" : "Açık tema";
+    const onTheme = (next) => {
+      theme = next;
       build();
-    });
+    };
     </script>
   </body>
 </html>

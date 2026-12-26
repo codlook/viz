@@ -7,6 +7,7 @@ import { Component } from "../core/component.js";
 import { clear, download, el, ensureStyles, observeResize } from "../core/dom.js";
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { clearCaches } from "../core/cache.js";
+import { translator } from "../core/i18n.js";
 import { mountChild } from "../core/render.js";
 import { isPlainObject } from "../core/safe.js";
 import {
@@ -16,7 +17,8 @@ import {
   filterOptions,
   injectedFilters,
   normalizeFilter,
-  PRESET_LABELS,
+  PRESET_NAMES,
+  presetLabel,
   presetRange,
   withInjectedFilters,
 } from "./filters.js";
@@ -35,6 +37,7 @@ import {
   scaleLayout,
   serializeLayout,
 } from "./layout.js";
+import { MESSAGES } from "./messages.js";
 
 /** @typedef {import("./layout.js").LayoutItem} LayoutItem */
 /** @typedef {import("./layout.js").SavedItem} SavedItem */
@@ -107,6 +110,11 @@ const CSS = `
 
 export class DashboardComponent extends Component {
   static type = "dashboard";
+
+  /** Translator for the module's UI strings in the render locale. */
+  get t() {
+    return translator(MESSAGES, this.ctx.locale);
+  }
 
   /**
    * @param {import("../core/context.js").RenderContext} ctx
@@ -334,7 +342,7 @@ export class DashboardComponent extends Component {
     const handle = el("span", {
       class: "cv-widget-handle",
       text: "⠿",
-      attrs: { title: "Taşı", "aria-hidden": "true" },
+      attrs: { title: this.t("move"), "aria-hidden": "true" },
     });
     handle.hidden = !this.editable || widget.static === true;
     handle.addEventListener("pointerdown", (e) => this.startDrag(e, id));
@@ -347,7 +355,7 @@ export class DashboardComponent extends Component {
     card.append(head);
     const body = el("div", { class: "cv-widget-body" });
     card.append(body);
-    const resize = el("div", { class: "cv-widget-resize", attrs: { title: "Boyutlandır" } });
+    const resize = el("div", { class: "cv-widget-resize", attrs: { title: this.t("resize") } });
     resize.hidden = !this.editable || widget.static === true;
     resize.addEventListener("pointerdown", (e) => this.startResize(e, id));
     card.append(resize);
@@ -365,7 +373,7 @@ export class DashboardComponent extends Component {
     const wrap = el("div", { class: "cv-widget-menu" });
     const btn = el("button", {
       text: "⋯",
-      attrs: { type: "button", "aria-label": "Bileşen menüsü", "aria-haspopup": "true" },
+      attrs: { type: "button", "aria-label": this.t("widgetMenu"), "aria-haspopup": "true" },
     });
     wrap.append(btn);
     btn.addEventListener("click", (e) => {
@@ -383,15 +391,15 @@ export class DashboardComponent extends Component {
         });
         panel.append(b);
       };
-      item("Yenile", () => this.refreshWidget(id));
-      item("Tam ekran", () => this.toggleMaximize(id));
+      item(this.t("refresh"), () => this.refreshWidget(id));
+      item(this.t("fullscreen"), () => this.toggleMaximize(id));
       const inst = this.widgets.get(id)?.instance;
       if (inst?.export) {
-        item("PNG indir", () => this.exportWidget(id, "png"));
-        item("CSV indir", () => this.exportWidget(id, "csv"));
+        item(this.t("downloadPng"), () => this.exportWidget(id, "png"));
+        item(this.t("downloadCsv"), () => this.exportWidget(id, "csv"));
       }
       if (this.editable && this.widgets.get(id)?.spec.static !== true) {
-        item("Kaldır", () => this.removeWidget(id));
+        item(this.t("remove"), () => this.removeWidget(id));
       }
       wrap.append(panel);
     });
@@ -510,7 +518,7 @@ export class DashboardComponent extends Component {
     this.grid.append(
       el("div", {
         class: "cv-dash-empty",
-        text: this.text(this.spec.emptyText) || "Bu panoda bileşen yok",
+        text: this.text(this.spec.emptyText) || this.t("empty"),
       }),
     );
   }
@@ -837,14 +845,15 @@ export class DashboardComponent extends Component {
       b.addEventListener("click", fn);
       actions.append(b);
     };
-    add("refresh", "Yenile", () => this.refreshAll(), { title: "Tüm veriyi yeniden çek" });
-    add("edit", this.editable ? "Düzenlemeyi bitir" : "Düzenle", () => {
+    add("refresh", this.t("refresh"), () => this.refreshAll(), { title: this.t("refreshAll") });
+    const editLabel = () => this.editable ? this.t("editDone") : this.t("edit");
+    add("edit", editLabel(), () => {
       this.setEditable(!this.editable);
       const b = actions.querySelector("[data-action=edit]");
-      if (b) b.textContent = this.editable ? "Düzenlemeyi bitir" : "Düzenle";
+      if (b) b.textContent = editLabel();
     }, { "aria-pressed": String(this.editable) });
     if (isPlainObject(this.spec.storage)) {
-      add("save", "Kaydet", () => {
+      add("save", this.t("save"), () => {
         this.saveLayout();
         this.ctx.events.emit("layout", {
           id: this.spec.id,
@@ -853,7 +862,7 @@ export class DashboardComponent extends Component {
           reason: "save",
         });
       });
-      add("reset", "Sıfırla", () => this.resetLayout());
+      add("reset", this.t("reset"), () => this.resetLayout());
     }
     add(
       "export",
@@ -866,7 +875,7 @@ export class DashboardComponent extends Component {
     add("fullscreen", "⛶", () => {
       if (document.fullscreenElement) document.exitFullscreen();
       else this.el?.requestFullscreen?.();
-    }, { title: "Tam ekran", "aria-label": "Tam ekran" });
+    }, { title: this.t("fullscreen"), "aria-label": this.t("fullscreen") });
     return actions;
   }
 
@@ -919,10 +928,10 @@ export class DashboardComponent extends Component {
       case "daterange": {
         const row = el("div", { class: "cv-dash-range" });
         const from = /** @type {HTMLInputElement} */ (el("input", {
-          attrs: { type: "date", "aria-label": `${def.label} başlangıç` },
+          attrs: { type: "date", "aria-label": this.t("rangeStart", { label: def.label }) },
         }));
         const to = /** @type {HTMLInputElement} */ (el("input", {
-          attrs: { type: "date", "aria-label": `${def.label} bitiş` },
+          attrs: { type: "date", "aria-label": this.t("rangeEnd", { label: def.label }) },
         }));
         from.value = typeof values[def.fromKey] === "string"
           ? /** @type {string} */ (values[def.fromKey])
@@ -934,13 +943,15 @@ export class DashboardComponent extends Component {
         to.addEventListener("change", () => set({ [def.toKey]: to.value || null }));
         row.append(from, el("span", { text: "–" }), to);
         if (def.presets !== false) {
-          const names = Array.isArray(def.presets) ? def.presets : Object.keys(PRESET_LABELS);
+          const names = Array.isArray(def.presets) ? def.presets : PRESET_NAMES;
           const sel = /** @type {HTMLSelectElement} */ (el("select", {
-            attrs: { "aria-label": `${def.label} hazır aralık` },
+            attrs: { "aria-label": this.t("rangePresets", { label: def.label }) },
           }));
-          sel.append(el("option", { text: "Aralık…", attrs: { value: "" } }));
+          sel.append(el("option", { text: this.t("range"), attrs: { value: "" } }));
           for (const n of names) {
-            sel.append(el("option", { text: PRESET_LABELS[n] ?? n, attrs: { value: n } }));
+            sel.append(
+              el("option", { text: presetLabel(n, this.ctx.locale), attrs: { value: n } }),
+            );
           }
           sel.addEventListener("change", () => {
             const r = presetRange(sel.value);
@@ -964,7 +975,9 @@ export class DashboardComponent extends Component {
           const v = Array.isArray(values[def.field])
             ? /** @type {unknown[]} */ (values[def.field])
             : [];
-          btn.textContent = v.length ? `${v.length} seçili` : def.placeholder ?? "Tümü";
+          btn.textContent = v.length
+            ? this.t("selected", { n: v.length })
+            : def.placeholder ?? this.t("all");
         };
         label();
         btn.addEventListener("click", (e) => {
@@ -1006,7 +1019,7 @@ export class DashboardComponent extends Component {
       }
       default: {
         const sel = /** @type {HTMLSelectElement} */ (el("select"));
-        sel.append(el("option", { text: def.placeholder ?? "Tümü", attrs: { value: "" } }));
+        sel.append(el("option", { text: def.placeholder ?? this.t("all"), attrs: { value: "" } }));
         this.optionsFor(def).then((opts) => {
           for (const o of opts) {
             sel.append(el("option", { text: o.label, attrs: { value: o.value } }));
@@ -1062,14 +1075,14 @@ export class DashboardComponent extends Component {
       const chip = el("span", { class: "cv-chip", text: `${c.label}: ${c.text}` });
       const x = el("button", {
         text: "×",
-        attrs: { type: "button", "aria-label": `${c.label} filtresini kaldır` },
+        attrs: { type: "button", "aria-label": this.t("removeFilter", { label: c.label }) },
       });
       x.addEventListener("click", () => this.ctx.setFilters(c.clear));
       chip.append(x);
       this.chips.append(chip);
     }
     const all = el("button", {
-      text: String(barSpec.clearLabel ?? "Temizle"),
+      text: String(barSpec.clearLabel ?? this.t("clear")),
       attrs: { type: "button" },
     });
     all.addEventListener("click", () => {

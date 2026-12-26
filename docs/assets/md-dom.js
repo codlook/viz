@@ -1,4 +1,5 @@
 // Renders the markdown AST into DOM nodes with the core `el()` helper: no innerHTML anywhere.
+import { SOURCE_LANG, translate, translator } from "./i18n.js";
 import { el } from "../../src/core/dom.js";
 import { isSafeUrl } from "../../src/core/sanitize.js";
 
@@ -10,15 +11,9 @@ import { isSafeUrl } from "../../src/core/sanitize.js";
  *   resolveLink?: (href: string) => { href: string, external: boolean },
  *   codeBlock?: (lang: string, meta: string, text: string) => Element | null | undefined,
  *   headingLinks?: boolean,
- *   lang?: "tr" | "en",
+ *   lang?: string,
  * }} RenderOptions
  */
-
-/** Labels of the renderer's own controls (copy button, heading links) per language. */
-export const MD_LABELS = {
-  tr: { copy: "Kopyala", copied: "Kopyalandı", copyFailed: "Kopyalanamadı", link: "Bağlantı" },
-  en: { copy: "Copy", copied: "Copied", copyFailed: "Copy failed", link: "Link" },
-};
 
 /** Callout labels (`> **Not:** …`) recognised in both languages, mapped to one CSS class each. */
 const CALLOUTS = {
@@ -60,7 +55,7 @@ function renderBlock(b, opts) {
         h.append(
           el("a", {
             class: "md-anchor",
-            attrs: { href: target, "aria-label": MD_LABELS[opts.lang ?? "tr"].link },
+            attrs: { href: target, "aria-label": translate(opts.lang ?? SOURCE_LANG, "Bağlantı") },
             text: "#",
           }),
         );
@@ -181,26 +176,26 @@ export function renderInlines(inlines, opts) {
  * Code block with language label, lightweight token colouring and a copy button.
  * @param {string} lang
  * @param {string} text
- * @param {"tr"|"en"} [uiLang] language of the copy button label
+ * @param {string} [uiLang] language of the copy button label
  */
-export function codeElement(lang, text, uiLang = "tr") {
-  const L = MD_LABELS[/** @type {"tr"|"en"} */ (uiLang)] ?? MD_LABELS.tr;
+export function codeElement(lang, text, uiLang = SOURCE_LANG) {
+  const t = translator(uiLang);
   const code = el("code", { class: lang ? `language-${lang}` : "" });
   code.append(...highlight(lang, text));
   const pre = el("pre", { children: [code] });
   const copy = el("button", {
     class: "md-copy",
-    attrs: { type: "button", title: L.copy },
-    text: L.copy,
+    attrs: { type: "button", title: t("Kopyala") },
+    text: t("Kopyala"),
   });
   copy.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(text);
-      copy.textContent = L.copied;
+      copy.textContent = t("Kopyalandı");
     } catch {
-      copy.textContent = L.copyFailed;
+      copy.textContent = t("Kopyalanamadı");
     }
-    setTimeout(() => (copy.textContent = L.copy), 1500);
+    setTimeout(() => (copy.textContent = t("Kopyala")), 1500);
   });
   return el("div", {
     class: "md-code",

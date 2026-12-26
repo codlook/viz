@@ -2,12 +2,12 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <title>Codlook VIZ – Benchmark Koşucusu</title>
+    <title data-i18n>Codlook VIZ – Benchmark Koşucusu</title>
     <style>
     body {
-      font: 14px/1.5 system-ui, sans-serif;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
       margin: 24px;
-      color: #0f172a;
+      color: #171717;
     }
     h2 {
       margin-top: 28px;
@@ -19,7 +19,7 @@
     }
     td,
     th {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #e5e5e5;
       padding: 4px 10px;
       text-align: right;
       white-space: nowrap;
@@ -48,43 +48,54 @@
       font: 12px monospace;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <h1>Benchmark koşucusu</h1>
-    <p>
-      Her benchmark sayfasını sırayla görünür bir iframe'de açar, <code>runBenchmark()</code> çağırır ve
-      sonuçları toplar. Markdown çıktısı <code>reports/BENCHMARKS.md</code> için, JSON
-      <code>benchmarks/results/</code> içindir. Konsolda <code>await runAll()</code>.
-    </p>
-    <button id="run">Tümünü çalıştır</button> <span id="status"></span>
-    <div id="out"></div>
-    <textarea id="md" readonly placeholder="Markdown çıktısı"></textarea>
     <script type="module">
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    mountNav(null, { active: "benchmarks", lang,
+      title: t("Benchmark koşucusu"), theme: false });
+    </script>
+    <h1 data-i18n>Benchmark koşucusu</h1>
+    <p data-i18n="html">
+      Her benchmark sayfasını sırayla görünür bir iframe'de açar, <code>runBenchmark()</code>
+      çağırır ve sonuçları toplar. Markdown çıktısının yeri: <code>reports/BENCHMARKS.md</code>, JSON çıktısının yeri:
+      <code>benchmarks/results/</code>. Konsolda: <code>await runAll()</code>.
+    </p>
+    <button id="run" data-i18n>Tümünü çalıştır</button> <span id="status"></span>
+    <div id="out"></div>
+    <textarea id="md" readonly placeholder="Markdown çıktısı" data-i18n="placeholder"></textarea>
+    <script type="module">
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
     const PAGES = [
-      ["pipeline", "Veri hattı (saf, 100k / 1M satır)"],
-      ["datagrid", "DataGrid (1k / 10k / 100k satır)"],
-      ["charts", "Chart Engine (1k–100k nokta)"],
-      ["maps", "Map Engine (10k marker)"],
+      ["pipeline", t("Veri hattı (saf, 100k / 1M satır)")],
+      ["datagrid", t("DataGrid (1k / 10k / 100k satır)")],
+      ["charts", t("Chart Engine (1k–100k nokta)")],
+      ["maps", t("Map Engine (10k marker)")],
       ["finance", "Financial Engine"],
       ["reports", "Report Engine + PDF/Excel"],
-      ["dashboard", "Dashboard (çok bileşenli)"],
+      ["dashboard", t("Dashboard (çok bileşenli)")],
       ["designer", "Designer"],
-      ["docs", "Dokümantasyon portalı"],
+      ["docs", t("Dokümantasyon portalı")],
     ];
     const out = document.getElementById("out");
     const status = document.getElementById("status");
-    const fmt = (v) => typeof v === "number" ? (Number.isInteger(v) ? v.toLocaleString("tr-TR") : v.toFixed(1)) : String(v ?? "");
+    const fmt = (v) => typeof v === "number" ? (Number.isInteger(v) ? v.toLocaleString(localeFor(lang)) : v.toFixed(1)) : String(v ?? "");
 
     function runPage(id) {
       return new Promise((resolve, reject) => {
         const frame = document.createElement("iframe");
-        frame.src = `./${id}.html?runner=${Date.now()}`;
-        const timer = setTimeout(() => { frame.remove(); reject(new Error(`${id}: zaman aşımı`)); }, 600000);
+        frame.src = `./${id}.html?runner=${Date.now()}&lang=${lang}`;
+        const timer = setTimeout(() => { frame.remove(); reject(new Error(`${id}: ${t("zaman aşımı")}`)); }, 600000);
         frame.onload = async () => {
           try {
             const win = frame.contentWindow;
             for (let i = 0; i < 100 && typeof win.runBenchmark !== "function"; i++) await new Promise((r) => setTimeout(r, 100));
-            if (typeof win.runBenchmark !== "function") throw new Error(`${id}: runBenchmark yok`);
+            if (typeof win.runBenchmark !== "function") throw new Error(t("{0}: runBenchmark yok", [id]));
             const results = await win.runBenchmark();
             clearTimeout(timer);
             frame.remove();
@@ -100,7 +111,7 @@
     }
 
     function table(rows) {
-      if (!rows.length) return "_(sonuç yok)_";
+      if (!rows.length) return t("_(sonuç yok)_");
       const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
       const head = `| ${keys.join(" | ")} |\n| ${keys.map(() => "---").join(" | ")} |`;
       const body = rows.map((r) => `| ${keys.map((k) => fmt(r[k])).join(" | ")} |`).join("\n");
@@ -110,30 +121,30 @@
     window.runAll = async function (only) {
       out.replaceChildren();
       const report = { userAgent: navigator.userAgent, date: new Date().toISOString(), pages: {} };
-      const md = [`# Benchmark sonuçları`, ``, `Tarih: ${report.date.slice(0, 10)} · Tarayıcı: ${navigator.userAgent}`, ``, `Her değer gerçek ölçümdür; tekrar sayısı ve medyan kuralı ilgili sayfada belirtilir. Tahmini değer yoktur.`, ``];
+      const md = [t("# Benchmark sonuçları"), ``, `${t("Tarih")}: ${report.date.slice(0, 10)} · ${t("Tarayıcı")}: ${navigator.userAgent}`, ``, t("Her değer gerçek ölçümdür; tekrar sayısı ve medyan kuralı ilgili sayfada belirtilir. Tahmini değer yoktur."), ``];
       for (const [id, title] of PAGES) {
         if (only && !only.includes(id)) continue;
-        status.textContent = `${title} çalışıyor…`;
+        status.textContent = t("{0} çalışıyor…", [title]);
         const h2 = document.createElement("h2");
         h2.textContent = title;
         out.append(h2);
         try {
           const rows = await runPage(id);
           report.pages[id] = rows;
-          const t = document.createElement("table");
+          const tbl = document.createElement("table");
           const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-          t.innerHTML = `<thead><tr>${keys.map((k) => `<th>${k}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${keys.map((k) => `<td>${fmt(r[k])}</td>`).join("")}</tr>`).join("")}</tbody>`;
-          out.append(t);
+          tbl.innerHTML = `<thead><tr>${keys.map((k) => `<th>${k}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${keys.map((k) => `<td>${fmt(r[k])}</td>`).join("")}</tr>`).join("")}</tbody>`;
+          out.append(tbl);
           md.push(`## ${title} (\`benchmarks/${id}.html\`)`, ``, table(rows), ``);
         } catch (err) {
           report.pages[id] = { error: String(err) };
           const p = document.createElement("p");
           p.textContent = String(err);
           out.append(p);
-          md.push(`## ${title}`, ``, `Hata: ${String(err)}`, ``);
+          md.push(`## ${title}`, ``, `${t("Hata")}: ${String(err)}`, ``);
         }
       }
-      status.textContent = "Tamamlandı";
+      status.textContent = t("Tamamlandı");
       document.getElementById("md").value = md.join("\n");
       window.__benchmarkReport = report;
       window.__benchmarkMarkdown = md.join("\n");

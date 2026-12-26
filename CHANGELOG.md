@@ -4,31 +4,78 @@ Bu proje Semantic Versioning kullanır.
 
 ## [Unreleased]
 
+### Added
+
+- **Çok dilli site ve bileşen arayüzü.** Site, ziyaretçinin tarayıcı dillerinden sunduğu ilkini
+  açar (bugün Türkçe ve İngilizce; eşleşme yoksa İngilizce); gezinme çubuğundaki dil menüsü her dili
+  kendi adıyla listeler, seçim hatırlanır, `?lang=` önceliklidir (`docs/assets/i18n.js`). Türkçe
+  kaynak dildir; diğer diller `docs/i18n/<kod>.json` sözlükleriyle gelir, `deno task i18n` eksik ve
+  kullanılmayan girdileri raporlar ve test olarak koşar. Kütüphane arayüz metinleri `render`
+  seçeneği `locale` ile yerelin dil önekine göre seçilir (`src/core/i18n.js`, modül başına
+  `messages.js`); `addLanguage("de", { datagrid: {…} })` ile uygulamadan yeni dil eklenir, eksik
+  anahtarlar İngilizceye düşer. Varsayılan yerel `tr-TR` olarak kaldı. Playground ön ayarları,
+  belge portalı ve örnek sayfalar aynı sözlükleri kullanır.
+- **Örnek kartlarında kullanım sekmeleri.** Grafik galerisi ve DataGrid örneklerinde her kart,
+  çizilen spec'ten üretilen JSON / HTML / React / Vue kodunu sekmelerle gösterir ve kopyalar
+  (`examples/assets/snippets.js`). Seçilen sekme tüm kartlarda ortaktır ve hatırlanır.
+
+### Fixed
+
+- **Tarayıcı test koşucusu ara sıra erken duruyordu.** Sanal zaman bütçesi 600 s iken görüntü ve
+  barkod rasterleştirme testleri bütçeyi tüketebiliyordu; bütçe 1800 s oldu (boşta sanal zaman
+  anında ilerlediği için duvar süresi değişmez).
+
+- **Designer bant düzenleyici yakınlaştırmayı koruyor.** Her değişiklikte tuval yeniden kurulurken
+  elle seçilen yakınlaştırma ve ızgara ayarı sıfırlanıyor, düzenleyici bir an varsayılan
+  yakınlaştırmada çiziliyordu. Ayarlar artık taşınıyor ve ilk çizim gerçek genişlikle ölçülüyor; bu
+  aynı zamanda sürükleme testlerindeki kararsızlığı giderdi.
+
+- **Designer `handle.update()` sonrası boş kalıyordu.** Tema değişimi gibi güncellemelerde çekirdek
+  veri yolu gövdeyi temizliyor, Designer kabuğunu yeniden kurmuyordu; Designer artık gelen satırları
+  örnek veri olarak saklar ve kabuğunu korur.
+
 ### Changed
 
+- **Yeni marka işareti.** V formlu, turkuaz vurgulu işaret: `mark.svg` (açık zemin, siyah),
+  `mark-white.svg` (koyu zemin), `icon.svg` (koyu kare, favicon) ve `logo*.svg` yazı kilitleri.
+  Gezinme çubuğu işareti temaya göre değiştirir; sosyal önizleme ve 512px ikon yeniden üretildi.
+- **Nötr renk paleti ve Inter.** Yerleşik `dark` teması lacivert yerine nötr koyu griye (`#161616`
+  zemin, `#1e1e1e` yüzey, `#2c2c2c` kenar, `#e8e8e8` metin) geçti; `light` temanın mürekkep/kenar
+  renkleri de nötr tona çekildi. Her iki temanın yazı tipi yığını `Inter` ile başlar; belge portalı,
+  örnekler ve ana sayfa Inter'i `vendor/inter` altından (OFL-1.1) yükler, kütüphane kendisi yazı
+  tipi indirmez.
+- **Belge portalı sadeleşti.** Canlı örnek çubuğu kısa düğmeler (Sıfırla · Kopyala · Playground) ve
+  yalnızca hata durumunda görünen durum satırı kullanır; Barkod ve QR sayfasındaki örnekler canlı
+  çizilir.
+- **Tek site gezinme çubuğu.** Ana sayfa, belge portalı, örnekler, benchmark, test ve marka
+  sayfaları aynı üst çubuğu kullanır (`docs/assets/nav.js` + `nav.css`): marka, sürüm rozeti, bölüm
+  bağlantıları, sayfa başlığı, sayfaya özel denetimler için yuvalar ve tek bir tema anahtarı
+  (`codlook-viz:theme`, portal ile paylaşılır). Sayfa başına yazılmış `<header>` stilleri
+  kaldırıldı.
+
 - **Proje adı LookChart → Codlook VIZ.** npm paketi `codlook-viz`, depo
-  `github.com/codlook/codlook-viz`, dist yolları `dist/codlook-viz/…`, CSS/ID öneki `lc-` →
-  `cv-`, CSS değişkenleri `--cv-*`, `data-cv-*` öznitelikleri, `CodlookVizError`,
-  `CodlookVizSpec`. Yayınlanmış sürüm olmadığı için geçiş adımı yok.
-- Marka: `docs/assets/brand/` altında sade ikon (C harfi ve yarım beyin, raporlama
-  mavisi #1D4ED8), açık/koyu logo, sosyal önizleme ve 512 px PNG; favicon'lar ve portal/açılış sayfası markası.
+  `github.com/codlook/codlook-viz`, dist yolları `dist/codlook-viz/…`, CSS/ID öneki `lc-` → `cv-`,
+  CSS değişkenleri `--cv-*`, `data-cv-*` öznitelikleri, `CodlookVizError`, `CodlookVizSpec`.
+  Yayınlanmış sürüm olmadığı için geçiş adımı yok.
+- Marka: `docs/assets/brand/` altında sade ikon (C harfi ve yarım beyin, raporlama mavisi #1D4ED8),
+  açık/koyu logo, sosyal önizleme ve 512 px PNG; favicon'lar ve portal/açılış sayfası markası.
 
 ### Added
 
-- **Bantlı rapor düzeni** (`bands`): reportHeader / pageHeader / gruplar (iç içe, ara toplam,
-  başlık yineleme, sayfa sonu, keepTogether) / detay / pageFooter / reportFooter; mm cinsinden mutlak
-  konumlu öğeler (`label`, `field`, `line`, `box`, `image`, `component`), yürüyen toplamlar,
-  `when` koşulu, zebra arka plan; ekranda gerçek sayfalar, PDF/HTML'de aynı konumlar, Excel/CSV'de
-  tablo. Şablonlar: `bandedListReport`, `invoiceReport`.
-- **Rapor parametreleri** (`parameters`): metin/sayı/tarih/boolean/seçim/çoklu seçim formu,
-  zorunlu alan kapısı, `optionsFrom` (veri alanı ya da veri kaynağı), başlıkta özet, `autoApply`;
+- **Bantlı rapor düzeni** (`bands`): reportHeader / pageHeader / gruplar (iç içe, ara toplam, başlık
+  yineleme, sayfa sonu, keepTogether) / detay / pageFooter / reportFooter; mm cinsinden mutlak
+  konumlu öğeler (`label`, `field`, `line`, `box`, `image`, `component`), yürüyen toplamlar, `when`
+  koşulu, zebra arka plan; ekranda gerçek sayfalar, PDF/HTML'de aynı konumlar, Excel/CSV'de tablo.
+  Şablonlar: `bandedListReport`, `invoiceReport`.
+- **Rapor parametreleri** (`parameters`): metin/sayı/tarih/boolean/seçim/çoklu seçim formu, zorunlu
+  alan kapısı, `optionsFrom` (veri alanı ya da veri kaynağı), başlıkta özet, `autoApply`;
   `handle.setParams()` ve `params.*` ifade/veri kaynağı kapsamı; `report:params` olayı.
-- **Alt rapor** (`subreport`): satır içi ya da URL'den rapor, `params` eşlemesi, satır devralma,
-  üst raporun dışa aktarımına katılım.
+- **Alt rapor** (`subreport`): satır içi ya da URL'den rapor, `params` eşlemesi, satır devralma, üst
+  raporun dışa aktarımına katılım.
 - **Designer bant düzenleyici**: Bantlar düğmesi, mm cetvelli kâğıt, öğe sürükle/boyutlandır/
   ızgara, bant yüksekliği, grup ekleme, öğe paleti (etiket, alan, çizgi, kutu, resim, bileşen,
-  barkod), kütüphaneden banda bırakma, klavye kısayolları, türe göre özellik paneli; "Bantlı
-  liste" şablonu ve Barkod/QR palet girdisi.
+  barkod), kütüphaneden banda bırakma, klavye kısayolları, türe göre özellik paneli; "Bantlı liste"
+  şablonu ve Barkod/QR palet girdisi.
 - Dışa aktarma: Word (`docx`) ve görüntü (`png`) biçimleri
 - `barcode` bileşeni: Code128/EAN/UPC/ITF/QR, rapor ve dashboard içinde; PDF/HTML/DOCX dışa
   aktarımda görüntü olarak

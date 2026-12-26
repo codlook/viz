@@ -484,3 +484,67 @@ test.browser("designer: filter builder, column editor, datasource picker, storag
   el2.remove();
   localStorage.removeItem("codlook-viz:designer:test-doc");
 });
+
+test.browser("designer: handle.update (theme switch) keeps the shell and the document", async () => {
+  const el = host();
+  const h = render(el, { type: "designer", document: reportDoc(), data: SALES, height: 600 }, {
+    theme: "light",
+  });
+  await h.ready;
+  await tick(50);
+  const before = el.querySelectorAll(".lcd-block").length;
+  assert.ok(before > 0 && el.querySelector(".lcd-toolbar"), "shell rendered");
+  await h.update({ theme: "dark" });
+  await tick(50);
+  assert.equal(el.getAttribute("data-cv-theme"), "dark");
+  assert.ok(el.querySelector(".lcd-toolbar"), "toolbar survives update");
+  assert.ok(el.querySelector(".lcd-palette, .lcd-side, .lcd-main"), "main area survives update");
+  assert.equal(el.querySelectorAll(".lcd-block").length, before, "document blocks unchanged");
+  h.destroy();
+});
+
+test.browser("designer: UI strings follow the render locale, Turkish by default", async () => {
+  /** @param {{ locale?: string }} options */
+  const open = async (options) => {
+    const el = host();
+    const h = render(
+      el,
+      { type: "designer", document: reportDoc(), data: SALES, height: 600, storage: false },
+      options,
+    );
+    await h.ready;
+    await tick(80);
+    const text = (/** @type {string} */ sel) => el.querySelector(sel)?.textContent ?? "";
+    return { el, h, text, inst: /** @type {any} */ (h.instance) };
+  };
+
+  const en = await open({ locale: "en-US" });
+  assert.equal(en.text('[data-action="undo"]'), "↶ Undo");
+  assert.equal(en.text('[data-action="export"]'), "Export ▾");
+  assert.equal(en.text('[data-mode="design"]'), "Design");
+  assert.equal(en.text('[data-tab="outline"]'), "Outline");
+  assert.equal(en.text(".lcd-right .lcd-tabs"), "Properties");
+  assert.equal(en.text('.lcd-item[data-entry="table"] span:last-child'), "Table");
+  assert.match(en.text('[data-template="blank-report"]'), /^Blank report/);
+  assert.match(en.text(".lcd-status"), /Valid spec.*Selected: document/);
+  assert.equal(en.text('.lcd-props [data-group="general"] summary'), "General");
+  /** @type {HTMLElement} */ (en.el.querySelector('[data-action="bands"]')).click();
+  await tick(80);
+  assert.equal(en.text('[data-add="label"]'), "Label");
+  assert.equal(en.text('.lcd-band[data-band="detail"] strong'), "Detail");
+  assert.equal(en.inst.history.undoLabels[0], "Band layout added");
+  const leftover = [...en.el.querySelectorAll("button, label, h3, h4, option, summary, .lcd-hint")]
+    .map((n) => `${n.textContent} ${n.getAttribute("title") ?? ""}`)
+    .filter((s) => /[çğışöüÇĞİŞÖÜ]/.test(s));
+  assert.deepEqual(leftover, [], "no Turkish chrome left");
+  en.h.destroy();
+  en.el.remove();
+
+  const tr = await open({});
+  assert.equal(tr.text('[data-action="undo"]'), "↶ Geri al");
+  assert.equal(tr.text('[data-mode="design"]'), "Tasarım");
+  assert.equal(tr.text(".lcd-right .lcd-tabs"), "Özellikler");
+  assert.match(tr.text(".lcd-status"), /Geçerli spec.*Seçili: belge/);
+  tr.h.destroy();
+  tr.el.remove();
+});

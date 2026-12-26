@@ -12,6 +12,7 @@
     "vendor:sync": "deno run --allow-net=cdn.jsdelivr.net --allow-read --allow-write scripts/vendor-sync.js",
     "vendor:verify": "deno run --allow-read scripts/vendor-sync.js --verify",
     "size": "deno run --allow-read scripts/size.js",
+    "i18n": "deno run --allow-read --allow-write scripts/i18n.js",
     "coverage": "deno test --allow-read --coverage=.coverage tests/ && deno coverage .coverage --include=src/",
     "audit": "deno run --allow-read --allow-net=api.osv.dev scripts/audit.js",
     "test:browser": "deno run --allow-net --allow-read --allow-run --allow-env --allow-write scripts/browser-test.js",

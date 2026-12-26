@@ -1,5 +1,6 @@
 // Live example block: a JSON editor beside the rendered output. Every edit re-renders through the
 // public `render()` API, so what the reader sees is exactly what the library does.
+import { SOURCE_LANG, translator } from "./i18n.js";
 import { render } from "../../src/index.js";
 import { el } from "../../src/core/dom.js";
 
@@ -15,33 +16,9 @@ export const liveBlocks = new Set();
  *   layout?: "split" | "stack",
  *   onOpenPlayground?: (specText: string) => void,
  *   debounceMs?: number,
- *   lang?: "tr" | "en",
+ *   lang?: string,
  * }} LiveOptions
  */
-
-/** Labels of the live block's controls and status line per language. */
-export const LIVE_LABELS = {
-  tr: {
-    editor: "JSON tanımı",
-    reset: "Sıfırla",
-    copy: "JSON kopyala",
-    copied: "Kopyalandı",
-    copyFailed: "Kopyalanamadı",
-    open: "Playground'da aç",
-    jsonError: "JSON hatası",
-    valid: "Geçerli tanım · her değişiklikte yeniden çizilir",
-  },
-  en: {
-    editor: "JSON spec",
-    reset: "Reset",
-    copy: "Copy JSON",
-    copied: "Copied",
-    copyFailed: "Copy failed",
-    open: "Open in playground",
-    jsonError: "JSON error",
-    valid: "Valid spec · re-rendered on every change",
-  },
-};
 
 export class LiveBlock {
   /**
@@ -52,7 +29,7 @@ export class LiveBlock {
     this.container = container;
     this.opts = opts;
     this.theme = opts.theme ?? "light";
-    this.labels = LIVE_LABELS[opts.lang ?? "tr"] ?? LIVE_LABELS.tr;
+    this.t = translator(opts.lang ?? SOURCE_LANG);
     this.initial = typeof opts.spec === "string" ? opts.spec : JSON.stringify(opts.spec, null, 2);
     /** @type {import("../../src/core/render.js").Handle|null} */
     this.handle = null;
@@ -63,7 +40,7 @@ export class LiveBlock {
       class: "lv-editor",
       attrs: {
         spellcheck: "false",
-        "aria-label": this.labels.editor,
+        "aria-label": this.t("JSON tanımı"),
         ...(editable ? {} : { readonly: "" }),
       },
     }));
@@ -81,7 +58,7 @@ export class LiveBlock {
     const reset = el("button", {
       class: "lv-btn",
       attrs: { type: "button" },
-      text: this.labels.reset,
+      text: this.t("Sıfırla"),
     });
     reset.addEventListener("click", () => {
       this.editor.value = this.initial;
@@ -90,16 +67,16 @@ export class LiveBlock {
     const copy = el("button", {
       class: "lv-btn",
       attrs: { type: "button" },
-      text: this.labels.copy,
+      text: this.t("Kopyala"),
     });
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(this.editor.value);
-        copy.textContent = this.labels.copied;
+        copy.textContent = this.t("Kopyalandı");
       } catch {
-        copy.textContent = this.labels.copyFailed;
+        copy.textContent = this.t("Kopyalanamadı");
       }
-      setTimeout(() => (copy.textContent = this.labels.copy), 1500);
+      setTimeout(() => (copy.textContent = this.t("Kopyala")), 1500);
     });
     const bar = el("div", {
       class: "lv-bar",
@@ -109,7 +86,7 @@ export class LiveBlock {
       const open = el("button", {
         class: "lv-btn",
         attrs: { type: "button" },
-        text: this.labels.open,
+        text: this.t("Playground"),
       });
       open.addEventListener("click", () => this.opts.onOpenPlayground?.(this.editor.value));
       bar.append(open);
@@ -153,7 +130,7 @@ export class LiveBlock {
     try {
       spec = JSON.parse(this.editor.value);
     } catch (err) {
-      this.setStatus(`${this.labels.jsonError}: ${/** @type {Error} */ (err).message}`, "error");
+      this.setStatus(`${this.t("JSON hatası")}: ${/** @type {Error} */ (err).message}`, "error");
       return;
     }
     this.handle?.destroy();
@@ -168,7 +145,9 @@ export class LiveBlock {
           this.setStatus(`${err.code ?? "ERROR"}: ${err.message}`, "error");
         },
       });
-      this.setStatus(this.labels.valid, "ok");
+      // Quiet when valid: the rendered output is the confirmation. The label stays as a tooltip.
+      this.setStatus("", "ok");
+      this.status.title = this.t("Geçerli tanım · her değişiklikte yeniden çizilir");
       this.handle.ready.catch(() => {});
     } catch (err) {
       const e = /** @type {Error & { code?: string }} */ (err);

@@ -4,7 +4,9 @@
 
 import { cloneJson, isPlainObject, isSafeKey } from "../core/safe.js";
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
+import { TR } from "./messages.js";
 
+/** @import { Translate } from "./messages.js" */
 /** @typedef {(string|number)[]} Path */
 /** @typedef {Record<string, any>} Node */
 /** @typedef {"component"|"widget"|"page"} NodeKind */
@@ -151,9 +153,10 @@ export function patchNode(doc, path, patch) {
  * @param {Path} parent
  * @param {number} index
  * @param {Node} child
+ * @param {Translate} [t]
  * @returns {{ doc: Node, path: Path }}
  */
-export function insertNode(doc, parent, index, child) {
+export function insertNode(doc, parent, index, child, t = TR) {
   const parentNode = getNode(doc, parent);
   const key = childrenKey(parentNode);
   if (!key) {
@@ -161,7 +164,7 @@ export function insertNode(doc, parent, index, child) {
       path: `$.${parent.join(".")}`,
     });
   }
-  const adapted = adaptChild(/** @type {Node} */ (parentNode), child, doc);
+  const adapted = adaptChild(/** @type {Node} */ (parentNode), child, doc, t);
   const list = Array.isArray(parentNode?.[key]) ? parentNode[key] : [];
   const at = Math.max(0, Math.min(index, list.length));
   const next = updateAt(doc, [...parent, key], (old) => {
@@ -178,9 +181,10 @@ export function insertNode(doc, parent, index, child) {
  * @param {Node} parentNode
  * @param {Node} child
  * @param {Node} doc Used for unique widget ids.
+ * @param {Translate} [t]
  * @returns {Node}
  */
-export function adaptChild(parentNode, child, doc) {
+export function adaptChild(parentNode, child, doc, t = TR) {
   const key = childrenKey(parentNode);
   const kind = nodeKind(child);
   if (key === "widgets") {
@@ -197,8 +201,8 @@ export function adaptChild(parentNode, child, doc) {
   }
   if (key === "pages") {
     if (kind === "page") return child;
-    const widget = kind === "widget" ? child : adaptChild({ widgets: [] }, child, doc);
-    return { id: uniqueId(doc, "sayfa"), title: "Yeni sayfa", widgets: [widget] };
+    const widget = kind === "widget" ? child : adaptChild({ widgets: [] }, child, doc, t);
+    return { id: uniqueId(doc, "sayfa"), title: t("newPage"), widgets: [widget] };
   }
   if (kind === "widget") return child.component;
   if (kind === "page") {
@@ -252,9 +256,10 @@ export function removeNode(doc, path) {
  * @param {Path} from
  * @param {Path} toParent
  * @param {number} toIndex
+ * @param {Translate} [t]
  * @returns {{ doc: Node, path: Path }}
  */
-export function moveNode(doc, from, toParent, toIndex) {
+export function moveNode(doc, from, toParent, toIndex, t = TR) {
   const node = getNode(doc, from);
   if (!node) throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "Nothing to move");
   if (samePath(from, toParent) || isAncestorPath(from, toParent)) {
@@ -276,7 +281,7 @@ export function moveNode(doc, from, toParent, toIndex) {
   const sameList = samePath(parentPath(listPath), toParent) &&
     childrenKey(getNode(doc, toParent)) === listPath[listPath.length - 1];
   const index = sameList && fromIndex < toIndex ? toIndex - 1 : toIndex;
-  return insertNode(without, target, index, node);
+  return insertNode(without, target, index, node, t);
 }
 
 /**
@@ -349,10 +354,11 @@ export function uniqueId(doc, prefix) {
 /**
  * Human label for the outline and canvas chrome.
  * @param {Node} node
+ * @param {Translate} [t]
  */
-export function nodeLabel(node) {
+export function nodeLabel(node, t = TR) {
   const kind = nodeKind(node);
-  if (kind === "page") return String(node.title ?? node.id ?? "Sayfa");
+  if (kind === "page") return String(node.title ?? node.id ?? t("typePage"));
   const comp = kind === "widget" ? node.component : node;
   const own = kind === "widget" ? node.title : undefined;
   const title = own ?? comp.title ?? comp.label ?? comp.sectionTitle;
@@ -361,27 +367,28 @@ export function nodeLabel(node) {
     const t = comp.text.replace(/\s+/g, " ").trim();
     return t.length > 32 ? `${t.slice(0, 32)}…` : t;
   }
-  if (comp.type === "chart") return `Grafik (${comp.chart ?? "bar"})`;
-  return typeLabel(String(comp.type));
+  if (comp.type === "chart") return t("chartNamed", { kind: comp.chart ?? "bar" });
+  return typeLabel(String(comp.type), t);
 }
 
+/** Component type → message key. */
 const TYPE_LABELS = /** @type {Record<string, string>} */ ({
-  report: "Rapor",
-  dashboard: "Dashboard",
-  row: "Satır",
-  column: "Sütun",
-  text: "Metin",
-  html: "HTML",
-  stat: "KPI",
-  chart: "Grafik",
-  table: "Tablo",
-  pivot: "Pivot",
-  map: "Harita",
+  report: "typeReport",
+  dashboard: "typeDashboard",
+  row: "typeRow",
+  column: "typeColumn",
+  text: "propText",
+  html: "propHtml",
+  stat: "typeStat",
+  chart: "typeChart",
+  table: "typeTable",
+  pivot: "typePivot",
+  map: "typeMap",
 });
 
-/** @param {string} type */
-export function typeLabel(type) {
-  return TYPE_LABELS[type] ?? type;
+/** @param {string} type @param {Translate} [t] */
+export function typeLabel(type, t = TR) {
+  return TYPE_LABELS[type] ? t(TYPE_LABELS[type]) : type;
 }
 
 /**
@@ -405,16 +412,17 @@ export function componentPath(doc, path) {
 /**
  * Starting documents for the three design targets.
  * @param {"report"|"dashboard"|"component"} kind
+ * @param {Translate} [t]
  * @returns {Node}
  */
-export function newDocument(kind) {
+export function newDocument(kind, t = TR) {
   if (kind === "dashboard") {
-    return { type: "dashboard", title: "Yeni dashboard", columns: 12, rowHeight: 64, widgets: [] };
+    return { type: "dashboard", title: t("newDashboard"), columns: 12, rowHeight: 64, widgets: [] };
   }
-  if (kind === "component") return { type: "text", text: "Yeni bileşen" };
+  if (kind === "component") return { type: "text", text: t("newComponent") };
   return {
     type: "report",
-    title: "Yeni rapor",
+    title: t("newReport"),
     page: { size: "A4", orientation: "portrait" },
     components: [],
   };

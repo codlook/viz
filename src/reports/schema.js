@@ -246,13 +246,12 @@ export const schema = {
     footer: {
       type: "object",
       description:
-        "Running page footer: templates may use {{ page }}, {{ pages }}, {{ date }}, {{ title }}.",
+        "Running page footer: templates may use {{ page }}, {{ pages }}, {{ date }}, {{ title }}. Default: page numbers on the right, in the render language.",
       properties: {
         left: { type: "string" },
         center: { type: "string" },
         right: { type: "string" },
       },
-      default: { right: "Sayfa {{ page }} / {{ pages }}" },
     },
     watermark: { type: "string" },
     page: { ...pageSchema, default: {} },

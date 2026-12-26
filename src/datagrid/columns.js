@@ -1,11 +1,13 @@
 // Column normalization, type inference and cell formatting. Pure functions (no DOM) so they
 // are unit tested under Deno and reused by the report engine.
 
-import { formatValue, isDecimalLike, signClass, toDate } from "../core/format.js";
+import { DEFAULT_LOCALE, formatValue, isDecimalLike, signClass, toDate } from "../core/format.js";
 import { evalExpression, interpolate } from "../core/expression/evaluator.js";
 import { rowScope } from "../core/data/compute.js";
 import { getPath, isSafeKey } from "../core/safe.js";
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
+import { translator, uiLang } from "../core/i18n.js";
+import { MESSAGES } from "./messages.js";
 
 /**
  * @typedef {Object} ColumnSpec
@@ -134,22 +136,26 @@ export function defaultFormat(type, currency) {
 
 /**
  * Humanizes a field name for the header: "net_amount" -> "Net amount", "unitPrice" -> "Unit price".
+ * Casing is Turkish for "tr-*" locales ("id" -> "İd") and standard otherwise ("Id").
  * @param {string} field
+ * @param {string} [locale]
  */
-export function humanize(field) {
+export function humanize(field, locale = DEFAULT_LOCALE) {
+  const casing = uiLang(locale);
   const last = field.split(".").pop() ?? field;
   const words = last.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim()
-    .toLocaleLowerCase("tr-TR");
-  return words ? words[0].toLocaleUpperCase("tr-TR") + words.slice(1) : field;
+    .toLocaleLowerCase(casing);
+  return words ? words[0].toLocaleUpperCase(casing) + words.slice(1) : field;
 }
 
 /**
  * Builds the resolved column list from the spec (or infers it from the first rows).
  * @param {Record<string, any>} spec Grid spec.
  * @param {Record<string, unknown>[]} rows Sample rows for inference.
+ * @param {string} [locale] Casing of automatic headers.
  * @returns {Column[]}
  */
-export function normalizeColumns(spec, rows) {
+export function normalizeColumns(spec, rows, locale = DEFAULT_LOCALE) {
   const currency = typeof spec.currency === "string" ? spec.currency : "TRY";
   const defaults = /** @type {Partial<ColumnSpec>} */ (spec.columnDefaults ?? {});
   /** @type {ColumnSpec[]} */
@@ -182,7 +188,7 @@ export function normalizeColumns(spec, rows) {
     return {
       ...merged,
       key,
-      header: merged.header ?? humanize(merged.field),
+      header: merged.header ?? humanize(merged.field, locale),
       type,
       numeric,
       format: merged.format ?? defaultFormat(type, currency),
@@ -319,9 +325,11 @@ function isZero(v) {
  * Parses an edited string back into the column's value type.
  * @param {Column} col
  * @param {string|boolean} input
+ * @param {string} [locale] Language of the validation messages.
  * @returns {{ ok: boolean, value: unknown, message?: string }}
  */
-export function parseEdit(col, input) {
+export function parseEdit(col, input, locale = DEFAULT_LOCALE) {
+  const t = translator(MESSAGES, locale);
   if (col.type === "boolean" || col.editor === "checkbox") {
     if (typeof input === "boolean") return { ok: true, value: input };
     const s = String(input).trim().toLocaleLowerCase("tr-TR");
@@ -333,16 +341,16 @@ export function parseEdit(col, input) {
     const cleaned = s.replace(/[^\d,.\-()]/g, "");
     const negative = /^\(.*\)$/.test(cleaned);
     const n = parseNumberLoose(cleaned.replace(/[()]/g, ""));
-    if (n === null) return { ok: false, value: input, message: "Geçersiz sayı" };
+    if (n === null) return { ok: false, value: input, message: t("invalidNumber") };
     const v = negative ? -n : n;
     if (col.type === "integer" && !Number.isInteger(v)) {
-      return { ok: false, value: input, message: "Tam sayı bekleniyor" };
+      return { ok: false, value: input, message: t("integerExpected") };
     }
     return { ok: true, value: col.type === "percent" && Math.abs(v) > 1 ? v / 100 : v };
   }
   if (col.type === "date" || col.type === "datetime") {
     const d = toDate(s);
-    if (!d) return { ok: false, value: input, message: "Geçersiz tarih" };
+    if (!d) return { ok: false, value: input, message: t("invalidDate") };
     if (col.type === "date") {
       const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${
         String(d.getDate()).padStart(2, "0")

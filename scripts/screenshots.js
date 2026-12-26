@@ -30,6 +30,9 @@ const SHOTS = {
   reports: { path: "/examples/reports.html", wait: 4000 },
   maps: { path: "/examples/maps.html", wait: 6000 },
   designer: { path: "/examples/designer.html", wait: 5000 },
+  finance: { path: "/examples/finance.html", wait: 4000 },
+  datasource: { path: "/examples/datasource.html", wait: 6000 },
+  core: { path: "/examples/core.html", wait: 3000 },
 };
 const only = args.only ? args.only.split(",") : Object.keys(SHOTS);
 

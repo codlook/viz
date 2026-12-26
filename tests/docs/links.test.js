@@ -20,6 +20,7 @@ const EXTRA = [
   "reports/COMPARISON.md",
   "index.html",
   "examples/index.html",
+  "examples/core.html",
   "benchmarks/index.html",
   "tests/index.html",
   "docs/index.html",

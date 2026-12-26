@@ -6,42 +6,54 @@
 import { el } from "../core/dom.js";
 import { mmToPx, pageGeometry } from "../core/page.js";
 import { isPlainObject } from "../core/safe.js";
+import { localizeFields } from "./forms.js";
+import { TR } from "./messages.js";
 import { getNode, patchNode, pathKey, samePath, updateAt } from "./model.js";
 
+/** @import { Translate } from "./messages.js" */
 /** @typedef {import("./model.js").Node} Node */
 /** @typedef {import("./model.js").Path} Path */
 /** @typedef {import("./forms.js").FieldDescriptor} FieldDescriptor */
 /** @typedef {import("./data.js").FieldInfo} FieldInfo */
 
-/** Band keys in paper order (groups are expanded between pageHeader and detail). */
+/** Band → message key, in paper order (groups are expanded between pageHeader and detail). */
 export const BAND_LABELS = Object.freeze({
-  reportHeader: "Rapor başlığı",
-  pageHeader: "Sayfa başlığı",
-  groupHeader: "Grup başlığı",
-  detail: "Detay",
-  groupFooter: "Grup altlığı",
-  pageFooter: "Sayfa altlığı",
-  reportFooter: "Rapor altlığı",
+  reportHeader: "bandReportHeader",
+  pageHeader: "bandPageHeader",
+  groupHeader: "bandGroupHeader",
+  detail: "bandDetail",
+  groupFooter: "bandGroupFooter",
+  pageFooter: "bandPageFooter",
+  reportFooter: "bandReportFooter",
 });
 
+/** Item kind → message key. */
 export const ITEM_LABELS = Object.freeze({
-  label: "Etiket",
-  field: "Alan",
-  line: "Çizgi",
-  box: "Kutu",
-  image: "Resim",
-  component: "Bileşen",
-  barcode: "Barkod",
+  label: "propLabel",
+  field: "propField",
+  line: "itemLine",
+  box: "itemBox",
+  image: "itemImage",
+  component: "itemComponent",
+  barcode: "itemBarcode",
 });
 
-/** Default item geometry (mm) per kind. */
-const ITEM_DEFAULTS = /** @type {Record<string, Record<string, unknown>>} */ ({
-  label: { kind: "label", w: 40, h: 6, text: "Etiket" },
+/** @param {string} kind @param {Translate} t */
+function itemLabel(kind, t) {
+  return t(ITEM_LABELS[/** @type {keyof typeof ITEM_LABELS} */ (kind)] ?? kind);
+}
+
+/**
+ * Default item geometry (mm) per kind.
+ * @param {Translate} t
+ */
+const itemDefaults = (t) => /** @type {Record<string, Record<string, unknown>>} */ ({
+  label: { kind: "label", w: 40, h: 6, text: t("propLabel") },
   field: { kind: "field", w: 30, h: 6 },
   line: { kind: "line", w: 50, h: 0, style: { lineWidth: 0.5 } },
   box: { kind: "box", w: 40, h: 10, style: { border: "0.3pt #94a3b8" } },
   image: { kind: "image", w: 30, h: 15, src: "" },
-  component: { kind: "component", w: 80, h: 40, spec: { type: "text", text: "{{ count }} kayıt" } },
+  component: { kind: "component", w: 80, h: 40, spec: { type: "text", text: t("countRecords") } },
   barcode: {
     kind: "component",
     w: 40,
@@ -68,9 +80,10 @@ const LABEL_W = 92; // px, band label strip
 /**
  * Paper-order list of bands, including missing ones (so they can be added).
  * @param {Record<string, unknown>} bands
+ * @param {Translate} [t]
  * @returns {BandRow[]}
  */
-export function bandRows(bands) {
+export function bandRows(bands, t = TR) {
   /** @type {BandRow[]} */
   const rows = [];
   const push = (
@@ -90,14 +103,20 @@ export function bandRows(bands) {
       ...(group !== undefined ? { group } : {}),
     });
   };
-  push("reportHeader", "reportHeader", ["bands", "reportHeader"], BAND_LABELS.reportHeader);
-  push("pageHeader", "pageHeader", ["bands", "pageHeader"], BAND_LABELS.pageHeader);
+  push("reportHeader", "reportHeader", ["bands", "reportHeader"], t(BAND_LABELS.reportHeader));
+  push("pageHeader", "pageHeader", ["bands", "pageHeader"], t(BAND_LABELS.pageHeader));
   const groups = Array.isArray(bands.groups) ? bands.groups : [];
   groups.forEach((g, i) => {
     const field = isPlainObject(g) && typeof g.field === "string" ? g.field : "?";
-    push(`group${i}header`, "groupHeader", ["bands", "groups", i, "header"], `Grup: ${field}`, i);
+    push(
+      `group${i}header`,
+      "groupHeader",
+      ["bands", "groups", i, "header"],
+      t("groupNamed", { field }),
+      i,
+    );
   });
-  push("detail", "detail", ["bands", "detail"], BAND_LABELS.detail);
+  push("detail", "detail", ["bands", "detail"], t(BAND_LABELS.detail));
   for (let i = groups.length - 1; i >= 0; i--) {
     const g = groups[i];
     const field = isPlainObject(g) && typeof g.field === "string" ? g.field : "?";
@@ -105,12 +124,12 @@ export function bandRows(bands) {
       `group${i}footer`,
       "groupFooter",
       ["bands", "groups", i, "footer"],
-      `Grup altlığı: ${field}`,
+      t("groupFooterNamed", { field }),
       i,
     );
   }
-  push("pageFooter", "pageFooter", ["bands", "pageFooter"], BAND_LABELS.pageFooter);
-  push("reportFooter", "reportFooter", ["bands", "reportFooter"], BAND_LABELS.reportFooter);
+  push("pageFooter", "pageFooter", ["bands", "pageFooter"], t(BAND_LABELS.pageFooter));
+  push("reportFooter", "reportFooter", ["bands", "reportFooter"], t(BAND_LABELS.reportFooter));
   return rows;
 }
 
@@ -118,10 +137,11 @@ export function bandRows(bands) {
  * Starter band layout built from the data's fields: title band, column headers, one detail
  * row with the first few fields, page numbers and a total for the first measure.
  * @param {FieldInfo[]} fields
- * @param {{ title?: string, contentWidth?: number }} [opts]
+ * @param {{ title?: string, contentWidth?: number, t?: Translate }} [opts]
  */
 export function defaultBands(fields, opts = {}) {
   const width = opts.contentWidth ?? 180;
+  const t = opts.t ?? TR;
   const cols = fields.slice(0, 6);
   const colW = cols.length ? Math.floor((width / cols.length) * 10) / 10 : width;
   const headerItems = cols.map((f, i) => ({
@@ -163,7 +183,7 @@ export function defaultBands(fields, opts = {}) {
           y: 10,
           w: width,
           h: 6,
-          text: "{{ count }} kayıt",
+          text: t("countRecords"),
           style: { color: "#64748b" },
         },
       ],
@@ -192,7 +212,7 @@ export function defaultBands(fields, opts = {}) {
           y: 1,
           w: 50,
           h: 6,
-          text: "Sayfa {{ page }} / {{ pages }}",
+          text: t("pageOfPages"),
           style: { align: "right", color: "#64748b" },
         },
       ],
@@ -201,7 +221,7 @@ export function defaultBands(fields, opts = {}) {
       height: 10,
       items: [
         { kind: "line", x: 0, y: 0.5, w: width, h: 0, style: { lineWidth: 0.8 } },
-        { kind: "label", x: 0, y: 2, w: 40, h: 6, text: "Toplam", style: { bold: true } },
+        { kind: "label", x: 0, y: 2, w: 40, h: 6, text: t("total"), style: { bold: true } },
         ...(measure
           ? [{
             kind: "field",
@@ -224,8 +244,9 @@ export function defaultBands(fields, opts = {}) {
  * New group definition for a field.
  * @param {string} field
  * @param {number} contentWidth
+ * @param {Translate} [t]
  */
-export function newGroup(field, contentWidth) {
+export function newGroup(field, contentWidth, t = TR) {
   return {
     field,
     repeatHeader: true,
@@ -249,7 +270,7 @@ export function newGroup(field, contentWidth) {
         y: 0.5,
         w: 40,
         h: 6,
-        text: "Ara toplam",
+        text: t("subtotal"),
         style: { bold: true },
       }],
     },
@@ -259,21 +280,21 @@ export function newGroup(field, contentWidth) {
 /* ------------------------------------------------------------------ property descriptors */
 
 const ALIGN_OPTIONS = [
-  { value: "left", label: "Sol" },
-  { value: "center", label: "Orta" },
-  { value: "right", label: "Sağ" },
+  { value: "left", label: "alignLeft" },
+  { value: "center", label: "alignCenter" },
+  { value: "right", label: "alignRight" },
 ];
 const PAGE_BREAK_OPTIONS = [
-  { value: "", label: "Yok" },
-  { value: "before", label: "Önce" },
-  { value: "after", label: "Sonra" },
+  { value: "", label: "breakNone" },
+  { value: "before", label: "breakBefore" },
+  { value: "after", label: "breakAfter" },
 ];
 
 /** @type {FieldDescriptor[]} */
 export const BAND_ITEM_FIELDS = [
   {
     key: "kind",
-    label: "Tür",
+    label: "itemKind",
     control: "select",
     group: "general",
     options: Object.entries(ITEM_LABELS).filter(([k]) => k !== "barcode").map(([value, label]) => ({
@@ -283,111 +304,109 @@ export const BAND_ITEM_FIELDS = [
   },
   {
     key: "text",
-    label: "Metin",
+    label: "propText",
     control: "textarea",
     group: "general",
-    help:
-      "{{ title }}, {{ page }}, {{ pages }}, {{ date }}, {{ count }} ve alan adları kullanılabilir.",
+    help: "itemTextHelp",
   },
   {
     key: "field",
-    label: "Alan",
+    label: "propField",
     control: "field",
     group: "data",
-    help:
-      "Satır alanı; grup bantlarında group.keyText, group.count, rapor altlığında totals.sum_x.",
+    help: "itemFieldHelp",
   },
   {
     key: "expr",
-    label: "İfade",
+    label: "propExpression",
     control: "expr",
     group: "data",
     placeholder: "sum(group.rows, 'amount')",
   },
-  { key: "format", label: "Biçim", control: "format", group: "data" },
+  { key: "format", label: "propFormat", control: "format", group: "data" },
   {
     key: "header",
-    label: "Excel başlığı",
+    label: "itemExcelHeader",
     control: "text",
     group: "data",
-    help: "Detay alanının Excel/CSV sütun başlığı.",
+    help: "itemExcelHeaderHelp",
   },
   {
     key: "when",
-    label: "Koşul",
+    label: "itemCondition",
     control: "expr",
     group: "behavior",
     placeholder: "row.amount < 0",
   },
-  { key: "src", label: "Resim URL", control: "text", group: "general" },
+  { key: "src", label: "itemImageUrl", control: "text", group: "general" },
   {
     key: "fit",
-    label: "Sığdırma",
+    label: "itemFit",
     control: "select",
     group: "appearance",
-    options: [{ value: "contain", label: "Sığdır" }, { value: "cover", label: "Kapla" }, {
+    options: [{ value: "contain", label: "fitContain" }, { value: "cover", label: "fitCover" }, {
       value: "fill",
-      label: "Doldur",
+      label: "fitFill",
     }],
   },
   {
     key: "spec",
-    label: "Bileşen spec",
+    label: "itemSpec",
     control: "json",
     group: "general",
-    help: "Banda gömülen bileşen; satır/grup satırları `rows` olarak verilir.",
+    help: "itemSpecHelp",
   },
-  { key: "x", label: "X (mm)", control: "number", group: "layout", step: 0.5 },
-  { key: "y", label: "Y (mm)", control: "number", group: "layout", step: 0.5 },
-  { key: "w", label: "Genişlik (mm)", control: "number", group: "layout", step: 0.5, min: 0 },
-  { key: "h", label: "Yükseklik (mm)", control: "number", group: "layout", step: 0.5, min: 0 },
+  { key: "x", label: "itemX", control: "number", group: "layout", step: 0.5 },
+  { key: "y", label: "itemY", control: "number", group: "layout", step: 0.5 },
+  { key: "w", label: "itemWidth", control: "number", group: "layout", step: 0.5, min: 0 },
+  { key: "h", label: "itemHeight", control: "number", group: "layout", step: 0.5, min: 0 },
   {
     key: "style.fontSize",
-    label: "Punto",
+    label: "itemFontSize",
     control: "number",
     group: "appearance",
     step: 0.5,
     min: 4,
   },
-  { key: "style.bold", label: "Kalın", control: "checkbox", group: "appearance" },
-  { key: "style.italic", label: "İtalik", control: "checkbox", group: "appearance" },
-  { key: "style.underline", label: "Altı çizili", control: "checkbox", group: "appearance" },
+  { key: "style.bold", label: "itemBold", control: "checkbox", group: "appearance" },
+  { key: "style.italic", label: "itemItalic", control: "checkbox", group: "appearance" },
+  { key: "style.underline", label: "itemUnderline", control: "checkbox", group: "appearance" },
   {
     key: "style.align",
-    label: "Hizalama",
+    label: "propAlign",
     control: "select",
     group: "appearance",
     options: ALIGN_OPTIONS,
   },
   {
     key: "style.valign",
-    label: "Dikey hizalama",
+    label: "itemValign",
     control: "select",
     group: "appearance",
-    options: [{ value: "top", label: "Üst" }, { value: "middle", label: "Orta" }, {
+    options: [{ value: "top", label: "valignTop" }, { value: "middle", label: "valignMiddle" }, {
       value: "bottom",
-      label: "Alt",
+      label: "valignBottom",
     }],
   },
   {
     key: "style.wrap",
-    label: "Satır kaydır",
+    label: "itemWrap",
     control: "checkbox",
     group: "appearance",
     defaultValue: true,
   },
-  { key: "style.color", label: "Renk", control: "color", group: "appearance" },
-  { key: "style.background", label: "Arka plan", control: "color", group: "appearance" },
+  { key: "style.color", label: "itemColor", control: "color", group: "appearance" },
+  { key: "style.background", label: "themeBackground", control: "color", group: "appearance" },
   {
     key: "style.border",
-    label: "Kenarlık",
+    label: "themeBorder",
     control: "text",
     group: "appearance",
     placeholder: "0.3pt #94a3b8",
   },
   {
     key: "style.padding",
-    label: "İç boşluk (mm)",
+    label: "itemPadding",
     control: "number",
     group: "appearance",
     step: 0.5,
@@ -395,7 +414,7 @@ export const BAND_ITEM_FIELDS = [
   },
   {
     key: "style.lineWidth",
-    label: "Çizgi kalınlığı (pt)",
+    label: "itemLineWidth",
     control: "number",
     group: "appearance",
     step: 0.1,
@@ -403,7 +422,7 @@ export const BAND_ITEM_FIELDS = [
   },
   {
     key: "style.radius",
-    label: "Köşe (mm)",
+    label: "itemRadius",
     control: "number",
     group: "appearance",
     step: 0.5,
@@ -411,7 +430,7 @@ export const BAND_ITEM_FIELDS = [
   },
   {
     key: "style.opacity",
-    label: "Saydamlık",
+    label: "itemOpacity",
     control: "number",
     group: "appearance",
     step: 0.1,
@@ -489,25 +508,25 @@ const KIND_KEYS = /** @type {Record<string, string[]>} */ ({
 
 /** @type {FieldDescriptor[]} */
 export const BAND_FIELDS = [
-  { key: "height", label: "Yükseklik (mm)", control: "number", group: "layout", step: 0.5, min: 1 },
-  { key: "background", label: "Arka plan", control: "color", group: "appearance" },
+  { key: "height", label: "itemHeight", control: "number", group: "layout", step: 0.5, min: 1 },
+  { key: "background", label: "themeBackground", control: "color", group: "appearance" },
   {
     key: "pageBreak",
-    label: "Sayfa sonu",
+    label: "propPageBreak",
     control: "select",
     group: "behavior",
     options: PAGE_BREAK_OPTIONS,
   },
   {
     key: "keepTogether",
-    label: "Bölünmesin",
+    label: "bandKeepTogether",
     control: "checkbox",
     group: "behavior",
-    help: "Bant sayfa sonuna sığmıyorsa bir sonraki sayfaya taşınır.",
+    help: "bandKeepTogetherHelp",
   },
   {
     key: "repeatHeader",
-    label: "Her sayfada yinele",
+    label: "bandRepeatHeader",
     control: "checkbox",
     group: "behavior",
     defaultValue: true,
@@ -516,38 +535,38 @@ export const BAND_FIELDS = [
 
 /** @type {FieldDescriptor[]} */
 export const GROUP_FIELDS = [
-  { key: "field", label: "Gruplama alanı", control: "field", group: "data" },
+  { key: "field", label: "groupField", control: "field", group: "data" },
   {
     key: "sort",
-    label: "Sıralama",
+    label: "propSort",
     control: "select",
     group: "data",
-    options: [{ value: "asc", label: "Artan" }, { value: "desc", label: "Azalan" }],
+    options: [{ value: "asc", label: "ascending" }, { value: "desc", label: "descending" }],
   },
   {
     key: "dateUnit",
-    label: "Tarih birimi",
+    label: "groupDateUnit",
     control: "select",
     group: "data",
     options: [
       { value: "", label: "—" },
-      { value: "day", label: "Gün" },
-      { value: "month", label: "Ay" },
-      { value: "quarter", label: "Çeyrek" },
-      { value: "year", label: "Yıl" },
+      { value: "day", label: "unitDay" },
+      { value: "month", label: "unitMonth" },
+      { value: "quarter", label: "unitQuarter" },
+      { value: "year", label: "unitYear" },
     ],
   },
   {
     key: "pageBreak",
-    label: "Sayfa sonu",
+    label: "propPageBreak",
     control: "select",
     group: "behavior",
     options: PAGE_BREAK_OPTIONS,
   },
-  { key: "keepTogether", label: "Grubu bölme", control: "checkbox", group: "behavior" },
+  { key: "keepTogether", label: "groupKeepTogether", control: "checkbox", group: "behavior" },
   {
     key: "repeatHeader",
-    label: "Başlığı her sayfada yinele",
+    label: "groupRepeatHeader",
     control: "checkbox",
     group: "behavior",
     defaultValue: true,
@@ -558,27 +577,27 @@ export const GROUP_FIELDS = [
 export const BANDS_ROOT_FIELDS = [
   {
     key: "alternateBackground",
-    label: "Zebra arka planı",
+    label: "bandsZebra",
     control: "color",
     group: "appearance",
-    help: "Çift detay satırlarının arka planı.",
+    help: "bandsZebraHelp",
   },
   {
     key: "reportFooterAtBottom",
-    label: "Rapor altlığı sayfa sonunda",
+    label: "bandsFooterAtBottom",
     control: "checkbox",
     group: "layout",
   },
   {
     key: "pageHeaderFirst",
-    label: "İlk sayfada sayfa başlığı üstte",
+    label: "bandsPageHeaderFirst",
     control: "checkbox",
     group: "layout",
-    help: "Açıkken ilk sayfada sayfa başlığı rapor başlığının üstüne çizilir (DevExpress sırası).",
+    help: "bandsPageHeaderFirstHelp",
   },
   {
     key: "pageHeaderOnFirstPage",
-    label: "İlk sayfada sayfa başlığı",
+    label: "bandsPageHeaderOnFirst",
     control: "checkbox",
     group: "layout",
     defaultValue: true,
@@ -589,29 +608,34 @@ export const BANDS_ROOT_FIELDS = [
  * Property groups for a selection inside `bands`.
  * @param {Path} path Selected path (starts with "bands").
  * @param {Node} node
+ * @param {Translate} [t]
  * @returns {{ title: string, subtitle: string, groups: { id: string, label: string, fields: FieldDescriptor[] }[] }}
  */
-export function bandFormFor(path, node) {
+export function bandFormFor(path, node, t = TR) {
   const groupsOf = (/** @type {FieldDescriptor[]} */ fields) => {
     const order = ["general", "data", "layout", "appearance", "behavior"];
     const labels = /** @type {Record<string, string>} */ ({
-      general: "Genel",
-      data: "Veri",
-      layout: "Yerleşim",
-      appearance: "Görünüm",
-      behavior: "Davranış",
+      general: t("general"),
+      data: t("data"),
+      layout: t("layout"),
+      appearance: t("appearance"),
+      behavior: t("behavior"),
     });
     return order
-      .map((id) => ({ id, label: labels[id], fields: fields.filter((f) => f.group === id) }))
+      .map((id) => ({
+        id,
+        label: labels[id],
+        fields: localizeFields(fields.filter((f) => f.group === id), t),
+      }))
       .filter((g) => g.fields.length);
   };
   if (path.length === 1) {
-    return { title: "Bant düzeni", subtitle: "bands", groups: groupsOf(BANDS_ROOT_FIELDS) };
+    return { title: t("bandLayout"), subtitle: "bands", groups: groupsOf(BANDS_ROOT_FIELDS) };
   }
   if (path[1] === "groups" && path.length === 3) {
     return {
-      title: `Grup: ${String(node.field ?? "")}`,
-      subtitle: "grup",
+      title: t("groupNamed", { field: String(node.field ?? "") }),
+      subtitle: t("groupType"),
       groups: groupsOf(GROUP_FIELDS),
     };
   }
@@ -624,30 +648,31 @@ export function bandFormFor(path, node) {
     const keys = KIND_KEYS[kind] ?? KIND_KEYS.label;
     const fields = BAND_ITEM_FIELDS.filter((f) => keys.includes(f.key));
     const title = kind === "component"
-      ? `Bileşen: ${String(/** @type {any} */ (node.spec)?.type ?? "")}`
+      ? t("componentNamed", { type: String(/** @type {any} */ (node.spec)?.type ?? "") })
       : kind === "field"
-      ? `Alan: ${String(node.field ?? node.expr ?? "")}`
-      : `${ITEM_LABELS[/** @type {keyof typeof ITEM_LABELS} */ (kind)] ?? kind}${
-        node.text ? `: ${String(node.text).slice(0, 24)}` : ""
-      }`;
-    return { title, subtitle: "bant öğesi", groups: groupsOf(fields) };
+      ? t("fieldNamed", { field: String(node.field ?? node.expr ?? "") })
+      : `${itemLabel(kind, t)}${node.text ? `: ${String(node.text).slice(0, 24)}` : ""}`;
+    return { title, subtitle: t("bandItemType"), groups: groupsOf(fields) };
   }
   const type = String(path[path.length - 1]);
   const isGroupBand = path[1] === "groups";
-  const label = isGroupBand
-    ? (type === "header" ? BAND_LABELS.groupHeader : BAND_LABELS.groupFooter)
-    : BAND_LABELS[/** @type {keyof typeof BAND_LABELS} */ (type)] ?? type;
+  const label = t(
+    isGroupBand
+      ? (type === "header" ? BAND_LABELS.groupHeader : BAND_LABELS.groupFooter)
+      : BAND_LABELS[/** @type {keyof typeof BAND_LABELS} */ (type)] ?? type,
+  );
   const fields = BAND_FIELDS.filter((f) =>
     f.key !== "repeatHeader" || type === "pageHeader" || (isGroupBand && type === "header")
   ).filter((f) => f.key !== "pageBreak" || !["pageHeader", "pageFooter", "detail"].includes(type));
-  return { title: label, subtitle: "bant", groups: groupsOf(fields) };
+  return { title: label, subtitle: t("bandType"), groups: groupsOf(fields) };
 }
 
 /**
  * Human-readable preview text of an item on the design surface.
  * @param {Record<string, unknown>} item
+ * @param {Translate} [t]
  */
-export function itemPreview(item) {
+export function itemPreview(item, t = TR) {
   const kind = typeof item.kind === "string"
     ? item.kind
     : item.field || item.expr
@@ -655,14 +680,18 @@ export function itemPreview(item) {
     : "label";
   switch (kind) {
     case "field":
-      return item.expr ? `{ ${String(item.expr)} }` : `[${String(item.field ?? "alan")}]`;
+      return item.expr
+        ? `{ ${String(item.expr)} }`
+        : `[${String(item.field ?? t("fieldPlaceholder"))}]`;
     case "label":
       return String(item.text ?? "");
     case "image":
       return "🖼";
     case "component": {
       const spec = /** @type {any} */ (item.spec);
-      return `⧉ ${String(spec?.type ?? "bileşen")}${spec?.format ? ` · ${spec.format}` : ""}`;
+      return `⧉ ${String(spec?.type ?? t("componentPlaceholder"))}${
+        spec?.format ? ` · ${spec.format}` : ""
+      }`;
     }
     default:
       return "";
@@ -678,6 +707,7 @@ export function itemPreview(item) {
  * @property {(doc: Node, label: string, coalesce?: boolean) => void} commit
  * @property {(path: Path|null) => void} select
  * @property {() => Path|null} getSelected
+ * @property {Translate} t
  */
 
 export class BandEditor {
@@ -696,6 +726,7 @@ export class BandEditor {
   constructor(host, opts) {
     this.host = host;
     this.opts = opts;
+    this.t = opts.t;
     this.root = el("div", { class: "lcd-bands", attrs: { tabindex: "0" } });
     host.append(this.root);
     this.root.addEventListener("keydown", (e) => this.onKey(e));
@@ -751,7 +782,7 @@ export class BandEditor {
       style: { width: `${LABEL_W + this.px(g.width)}px` },
     });
     paper.append(this.renderRuler(g));
-    const rows = bandRows(this.bands);
+    const rows = bandRows(this.bands, this.t);
     for (const row of rows) paper.append(this.renderBand(row, g));
     root.append(paper);
     this.renderSelection();
@@ -768,15 +799,15 @@ export class BandEditor {
       b.addEventListener("click", fn);
       return b;
     };
-    bar.append(el("span", { class: "lcd-bands-title", text: "Öğe ekle:" }));
+    bar.append(el("span", { class: "lcd-bands-title", text: this.t("addItem") }));
     for (const [kind, label] of Object.entries(ITEM_LABELS)) {
-      bar.append(btn(label, () => this.addItem(kind), { "data-add": kind }));
+      bar.append(btn(this.t(label), () => this.addItem(kind), { "data-add": kind }));
     }
     bar.append(el("span", { class: "lcd-sep" }));
     bar.append(
-      btn("+ Grup", () => this.addGroup(), {
+      btn(this.t("addGroup"), () => this.addGroup(), {
         "data-action": "add-group",
-        title: "Gruplama bandı ekle",
+        title: this.t("addGroupTitle"),
       }),
     );
     bar.append(el("span", { class: "lcd-grow" }));
@@ -790,13 +821,13 @@ export class BandEditor {
     bar.append(
       el("label", {
         class: "lcd-bands-snap",
-        children: [snap, el("span", { text: "1 mm ızgara" })],
+        children: [snap, el("span", { text: this.t("snapToGrid") })],
       }),
     );
     bar.append(
       btn("−", () => this.setZoom(this.zoom - 0.5), {
         "data-action": "zoom-out",
-        title: "Uzaklaştır",
+        title: this.t("zoomOut"),
       }),
       el("span", {
         class: "lcd-bands-zoom",
@@ -804,14 +835,24 @@ export class BandEditor {
       }),
       btn("+", () => this.setZoom(this.zoom + 0.5), {
         "data-action": "zoom-in",
-        title: "Yakınlaştır",
+        title: this.t("zoomIn"),
       }),
-      btn("Sığdır", () => {
+      btn(this.t("fitToWidth"), () => {
         this.fitZoom = true;
         this.render();
       }, { "data-action": "zoom-fit" }),
     );
     return bar;
+  }
+
+  /**
+   * Carries zoom, fit mode and snapping over from the editor this one replaces.
+   * @param {BandEditor} prev
+   */
+  inheritView(prev) {
+    this.zoom = prev.zoom;
+    this.fitZoom = prev.fitZoom;
+    this.snap = prev.snap;
   }
 
   /** @param {number} z */
@@ -866,7 +907,7 @@ export class BandEditor {
         text: "✕",
         attrs: {
           type: "button",
-          title: row.group !== undefined ? "Grubu kaldır" : "Bandı kaldır",
+          title: row.group !== undefined ? this.t("removeGroup") : this.t("removeBand"),
           "data-action": "remove-band",
         },
       });
@@ -931,7 +972,7 @@ export class BandEditor {
       inner.append(this.renderItem(item, [...row.path, "items", i], h));
     });
     area.append(inner);
-    const resize = el("div", { class: "lcd-band-rs", attrs: { title: "Bant yüksekliği" } });
+    const resize = el("div", { class: "lcd-band-rs", attrs: { title: this.t("bandHeight") } });
     resize.addEventListener("pointerdown", (e) => this.startBandResize(e, row.path, h));
     wrap.append(label, area, resize);
     return wrap;
@@ -980,7 +1021,7 @@ export class BandEditor {
       }`;
       node.style.height = `${Math.max(6, this.px(h))}px`;
     } else {
-      node.append(el("span", { text: itemPreview(item) }));
+      node.append(el("span", { text: itemPreview(item, this.t) }));
     }
     node.addEventListener("pointerdown", (e) => this.startItemDrag(e, path, item));
     const rs = el("div", { class: "lcd-bi-rs" });
@@ -1054,7 +1095,7 @@ export class BandEditor {
         const bandPath = /** @type {Path} */ (JSON.parse(area.dataset.path ?? "[]"));
         this.moveItem(path, bandPath, nx, ny);
       } else if (nx !== x0 || ny !== y0) {
-        this.opts.commit(patchNode(this.doc, path, { x: nx, y: ny }), "Öğe taşındı");
+        this.opts.commit(patchNode(this.doc, path, { x: nx, y: ny }), this.t("itemMoved"));
       }
     };
     document.addEventListener("pointermove", move);
@@ -1091,7 +1132,7 @@ export class BandEditor {
       document.removeEventListener("pointerup", up);
       document.removeEventListener("pointercancel", up);
       if (nw !== w0 || nh !== h0) {
-        this.opts.commit(patchNode(this.doc, path, { w: nw, h: nh }), "Öğe boyutlandı");
+        this.opts.commit(patchNode(this.doc, path, { w: nw, h: nh }), this.t("itemResized"));
       }
     };
     document.addEventListener("pointermove", move);
@@ -1124,7 +1165,7 @@ export class BandEditor {
       document.removeEventListener("pointerup", up);
       document.removeEventListener("pointercancel", up);
       if (nh !== h0) {
-        this.opts.commit(patchNode(this.doc, bandPath, { height: nh }), "Bant yüksekliği");
+        this.opts.commit(patchNode(this.doc, bandPath, { height: nh }), this.t("bandHeight"));
       }
     };
     document.addEventListener("pointermove", move);
@@ -1169,7 +1210,7 @@ export class BandEditor {
         return;
     }
     e.preventDefault();
-    this.opts.commit(patchNode(this.doc, sel, patch), "Öğe taşındı", true);
+    this.opts.commit(patchNode(this.doc, sel, patch), this.t("itemMoved"), true);
   }
 
   /* ---------------------------------------------------------------------- mutations */
@@ -1200,7 +1241,8 @@ export class BandEditor {
    * @param {Record<string, unknown>} [overrides]
    */
   addItem(kind, bandPath = this.targetBandPath(), x, y, overrides = {}) {
-    const def = ITEM_DEFAULTS[kind] ?? ITEM_DEFAULTS.label;
+    const defaults = itemDefaults(this.t);
+    const def = defaults[kind] ?? defaults.label;
     let doc = this.doc;
     let band = getNode(doc, bandPath);
     if (!isPlainObject(band)) {
@@ -1211,7 +1253,7 @@ export class BandEditor {
     const fields = this.opts.getFields();
     /** @type {Record<string, unknown>} */
     const item = {
-      ...structuredClone(def),
+      ...def,
       ...(kind === "field" && fields[0] ? { field: fields[0].name } : {}),
       ...(kind === "barcode" && fields[0]
         ? { spec: { type: "barcode", format: "code128", field: fields[0].name } }
@@ -1238,7 +1280,7 @@ export class BandEditor {
     if (needed > bandH) doc = patchNode(doc, bandPath, { height: Math.ceil(needed) });
     this.opts.commit(
       doc,
-      `${ITEM_LABELS[/** @type {keyof typeof ITEM_LABELS} */ (kind)] ?? kind} eklendi`,
+      this.t("itemAdded", { label: itemLabel(kind, this.t) }),
     );
     this.opts.select([...bandPath, "items", items.length]);
   }
@@ -1285,7 +1327,7 @@ export class BandEditor {
       n = list.length;
       return [...list, { ...item, x, y }];
     });
-    this.opts.commit(doc, "Öğe başka banda taşındı");
+    this.opts.commit(doc, this.t("itemMovedToBand"));
     this.opts.select([...toBand, "items", n]);
   }
 
@@ -1298,7 +1340,7 @@ export class BandEditor {
       [...bandPath, "items"],
       (old) => Array.isArray(old) ? old.filter((_, i) => i !== index) : old,
     );
-    this.opts.commit(doc, "Öğe kaldırıldı");
+    this.opts.commit(doc, this.t("itemRemoved"));
     this.opts.select(bandPath);
   }
 
@@ -1313,7 +1355,7 @@ export class BandEditor {
       n = list.length;
       return [...list, { ...structuredClone(item), y: Number(item.y ?? 0) + Number(item.h ?? 6) }];
     });
-    this.opts.commit(doc, "Öğe çoğaltıldı");
+    this.opts.commit(doc, this.t("itemDuplicated"));
     this.opts.select([...bandPath, "items", n]);
   }
 
@@ -1322,14 +1364,14 @@ export class BandEditor {
     const type = String(bandPath[bandPath.length - 1]);
     const height = type === "detail" ? 6 : type === "reportHeader" ? 18 : 8;
     const doc = updateAt(this.doc, bandPath, () => ({ height, items: [] }));
-    this.opts.commit(doc, "Bant eklendi");
+    this.opts.commit(doc, this.t("bandAdded"));
     this.opts.select(bandPath);
   }
 
   /** @param {Path} bandPath */
   removeBand(bandPath) {
     if (bandPath[bandPath.length - 1] === "detail") {
-      this.opts.commit(patchNode(this.doc, bandPath, { items: [] }), "Detay bandı temizlendi");
+      this.opts.commit(patchNode(this.doc, bandPath, { items: [] }), this.t("detailBandCleared"));
       return;
     }
     const parent = bandPath.slice(0, -1);
@@ -1339,7 +1381,7 @@ export class BandEditor {
       delete next[key];
       return next;
     });
-    this.opts.commit(doc, "Bant kaldırıldı");
+    this.opts.commit(doc, this.t("bandRemoved"));
     this.opts.select(["bands"]);
   }
 
@@ -1352,9 +1394,9 @@ export class BandEditor {
     const field = dim?.name ?? "field";
     const doc = updateAt(this.doc, ["bands", "groups"], (old) => [
       ...(Array.isArray(old) ? old : []),
-      newGroup(field, this.geometry.contentWidth),
+      newGroup(field, this.geometry.contentWidth, this.t),
     ]);
-    this.opts.commit(doc, `Grup eklendi: ${field}`);
+    this.opts.commit(doc, this.t("groupAdded", { field }));
     this.opts.select(["bands", "groups", groups.length]);
   }
 
@@ -1365,7 +1407,7 @@ export class BandEditor {
       ["bands", "groups"],
       (old) => Array.isArray(old) ? old.filter((_, i) => i !== index) : old,
     );
-    this.opts.commit(doc, "Grup kaldırıldı");
+    this.opts.commit(doc, this.t("groupRemoved"));
     this.opts.select(["bands"]);
   }
 

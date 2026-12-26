@@ -186,6 +186,8 @@ export async function runInBrowser(root) {
     failures: /** @type {{name: string, file: string, error: string}[]} */ ([]),
   };
   const list = root ? root.appendChild(document.createElement("ul")) : null;
+  // Web fonts swapping in mid-run would shift layout under geometry-sensitive tests.
+  if (document.fonts?.ready) await document.fonts.ready;
   const start = performance.now();
   // ?trace=1 appends each test's wall-clock duration; under headless virtual time this exposes
   // tests that leave long timers behind (virtual time fast-forwards to them).
@@ -226,6 +228,6 @@ export async function runInBrowser(root) {
     h.textContent = summary;
     root.prepend(h);
   }
-  /** @type {any} */ (globalThis).__codlookChartTestResults = results;
+  /** @type {any} */ (globalThis).__codlookVizTestResults = results;
   return results;
 }

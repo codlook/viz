@@ -4,6 +4,7 @@
 import { parseCsv } from "../core/data/csv.js";
 import { isPlainObject, isSafeKey } from "../core/safe.js";
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
+import { TR } from "./messages.js";
 
 /** @typedef {"number"|"string"|"date"|"boolean"|"object"} FieldType */
 /** @typedef {{ name: string, type: FieldType, measure: boolean, samples: unknown[] }} FieldInfo */
@@ -79,9 +80,10 @@ function dominantType(types) {
  * Parses pasted or uploaded text into rows: a JSON array, an object wrapping one (`rows`,
  * `data`, `items`, `results`), or CSV. Numeric strings become numbers.
  * @param {string} text
+ * @param {import("./messages.js").Translate} [t]
  * @returns {Record<string, unknown>[]}
  */
-export function rowsFromText(text) {
+export function rowsFromText(text, t = TR) {
   const src = text.trim();
   if (!src) return [];
   if (src.startsWith("[") || src.startsWith("{")) {
@@ -92,12 +94,12 @@ export function rowsFromText(text) {
     } catch (err) {
       throw new CodlookVizError(
         ErrorCodes.SCHEMA_INVALID,
-        `Geçersiz JSON: ${/** @type {Error} */ (err).message}`,
+        t("invalidJsonDetail", { message: /** @type {Error} */ (err).message }),
       );
     }
     const rows = Array.isArray(parsed) ? parsed : unwrapRows(parsed);
     if (!rows) {
-      throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "JSON bir satır dizisi içermiyor");
+      throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, t("jsonNoRows"));
     }
     return rows.filter(isPlainObject);
   }

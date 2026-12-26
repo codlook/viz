@@ -20,7 +20,7 @@ Angular or plain JavaScript:
 import { useEffect, useRef } from "react";
 import { render } from "codlook-viz"; // or "./codlook-viz/src/index.js"
 
-export function Codlook VIZ({ spec, options, onReady }) {
+export function CodlookViz({ spec, options, onReady }) {
   const host = useRef(null);
   const handle = useRef(null);
 
@@ -46,7 +46,7 @@ export function Codlook VIZ({ spec, options, onReady }) {
 ```
 
 Usage:
-`<Codlook VIZ spec={{ type: "chart", chart: "line", data, xField: "ay", yField: "satis" }} />`. Keep
+`<CodlookViz spec={{ type: "chart", chart: "line", data, xField: "ay", yField: "satis" }} />`. Keep
 the `spec` object stable with `useMemo`; creating a new object on every render leads to unnecessary
 `update` calls (harmless but wasted work). For events, bind `handle.on("select", fn)` inside
 `onReady`; `destroy()` also removes the subscriptions.
@@ -213,7 +213,7 @@ The component requires a DOM; `render()` is not called on the server. Load it on
 // Next.js (App Router)
 "use client";
 import dynamic from "next/dynamic";
-const Codlook VIZ = dynamic(() => import("./Codlook VIZ"), { ssr: false });
+const CodlookViz = dynamic(() => import("./CodlookViz"), { ssr: false });
 ```
 
 `<ClientOnly>` in Nuxt and `await import("codlook-viz")` inside `onMount` in SvelteKit do the same

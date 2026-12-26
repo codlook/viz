@@ -111,7 +111,7 @@ export const schema = {
         position: { type: "string", enum: ["top", "none"], default: "top" },
         sticky: { type: "boolean", default: false },
         chips: { type: "boolean", default: true },
-        clearLabel: { type: "string", default: "Temizle" },
+        clearLabel: { type: "string", description: "Default follows the render locale." },
       },
     },
     crossFilter: {
@@ -139,7 +139,7 @@ export const schema = {
       },
     },
     inheritData: { type: "boolean", default: true },
-    emptyText: { type: "string", default: "Bu panoda bileşen yok" },
+    emptyText: { type: "string", description: "Default follows the render locale." },
     strings: { type: "object" },
   },
 };

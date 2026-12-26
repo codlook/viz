@@ -2,26 +2,29 @@
 // markdown files (architecture, changelog, roadmap, contributing) are loaded directly so the
 // portal and the repository never drift apart.
 
-/** @typedef {{ id: string, title: string, en: string, source: string, group: string, groupEn: string, kind?: "page"|"playground" }} Page */
+import { LANGUAGES, SOURCE_LANG, translate } from "./i18n.js";
 
-/** Portal languages: Turkish sources are `guides/<id>.md`, English ones `guides/<id>.en.md`. */
-export const LANGS = /** @type {const} */ (["tr", "en"]);
-/** @typedef {typeof LANGS[number]} Lang */
+/** @typedef {{ id: string, title: string, source: string, group: string, kind?: "page"|"playground" }} Page */
 
-/** @type {{ id: string, title: string, en: string, pages: { id: string, title: string, en: string, source?: string, kind?: "page"|"playground" }[] }[]} */
+/** Portal languages: Turkish sources are `guides/<id>.md`, the others `guides/<id>.<code>.md`. */
+export const LANGS = LANGUAGES.map((l) => l.code);
+/** @typedef {string} Lang */
+
+/** Marks a Turkish source for the i18n check; the portal translates titles when it shows them. */
+const t = (/** @type {string} */ source) => source;
+
+/** @type {{ id: string, title: string, pages: { id: string, title: string, source?: string, kind?: "page"|"playground" }[] }[]} */
 export const GROUPS = [
   {
     id: "start",
-    title: "Başlarken",
-    en: "Getting started",
+    title: t("Başlarken"),
     pages: [
-      { id: "introduction", title: "Giriş", en: "Introduction" },
-      { id: "installation", title: "Kurulum", en: "Installation" },
-      { id: "quick-start", title: "Hızlı Başlangıç", en: "Quick start" },
+      { id: "introduction", title: t("Giriş") },
+      { id: "installation", title: t("Kurulum") },
+      { id: "quick-start", title: t("Hızlı Başlangıç") },
       {
         id: "playground",
-        title: "Playground",
-        en: "Playground",
+        title: t("Playground"),
         kind: "playground",
         source: "guides/playground.md",
       },
@@ -29,86 +32,78 @@ export const GROUPS = [
   },
   {
     id: "foundations",
-    title: "Temeller",
-    en: "Foundations",
+    title: t("Temeller"),
     pages: [
-      { id: "architecture", title: "Mimari", en: "Architecture", source: "../ARCHITECTURE.md" },
-      { id: "core-engine", title: "Core Engine", en: "Core engine" },
-      { id: "json-configuration", title: "JSON Yapılandırması", en: "JSON configuration" },
+      { id: "architecture", title: t("Mimari"), source: "../ARCHITECTURE.md" },
+      { id: "core-engine", title: t("Core Engine") },
+      { id: "json-configuration", title: t("JSON Yapılandırması") },
     ],
   },
   {
     id: "engines",
-    title: "Motorlar",
-    en: "Engines",
+    title: t("Motorlar"),
     pages: [
-      { id: "chart-engine", title: "Chart Engine", en: "Chart engine" },
-      { id: "datagrid", title: "DataGrid", en: "DataGrid" },
-      { id: "map-engine", title: "Map Engine", en: "Map engine" },
-      { id: "financial-engine", title: "Financial Engine", en: "Financial engine" },
-      { id: "report-engine", title: "Report Engine", en: "Report engine" },
-      { id: "dashboard", title: "Dashboard", en: "Dashboard" },
-      { id: "barcode", title: "Barkod ve QR", en: "Barcode and QR" },
+      { id: "chart-engine", title: t("Chart Engine") },
+      { id: "datagrid", title: t("DataGrid") },
+      { id: "map-engine", title: t("Map Engine") },
+      { id: "financial-engine", title: t("Financial Engine") },
+      { id: "report-engine", title: t("Report Engine") },
+      { id: "dashboard", title: t("Dashboard") },
+      { id: "barcode", title: t("Barkod ve QR") },
     ],
   },
   {
     id: "data",
-    title: "Veri",
-    en: "Data",
+    title: t("Veri"),
     pages: [
-      { id: "rest-api", title: "REST API", en: "REST API" },
-      { id: "graphql", title: "GraphQL", en: "GraphQL" },
-      { id: "data-sources", title: "Veri Kaynakları", en: "Data sources" },
+      { id: "rest-api", title: t("REST API") },
+      { id: "graphql", title: t("GraphQL") },
+      { id: "data-sources", title: t("Veri Kaynakları") },
     ],
   },
   {
     id: "output",
-    title: "Çıktı ve Görünüm",
-    en: "Output & appearance",
+    title: t("Çıktı ve Görünüm"),
     pages: [
-      { id: "export-engine", title: "Export Engine", en: "Export engine" },
-      { id: "theme-engine", title: "Theme Engine", en: "Theme engine" },
-      { id: "designer", title: "Designer", en: "Designer" },
+      { id: "export-engine", title: t("Export Engine") },
+      { id: "theme-engine", title: t("Theme Engine") },
+      { id: "designer", title: t("Designer") },
     ],
   },
   {
     id: "guides",
-    title: "Rehberler",
-    en: "Guides",
+    title: t("Rehberler"),
     pages: [
-      { id: "security", title: "Güvenlik", en: "Security" },
-      { id: "performance", title: "Performans", en: "Performance" },
-      { id: "testing", title: "Test", en: "Testing" },
-      { id: "plugins", title: "Eklentiler", en: "Plugins" },
-      { id: "frameworks", title: "Framework Entegrasyonu", en: "Frameworks" },
+      { id: "security", title: t("Güvenlik") },
+      { id: "performance", title: t("Performans") },
+      { id: "testing", title: t("Test") },
+      { id: "plugins", title: t("Eklentiler") },
+      { id: "frameworks", title: t("Framework Entegrasyonu") },
     ],
   },
   {
     id: "reference",
-    title: "Referans",
-    en: "Reference",
+    title: t("Referans"),
     pages: [
-      { id: "api-reference", title: "API Referansı", en: "API reference" },
-      { id: "examples", title: "Örnekler", en: "Examples" },
+      { id: "api-reference", title: t("API Referansı") },
+      { id: "examples", title: t("Örnekler") },
     ],
   },
   {
     id: "more",
-    title: "Diğer",
-    en: "More",
+    title: t("Diğer"),
     pages: [
-      { id: "migration-guide", title: "Geçiş Rehberi", en: "Migration guide" },
-      { id: "faq", title: "SSS", en: "FAQ" },
-      { id: "troubleshooting", title: "Sorun Giderme", en: "Troubleshooting" },
+      { id: "migration-guide", title: t("Geçiş Rehberi") },
+      { id: "faq", title: t("SSS") },
+      { id: "troubleshooting", title: t("Sorun Giderme") },
       {
         id: "release-notes",
-        title: "Sürüm Notları",
-        en: "Release notes",
+        title: t("Sürüm Notları"),
         source: "../RELEASE-NOTES.md",
       },
-      { id: "changelog", title: "Changelog", en: "Changelog", source: "../CHANGELOG.md" },
-      { id: "roadmap", title: "Yol Haritası", en: "Roadmap", source: "../ROADMAP.md" },
-      { id: "contributing", title: "Katkı", en: "Contributing", source: "../CONTRIBUTING.md" },
+      { id: "changelog", title: t("Changelog"), source: "../CHANGELOG.md" },
+      { id: "roadmap", title: t("Yol Haritası"), source: "../ROADMAP.md" },
+      { id: "contributing", title: t("Katkı"), source: "../CONTRIBUTING.md" },
     ],
   },
 ];
@@ -118,9 +113,7 @@ export const PAGES = GROUPS.flatMap((g) =>
   g.pages.map((p) => ({
     id: p.id,
     title: p.title,
-    en: p.en,
     group: g.title,
-    groupEn: g.en,
     source: p.source ?? `guides/${p.id}.md`,
     kind: p.kind ?? "page",
   }))
@@ -133,28 +126,39 @@ export const HOME_PAGE = "introduction";
  * @param {Page} page @param {Lang} lang
  */
 export function pageTitle(page, lang) {
-  return lang === "en" ? page.en : page.title;
+  return translate(lang, page.title);
 }
 
 /**
- * Source path for a page in the given language. Only guide pages have English sources
- * (`guides/<id>.en.md`); root markdown files (changelog, roadmap, …) have one version.
+ * Source path of a page in the given language: guide pages have one per language
+ * (`guides/<id>.<code>.md`, the Turkish one without a code); root markdown files (changelog,
+ * roadmap, …) have one version.
  * @param {Page} page @param {Lang} lang
  */
 export function sourceFor(page, lang) {
-  if (lang === "en" && page.source.startsWith("guides/")) {
-    return page.source.replace(/\.md$/, ".en.md");
+  if (lang !== SOURCE_LANG && page.source.startsWith("guides/")) {
+    return page.source.replace(/\.md$/, `.${lang}.md`);
   }
   return page.source;
 }
 
 /**
- * Whether a page has its own source in the language (false → the portal shows the Turkish one
- * with a notice).
+ * Sources to try for a page in the given language, best first: its own, then the English one,
+ * then the Turkish original. The portal shows the first that exists, with a notice when it is
+ * not the first candidate.
+ * @param {Page} page @param {Lang} lang
+ */
+export function sourcesFor(page, lang) {
+  return [...new Set([sourceFor(page, lang), sourceFor(page, "en"), page.source])];
+}
+
+/**
+ * Whether a page can have its own source in the language (false → the portal shows the Turkish
+ * one with a notice).
  * @param {Page} page @param {Lang} lang
  */
 export function hasLanguage(page, lang) {
-  return lang === "tr" || page.source.startsWith("guides/");
+  return lang === SOURCE_LANG || page.source.startsWith("guides/");
 }
 
 /** @param {string} id */

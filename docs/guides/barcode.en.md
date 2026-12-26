@@ -8,7 +8,7 @@ area.
 
 ## Example
 
-```json
+```json live
 {
   "type": "barcode",
   "title": "Shipping label",
@@ -52,7 +52,7 @@ be a template).
 A barcode can be a report section or a dashboard widget. Use `field` to encode a single record from
 the report rows; combine an order number and a counter with a template:
 
-```json
+```json live stack
 {
   "type": "report",
   "title": "Delivery note",

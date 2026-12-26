@@ -3,56 +3,40 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook VIZ – Grafik Galerisi</title>
+    <title data-i18n>Codlook VIZ – Grafik Galerisi</title>
     <link rel="icon" type="image/svg+xml" href="../docs/assets/brand/icon.svg" />
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
+    <link rel="stylesheet" href="assets/snippets.css" />
     <style>
     body {
       margin: 0;
-      font: 14px/1.5 system-ui, sans-serif;
-      background: #f1f5f9;
-    }
-    header {
-      padding: 12px 24px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
+      background: #f5f5f5;
     }
     header h1 {
       font-size: 16px;
       margin: 0;
     }
-    header button {
-      margin-left: auto;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      cursor: pointer;
-    }
     main {
       padding: 24px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr));
       gap: 20px;
     }
     .card {
+      min-width: 0;
       background: #fff;
+      border: 1px solid #e5e5e5;
       border-radius: 12px;
       padding: 12px 16px 16px;
-      box-shadow: 0 1px 2px rgba(15,23,42,.08);
+      overflow: hidden;
     }
     .card h2 {
-      font-size: 13px;
+      font-size: 14px;
       margin: 0 0 8px;
-      color: #64748b;
-      font-weight: 500;
-      font-family: ui-monospace, monospace;
+      color: #171717;
+      font-weight: 600;
     }
     .cv-root {
       border-radius: 8px;
@@ -63,17 +47,28 @@
     </style>
   </head>
   <body>
-    <header>
-      <h1>Codlook VIZ grafik galerisi</h1>
-      <span id="count"></span>
-      <button id="toggle">Koyu tema</button>
-    </header>
+    <div data-nav-slot hidden>
+      <span id="count" class="cv-nav-status"></span>
+    </div>
     <main id="gallery"></main>
     <script type="module">
     import { render } from "../src/index.js";
+    import { mountNav } from "../docs/assets/nav.js";
+    import { mountSnippets } from "./assets/snippets.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    const nav = mountNav(null, {
+      active: "examples",
+      lang,
+      title: t("Grafik galerisi"),
+      right: ["[data-nav-slot]"],
+      theme: { initial: "light", persist: false, onChange: (next) => onTheme(next) },
+    });
 
-    const months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-    const regions = ["Marmara", "Ege", "İç Anadolu", "Akdeniz"];
+    const months = lang === "en"
+      ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+      : ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+    const regions = t("Marmara,Ege,İç Anadolu,Akdeniz").split(",");
     const monthly = months.map((m, i) => ({
       month: m,
       sales: 42000 + Math.round(Math.sin(i / 1.7) * 9000) + i * 1500,
@@ -110,18 +105,21 @@
         size: 5 + (i % 9) * 4,
       }),
     );
-    const funnel = [{ stage: "Teklif", count: 1200 }, { stage: "Görüşme", count: 760 }, {
-      stage: "Sipariş",
+    const funnel = [{ stage: t("Teklif"), count: 1200 }, {
+      stage: t("Görüşme"),
+      count: 760,
+    }, {
+      stage: t("Sipariş"),
       count: 420,
-    }, { stage: "Tahsilat", count: 310 }];
+    }, { stage: t("Tahsilat"), count: 310 }];
     const products = [
-      { group: "Elektronik", name: "Telefon", sales: 180000 },
-      { group: "Elektronik", name: "Bilgisayar", sales: 140000 },
-      { group: "Elektronik", name: "Tablet", sales: 60000 },
-      { group: "Ev", name: "Mobilya", sales: 90000 },
-      { group: "Ev", name: "Beyaz eşya", sales: 110000 },
-      { group: "Giyim", name: "Ayakkabı", sales: 45000 },
-      { group: "Giyim", name: "Tekstil", sales: 70000 },
+      { group: t("Elektronik"), name: t("Telefon"), sales: 180000 },
+      { group: t("Elektronik"), name: t("Bilgisayar"), sales: 140000 },
+      { group: t("Elektronik"), name: t("Tablet"), sales: 60000 },
+      { group: t("Ev"), name: t("Mobilya"), sales: 90000 },
+      { group: t("Ev"), name: t("Beyaz eşya"), sales: 110000 },
+      { group: t("Giyim"), name: t("Ayakkabı"), sales: 45000 },
+      { group: t("Giyim"), name: t("Tekstil"), sales: 70000 },
     ];
     const heat = [];
     for (const m of months.slice(0, 6)) {
@@ -130,12 +128,12 @@
       }
     }
     const sankey = [
-      { source: "Satış", target: "Kasa", value: 120 },
-      { source: "Satış", target: "Banka", value: 380 },
-      { source: "Kasa", target: "Gider", value: 80 },
-      { source: "Banka", target: "Tedarikçi", value: 220 },
-      { source: "Banka", target: "Maaş", value: 110 },
-      { source: "Banka", target: "Vergi", value: 40 },
+      { source: t("Satış"), target: t("Kasa"), value: 120 },
+      { source: t("Satış"), target: t("Banka"), value: 380 },
+      { source: t("Kasa"), target: t("Gider"), value: 80 },
+      { source: t("Banka"), target: t("Tedarikçi"), value: 220 },
+      { source: t("Banka"), target: t("Maaş"), value: 110 },
+      { source: t("Banka"), target: t("Vergi"), value: 40 },
     ];
     const candle = Array.from({ length: 30 }, (_, i) => {
       const open = 32 + Math.sin(i / 3) * 3 + i * 0.1;
@@ -149,17 +147,20 @@
       };
     });
     const waterfall = [
-      { name: "Açılış", value: 120000 },
-      { name: "Satışlar", value: 85000 },
-      { name: "Tahsilat", value: 30000 },
-      { name: "Maaşlar", value: -42000 },
-      { name: "Kira", value: -18000 },
-      { name: "Vergi", value: -21000 },
-      { name: "Kapanış", total: true },
+      { name: t("Açılış"), value: 120000 },
+      { name: t("Satışlar"), value: 85000 },
+      { name: t("Tahsilat"), value: 30000 },
+      { name: t("Maaşlar"), value: -42000 },
+      { name: t("Kira"), value: -18000 },
+      { name: t("Vergi"), value: -21000 },
+      { name: t("Kapanış"), total: true },
     ];
     const radar = [];
     for (const r of regions.slice(0, 2)) {
-      for (const k of ["Satış", "Tahsilat", "Kârlılık", "Müşteri", "Stok"]) {
+      for (
+        const k of t("Satış,Tahsilat,Kârlılık,Müşteri,Stok")
+          .split(",")
+      ) {
         radar.push({ region: r, kpi: k, score: 40 + Math.round(Math.random() * 60) });
       }
     }
@@ -168,12 +169,12 @@
     const specs = [
       {
         chart: "line",
-        title: "Line – Aylık satış",
+        title: t("Line – Aylık satış"),
         xField: "month",
         yField: "sales",
         format: TRY,
         smooth: true,
-        thresholds: [{ value: 50000, label: "Hedef" }],
+        thresholds: [{ value: 50000, label: t("Hedef") }],
         data: monthly,
       },
       {
@@ -188,7 +189,7 @@
       },
       {
         chart: "bar",
-        title: "Bar – Gradient + etiket",
+        title: t("Bar – Gradient + etiket"),
         xField: "month",
         yField: "sales",
         format: TRY,
@@ -199,7 +200,7 @@
       },
       {
         chart: "column",
-        title: "Column – Stacked bölge dağılımı",
+        title: t("Column – Stacked bölge dağılımı"),
         xField: "month",
         yField: "sales",
         seriesField: "region",
@@ -209,7 +210,7 @@
       },
       {
         chart: "hbar",
-        title: "Horizontal bar – Bölgeler",
+        title: t("Horizontal bar – Bölgeler"),
         xField: "region",
         yField: "sales",
         format: TRY,
@@ -236,7 +237,7 @@
       },
       {
         chart: "scatter",
-        title: "Scatter – Sipariş / marj",
+        title: t("Scatter – Sipariş / marj"),
         xField: "order",
         yField: "margin",
         format: { x: TRY, y: { type: "number", precision: 1, suffix: "%" } },
@@ -245,7 +246,7 @@
       },
       {
         chart: "bubble",
-        title: "Bubble – boyut: adet",
+        title: t("Bubble – boyut: adet"),
         xField: "order",
         yField: "margin",
         sizeField: "size",
@@ -254,7 +255,7 @@
       },
       {
         chart: "radar",
-        title: "Radar – Bölge KPI",
+        title: t("Radar – Bölge KPI"),
         xField: "kpi",
         yField: "score",
         seriesField: "region",
@@ -264,7 +265,7 @@
       },
       {
         chart: "funnel",
-        title: "Funnel – Satış hunisi",
+        title: t("Funnel – Satış hunisi"),
         nameField: "stage",
         valueField: "count",
         format: "integer",
@@ -272,7 +273,7 @@
       },
       {
         chart: "gauge",
-        title: "Gauge – Tahsilat oranı",
+        title: t("Gauge – Tahsilat oranı"),
         valueField: "ratio",
         min: 0,
         max: 100,
@@ -281,12 +282,12 @@
           value: 100,
           color: "#16a34a",
         }],
-        label: "Mart",
+        label: t("Mart"),
         data: [{ ratio: 72 }],
       },
       {
         chart: "treemap",
-        title: "Treemap – Ürün grupları",
+        title: t("Treemap – Ürün grupları"),
         nameField: "name",
         valueField: "sales",
         seriesField: "group",
@@ -295,7 +296,7 @@
       },
       {
         chart: "heatmap",
-        title: "Heatmap – Bölge / ay tahsilat",
+        title: t("Heatmap – Bölge / ay tahsilat"),
         xField: "month",
         yField: "region",
         valueField: "collections",
@@ -304,7 +305,7 @@
       },
       {
         chart: "waterfall",
-        title: "Waterfall – Nakit köprüsü",
+        title: t("Waterfall – Nakit köprüsü"),
         xField: "name",
         yField: "value",
         format: TRY,
@@ -313,14 +314,14 @@
       },
       {
         chart: "sankey",
-        title: "Sankey – Nakit akış yolları",
+        title: t("Sankey – Nakit akış yolları"),
         valueField: "value",
         format: { type: "number", suffix: " bin ₺" },
         data: sankey,
       },
       {
         chart: "candlestick",
-        title: "Candlestick – Kur",
+        title: t("Candlestick – Kur"),
         dateField: "date",
         format: { type: "number", precision: 2 },
         dataZoom: "inside",
@@ -328,14 +329,14 @@
       },
       {
         preset: "income-expense",
-        title: "Preset – Gelir / Gider",
+        title: t("Preset – Gelir / Gider"),
         xField: "month",
         format: TRY,
         data: monthly,
       },
       {
         preset: "debit-credit",
-        title: "Preset – Borç / Alacak / Bakiye (kümülatif)",
+        title: t("Preset – Borç / Alacak / Bakiye (kümülatif)"),
         xField: "month",
         format: TRY,
         opening: 5000,
@@ -343,7 +344,7 @@
       },
       {
         preset: "cash-flow",
-        title: "Preset – Nakit akış",
+        title: t("Preset – Nakit akış"),
         xField: "month",
         fields: { inflow: "income", outflow: "expense" },
         format: TRY,
@@ -351,23 +352,29 @@
       },
       {
         preset: "profit-loss",
-        title: "Preset – Kâr / Zarar",
+        title: t("Preset – Kâr / Zarar"),
         xField: "month",
         fields: { revenue: "sales", cost: "cost" },
         format: TRY,
         data: monthly,
       },
-      { preset: "balance", title: "Preset – Bakiye", xField: "month", format: TRY, data: monthly },
+      {
+        preset: "balance",
+        title: t("Preset – Bakiye"),
+        xField: "month",
+        format: TRY,
+        data: monthly,
+      },
       {
         preset: "budget-actual",
-        title: "Preset – Bütçe / Gerçekleşen",
+        title: t("Preset – Bütçe / Gerçekleşen"),
         xField: "month",
         format: TRY,
         data: monthly,
       },
       {
         chart: "bar",
-        title: "Drill down – Bölge › Ay (tıklayın)",
+        title: t("Drill down – Bölge › Ay (tıklayın)"),
         xField: "region",
         yField: "sales",
         format: TRY,
@@ -379,7 +386,7 @@
     ];
 
     const gallery = document.getElementById("gallery");
-    let theme = "light";
+    let theme = nav.theme;
     let handles = [];
     function draw() {
       for (const h of handles) h.destroy();
@@ -388,33 +395,32 @@
         const card = document.createElement("div");
         card.className = "card" + (s.class === "wide" ? " wide" : "");
         const h2 = document.createElement("h2");
-        h2.textContent = JSON.stringify({
-          ...s,
-          data: `[${s.data.length} rows]`,
-          title: undefined,
-          class: undefined,
-        });
+        h2.textContent = s.title;
+        const code = document.createElement("div");
         const host = document.createElement("div");
-        card.append(h2, host);
+        card.append(h2, code, host);
         gallery.append(card);
         const { class: _c, ...spec } = s;
-        return render(host, { type: "chart", theme, animation: false, ...spec }, {
+        // Usage tabs (JSON / HTML / React / Vue) generated from the very spec drawn below.
+        mountSnippets(code, { type: "chart", ...spec }, { title: s.title });
+        // The card heading carries the title; the chart itself renders without one.
+        return render(host, { type: "chart", theme, animation: false, ...spec, title: undefined }, {
+          locale: localeFor(lang),
           onError: (e) => console.error(s.title, e),
         });
       });
       Promise.allSettled(handles.map((h) => h.ready)).then((results) => {
         const failed = results.filter((r) => r.status === "rejected").length;
-        document.getElementById("count").textContent = `${
-          specs.length - failed
-        } / ${specs.length} grafik çizildi${failed ? `, ${failed} hata` : ""}`;
+        document.getElementById("count").textContent = `${specs.length - failed} / ${specs.length} ${
+          t("grafik çizildi")
+        }${failed ? `, ${failed} ${t("hata")}` : ""}`;
       });
     }
     draw();
-    document.getElementById("toggle").addEventListener("click", (e) => {
-      theme = theme === "light" ? "dark" : "light";
-      e.target.textContent = theme === "light" ? "Koyu tema" : "Açık tema";
+    const onTheme = (next) => {
+      theme = next;
       draw();
-    });
+    };
     </script>
   </body>
 </html>

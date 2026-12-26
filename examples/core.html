@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n>Codlook VIZ – Core Engine örnekleri</title>
+    <link rel="icon" type="image/svg+xml" href="../docs/assets/brand/icon.svg" />
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
+    <style>
+    body {
+      margin: 0;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
+      background: #f5f5f5;
+    }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+    main {
+      padding: 24px;
+      display: grid;
+      gap: 24px;
+    }
+    section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(15,23,42,.08);
+    }
+    section h2 {
+      font-size: 15px;
+      margin: 0 0 12px;
+      color: #3a3a3a;
+    }
+    .cv-root {
+      padding: 16px;
+      border-radius: 8px;
+    }
+    pre {
+      background: #171717;
+      color: #e5e5e5;
+      padding: 12px;
+      border-radius: 8px;
+      overflow: auto;
+      font-size: 12px;
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h2
+          data-i18n>Örnek 1 – Finans KPI satırı (JSON tanımı)</h2>
+        <div id="kpis"></div>
+      </section>
+      <section>
+        <h2
+          data-i18n>Örnek 2 – Hesaplanmış alanlar, filtre ve ifade şablonları</h2>
+        <div id="computed"></div>
+        <pre id="spec"></pre>
+      </section>
+    </main>
+    <script type="module">
+    import { render } from "../src/index.js";
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    const nav = mountNav(null, {
+      active: "examples",
+      lang,
+      title: "Core Engine",
+      subtitle: "Core Engine: stat, text, html, row, column",
+      right: ["[data-nav-slot]"],
+      theme: { initial: "light", persist: false, onChange: (next) => onTheme(next) },
+    });
+
+    const transactions = [
+      {
+        date: "2026-01-05",
+        customer: t("Acme A.Ş."),
+        debit: 12500,
+        credit: 0,
+        due: "2026-02-05",
+      },
+      { date: "2026-01-12", customer: "Beta Ltd.", debit: 0, credit: 8200, due: null },
+      {
+        date: "2026-02-02",
+        customer: t("Acme A.Ş."),
+        debit: 4300.75,
+        credit: 0,
+        due: "2026-03-02",
+      },
+      {
+        date: "2026-02-18",
+        customer: t("Çelik San."),
+        debit: 9800,
+        credit: 2500,
+        due: "2026-03-18",
+      },
+      {
+        date: "2026-03-01",
+        customer: t("Delta Tic."),
+        debit: 0,
+        credit: 15000,
+        due: null,
+      },
+      { date: "2026-03-09", customer: "Beta Ltd.", debit: 6200, credit: 0, due: "2026-04-09" },
+    ];
+
+    const kpiSpec = {
+      type: "row",
+      title: t("Mart 2026 – Özet"),
+      data: transactions,
+      components: [
+        {
+          type: "stat",
+          title: t("Toplam Borç"),
+          field: "debit",
+          format: { type: "currency", currency: "TRY" },
+          compare: { value: 30000, label: t("hedef") },
+        },
+        {
+          type: "stat",
+          title: t("Toplam Alacak"),
+          field: "credit",
+          format: "currency:TRY",
+          compare: { value: 20000, label: t("önceki dönem") },
+        },
+        {
+          type: "stat",
+          title: t("Bakiye"),
+          expr: "sum(rows, 'debit') - sum(rows, 'credit')",
+          format: { type: "currency", currency: "TRY", negative: "parentheses" },
+          colorBySign: true,
+          label: t("borç − alacak"),
+        },
+        {
+          type: "stat",
+          title: t("İşlem"),
+          fn: "count",
+          format: "integer",
+          label: t("{{ countDistinct(rows, 'customer') }} müşteri"),
+        },
+      ],
+    };
+
+    const computedSpec = {
+      type: "column",
+      data: transactions,
+      computed: [
+        { field: "net", expr: "debit - credit" },
+        { field: "overdueDays", expr: "due ? daysBetween(due, '2026-03-31') : null" },
+      ],
+      filters: { field: "net", op: "gt", value: 0 },
+      sort: "-net",
+      aggregates: [{ field: "net", fn: "sum" }, { fn: "count" }],
+      components: [
+        {
+          type: "text",
+          as: "h3",
+          text: t(
+            "{{ totals.count }} borçlu işlem, toplam net {{ format(totals.sum_net, 'currency:TRY') }}",
+          ),
+        },
+        {
+          type: "text",
+          text: t(
+            "En yüksek: {{ first(rows, 'customer') }} – {{ format(first(rows, 'net'), 'currency:TRY') }} ({{ first(rows, 'overdueDays') }} gün gecikme)",
+          ),
+        },
+        {
+          type: "html",
+          html: t(
+            "<p>HTML bileşeni <b>temizlenir<\/b>: <scr\u0069pt>alert(1)<\/scr\u0069pt><a href='javascript:alert(1)'>zararlı bağlantı<\/a> kaldırılır, <a href='https://example.com' target='_blank'>güvenli bağlantı<\/a> kalır.<\/p>",
+          ),
+        },
+      ],
+    };
+
+    let theme = nav.theme;
+    let handles = [];
+    function draw() {
+      for (const h of handles) h.destroy();
+      handles = [
+        render("#kpis", { ...kpiSpec, theme }, {
+          locale: localeFor(lang),
+          onError: (e) => console.error(e),
+        }),
+        render("#computed", { ...computedSpec, theme }, { locale: localeFor(lang) }),
+      ];
+    }
+    draw();
+    document.getElementById("spec").textContent = JSON.stringify(kpiSpec.components[2], null, 2);
+    const onTheme = (next) => {
+      theme = next;
+      draw();
+    };
+    </script>
+  </body>
+</html>

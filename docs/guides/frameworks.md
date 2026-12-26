@@ -20,7 +20,7 @@ aynı üç adım geçerlidir:
 import { useEffect, useRef } from "react";
 import { render } from "codlook-viz"; // veya "./codlook-viz/src/index.js"
 
-export function Codlook VIZ({ spec, options, onReady }) {
+export function CodlookViz({ spec, options, onReady }) {
   const host = useRef(null);
   const handle = useRef(null);
 
@@ -46,7 +46,7 @@ export function Codlook VIZ({ spec, options, onReady }) {
 ```
 
 Kullanım:
-`<Codlook VIZ spec={{ type: "chart", chart: "line", data, xField: "ay", yField: "satis" }} />`.
+`<CodlookViz spec={{ type: "chart", chart: "line", data, xField: "ay", yField: "satis" }} />`.
 `spec` nesnesini `useMemo` ile sabitleyin; her render'da yeni nesne üretmek gereksiz `update`
 çağrısına yol açar (zararsız ama boşa iş). Olaylar için `onReady` içinde `handle.on("select", fn)`
 bağlayın; `destroy()` abonelikleri de kaldırır.
@@ -212,7 +212,7 @@ Bileşen DOM ister; sunucuda `render()` çağrılmaz. Yalnızca istemcide yükle
 // Next.js (App Router)
 "use client";
 import dynamic from "next/dynamic";
-const Codlook VIZ = dynamic(() => import("./Codlook VIZ"), { ssr: false });
+const CodlookViz = dynamic(() => import("./CodlookViz"), { ssr: false });
 ```
 
 Nuxt'ta `<ClientOnly>`, SvelteKit'te `onMount` içinde `await import("codlook-viz")` aynı işi görür.

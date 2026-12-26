@@ -1,6 +1,6 @@
 // Runs the browser test suite (tests/index.html) in headless Chromium and fails on any failure.
 // Starts its own static server on a free port, so nothing else needs to be running.
-// Usage: deno task test:browser [--budget=600000] [--url=/tests/] [--keep] [--record-visual]
+// Usage: deno task test:browser [--budget=1800000] [--url=/tests/] [--keep] [--record-visual]
 //        deno task test:browser "--url=/tests/?trace=1"  → prints the tests that use most time
 //                               [--visual-soft]
 //   --record-visual runs the suite in recording mode and writes tests/visual/baselines.headless.js
@@ -12,10 +12,11 @@ import { serve } from "./serve.js";
 import { findBrowser, headlessArgs, parseArgs } from "./chromium.js";
 
 const args = parseArgs(Deno.args);
-// Virtual-time budget: the whole suite consumes ~122 s of virtual time (heavy vendor modules and
-// 50 ms waits are fast-forwarded), so 120 s was borderline and failed every other run. A hung page
-// still exits quickly: with nothing scheduled, virtual time jumps straight to the end of the budget.
-const budget = Number(args.budget ?? 600000);
+// Virtual-time budget: the suite consumes ~380 s of virtual time (`--url=/tests/?trace=1` lists the
+// consumers; the image and barcode rasterisation tests vary between runs), so 600 s stopped the run
+// early now and then with "No summary found". A hung page still exits quickly: with nothing
+// scheduled, virtual time jumps straight to the end of the budget, so headroom costs no wall time.
+const budget = Number(args.budget ?? 1800000);
 const record = args["record-visual"] === "true";
 const soft = args["visual-soft"] === "true";
 const base = args.url ?? "/tests/";

@@ -2,7 +2,7 @@
 // opens in any browser or mail client and prints with the same page rules as the on-screen
 // report. Pure function of the report model.
 
-import { pageGeometry, runningText } from "./model.js";
+import { pageGeometry, runningText, taxLine } from "./model.js";
 
 /** @typedef {import("./component.js").ReportModel} ReportModel */
 
@@ -58,9 +58,7 @@ export function buildHtml(model) {
   const company = [
     h.company.name,
     h.company.address,
-    h.company.taxOffice && h.company.taxId
-      ? `${h.company.taxOffice} V.D. ${h.company.taxId}`
-      : h.company.taxId,
+    taxLine(h.company, model.locale),
     h.company.phone,
     h.company.email,
   ].filter(Boolean).map(escapeHtml).join("\n");

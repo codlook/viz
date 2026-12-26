@@ -3,41 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook VIZ – Dashboard Örneği</title>
+    <title data-i18n>Codlook VIZ – Dashboard Örneği</title>
     <style>
     body {
       margin: 0;
-      font: 14px/1.5 system-ui, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
+      background: #f5f5f5;
+      color: #171717;
     }
     body.dark {
-      background: #0b1220;
-      color: #e2e8f0;
-    }
-    header {
-      padding: 12px 24px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
+      background: #161616;
+      color: #e5e5e5;
     }
     header h1 {
       font-size: 16px;
       margin: 0;
-    }
-    header button {
-      font: inherit;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      font-size: 13px;
     }
     header .right {
       margin-left: auto;
@@ -53,12 +33,12 @@
     }
     p.note {
       margin: 0 0 10px;
-      color: #64748b;
+      color: #737373;
       font-size: 13px;
     }
     pre#log {
-      background: #0f172a;
-      color: #e2e8f0;
+      background: #171717;
+      color: #e5e5e5;
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 12px;
@@ -67,18 +47,16 @@
       margin: 16px 0 0;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <header>
-      <h1>Codlook VIZ dashboard</h1>
-      <span id="count"></span>
-      <div class="right">
-        <button id="add">Bileşen ekle</button>
-        <button id="toggle">Koyu tema</button>
-      </div>
-    </header>
+    <div data-nav-slot hidden>
+      <span id="count" class="cv-nav-status"></span>
+      <button id="add" data-i18n>Bileşen ekle</button>
+    </div>
     <main>
-      <p class="note">
+      <p class="note" data-i18n="html">
         Tüm veriler bu geliştirme sunucusunun sahte API'sinden gelir: <code>/api/sales</code> (REST, 5 sayfa × 500 satır),
         <code>/api/sales/summary</code> (sunucu tarafı filtreli özet), <code>/graphql</code> (bölgeler) ve <code>/ws/ticks</code> (canlı fiyat akışı).
         Üstteki filtreler tüm bileşenleri etkiler; grafik çubuğuna tıklamak çapraz filtre uygular. "Düzenle" ile sürükleyip boyutlandırın;
@@ -89,20 +67,32 @@
     </main>
     <script type="module">
     import { render } from "../src/index.js";
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
     import { requireMockApi } from "./assets/mock-banner.js";
+    const { lang, t } = await initLang();
+    const nav = mountNav(null, {
+      active: "examples",
+      lang,
+      title: "Dashboard",
+      right: ["[data-nav-slot]"],
+      theme: { onChange: (next) => onTheme(next) },
+    });
+    document.body.classList.toggle("dark", nav.theme === "dark");
     requireMockApi();
 
     const log = document.getElementById("log");
     const say = (msg) => {
-      log.textContent = `${new Date().toLocaleTimeString("tr-TR")}  ${msg}\n${log.textContent}`.split(
-        "\n",
-      ).slice(0, 40).join("\n");
+      log.textContent = `${new Date().toLocaleTimeString(localeFor(lang))}  ${msg}\n${log.textContent}`
+        .split(
+          "\n",
+        ).slice(0, 40).join("\n");
     };
 
     const spec = {
       type: "dashboard",
       id: "satis-panosu",
-      title: "Satış panosu 2026",
+      title: t("Satış panosu 2026"),
       columns: 12,
       rowHeight: 64,
       gap: 12,
@@ -144,15 +134,34 @@
         },
       },
       filters: [
-        { field: "date", label: "Tarih", type: "daterange", default: "thisYear" },
-        { field: "region", label: "Bölge", optionsFrom: { datasource: "sales", field: "region" } },
-        { field: "channel", label: "Kanal", type: "multiselect", options: ["Mağaza", "Web", "Bayi"] },
+        { field: "date", label: t("Tarih"), type: "daterange", default: "thisYear" },
+        {
+          field: "region",
+          label: t("Bölge"),
+          optionsFrom: { datasource: "sales", field: "region" },
+        },
+        {
+          field: "channel",
+          label: t("Kanal"),
+          type: "multiselect", // Values match the mock API's data; only the labels follow the page language.
+          options: [
+            { value: "Mağaza", label: t("Mağaza") },
+            { value: "Web", label: "Web" },
+            { value: "Bayi", label: t("Bayi") },
+          ],
+        },
         {
           field: "category",
-          label: "Kategori",
+          label: t("Kategori"),
           optionsFrom: { datasource: "sales", field: "category" },
         },
-        { field: "minAmount", label: "Min. tutar", type: "number", op: "gte", width: 110 },
+        {
+          field: "minAmount",
+          label: t("Min. tutar"),
+          type: "number",
+          op: "gte",
+          width: 110,
+        },
       ],
       templates: {
         kpi: {
@@ -171,39 +180,44 @@
       pages: [
         {
           id: "ozet",
-          title: "Özet",
+          title: t("Özet"),
           widgets: [
             {
               id: "ciro",
               template: "kpi",
-              with: { field: "amount", fn: "sum", label: "Ciro", format: "currency" },
+              with: { field: "amount", fn: "sum", label: t("Ciro"), format: "currency" },
               x: 0,
               y: 0,
             },
             {
               id: "adet",
               template: "kpi",
-              with: { field: "qty", fn: "sum", label: "Adet", format: "integer" },
+              with: { field: "qty", fn: "sum", label: t("Adet"), format: "integer" },
               x: 3,
               y: 0,
             },
             {
               id: "ort",
               template: "kpi",
-              with: { field: "amount", fn: "avg", label: "Ortalama sepet", format: "currency" },
+              with: {
+                field: "amount",
+                fn: "avg",
+                label: t("Ortalama sepet"),
+                format: "currency",
+              },
               x: 6,
               y: 0,
             },
             {
               id: "islem",
               template: "kpi",
-              with: { field: "id", fn: "count", label: "İşlem", format: "integer" },
+              with: { field: "id", fn: "count", label: t("İşlem"), format: "integer" },
               x: 9,
               y: 0,
             },
             {
               id: "aylik",
-              title: "Aylık ciro",
+              title: t("Aylık ciro"),
               x: 0,
               y: 2,
               w: 8,
@@ -224,7 +238,7 @@
             },
             {
               id: "bolge",
-              title: "Bölgeye göre ciro (tıkla: çapraz filtre)",
+              title: t("Bölgeye göre ciro (tıkla: çapraz filtre)"),
               x: 8,
               y: 2,
               w: 4,
@@ -244,7 +258,7 @@
             },
             {
               id: "kanal",
-              title: "Kanal payı",
+              title: t("Kanal payı"),
               x: 0,
               y: 7,
               w: 4,
@@ -262,7 +276,7 @@
             },
             {
               id: "sunucu-ozet",
-              title: "Sunucu tarafı özet (tarih/kategori parametre olarak gider)",
+              title: t("Sunucu tarafı özet (tarih/kategori parametre olarak gider)"),
               x: 4,
               y: 7,
               w: 4,
@@ -271,9 +285,14 @@
                 type: "table",
                 datasource: "regionSummary",
                 columns: [
-                  { field: "region", header: "Bölge" },
-                  { field: "amount", header: "Ciro", type: "currency", aggregate: "sum" },
-                  { field: "count", header: "İşlem", type: "integer", aggregate: "sum" },
+                  { field: "region", header: t("Bölge") },
+                  { field: "amount", header: t("Ciro"), type: "currency", aggregate: "sum" },
+                  {
+                    field: "count",
+                    header: t("İşlem"),
+                    type: "integer",
+                    aggregate: "sum",
+                  },
                 ],
                 totals: true,
                 height: 200,
@@ -281,7 +300,7 @@
             },
             {
               id: "gql",
-              title: "GraphQL: bölgeler",
+              title: t("GraphQL: bölgeler"),
               x: 8,
               y: 7,
               w: 4,
@@ -297,7 +316,7 @@
             },
             {
               id: "liste",
-              title: "Son satışlar",
+              title: t("Son satışlar"),
               x: 0,
               y: 11,
               w: 12,
@@ -309,14 +328,14 @@
                 pagination: { pageSize: 25 },
                 searchable: true,
                 columns: [
-                  { field: "date", header: "Tarih", type: "date" },
-                  { field: "region", header: "Bölge" },
-                  { field: "city", header: "Şehir" },
-                  { field: "category", header: "Kategori" },
-                  { field: "channel", header: "Kanal" },
-                  { field: "customer", header: "Müşteri" },
-                  { field: "qty", header: "Adet", type: "integer" },
-                  { field: "amount", header: "Tutar", type: "currency", aggregate: "sum" },
+                  { field: "date", header: t("Tarih"), type: "date" },
+                  { field: "region", header: t("Bölge") },
+                  { field: "city", header: t("Şehir") },
+                  { field: "category", header: t("Kategori") },
+                  { field: "channel", header: t("Kanal") },
+                  { field: "customer", header: t("Müşteri") },
+                  { field: "qty", header: t("Adet"), type: "integer" },
+                  { field: "amount", header: t("Tutar"), type: "currency", aggregate: "sum" },
                 ],
               },
             },
@@ -324,11 +343,11 @@
         },
         {
           id: "canli",
-          title: "Canlı",
+          title: t("Canlı"),
           widgets: [
             {
               id: "ticks",
-              title: "Fiyat akışı (WebSocket, upsert)",
+              title: t("Fiyat akışı (WebSocket, upsert)"),
               x: 0,
               y: 0,
               w: 7,
@@ -339,16 +358,16 @@
                 datasource: "ticks",
                 sort: "symbol",
                 columns: [
-                  { field: "symbol", header: "Sembol" },
+                  { field: "symbol", header: t("Sembol") },
                   {
                     field: "price",
-                    header: "Fiyat",
+                    header: t("Fiyat"),
                     type: "number",
                     format: { style: "decimal", minimumFractionDigits: 2 },
                   },
-                  { field: "change", header: "Değişim", type: "number" },
-                  { field: "volume", header: "Hacim", type: "integer" },
-                  { field: "at", header: "Zaman", type: "datetime" },
+                  { field: "change", header: t("Değişim"), type: "number" },
+                  { field: "volume", header: t("Hacim"), type: "integer" },
+                  { field: "at", header: t("Zaman"), type: "datetime" },
                 ],
                 height: 320,
               },
@@ -363,7 +382,7 @@
               component: {
                 type: "stat",
                 datasource: "ticks",
-                label: "Toplam hacim (son mesajlar)",
+                label: t("Toplam hacim (son mesajlar)"),
                 field: "volume",
                 fn: "sum",
                 format: "integer",
@@ -371,7 +390,7 @@
             },
             {
               id: "tick-chart",
-              title: "Anlık fiyatlar",
+              title: t("Anlık fiyatlar"),
               x: 7,
               y: 2,
               w: 5,
@@ -393,17 +412,24 @@
 
     const t0 = performance.now();
     const handle = render("#dash", spec, {
-      theme: "light",
-      onError: (err) => say(`HATA ${err.code}: ${err.message}`),
+      theme: nav.theme,
+      locale: localeFor(lang),
+      onError: (err) => say(`${t("HATA")} ${err.code}: ${err.message}`),
     });
-    handle.on("filters", (f) => say(`filtre → ${JSON.stringify(f)}`));
-    handle.on("layout", (e) => say(`yerleşim (${e.reason}) sayfa=${e.page}`));
-    handle.on("select", (e) => say(`çapraz filtre: ${e.field} = ${e.value ?? "∅"}`));
-    handle.on("retry", (e) => say(`yeniden deneme #${e.attempt} ${e.url}`));
-    handle.on("live", (e) => say(`canlı: ${e.state}`));
+    handle.on("filters", (f) => say(`${t("filtre")} → ${JSON.stringify(f)}`));
+    handle.on(
+      "layout",
+      (e) => say(`${t("yerleşim")} (${e.reason}) ${t("sayfa")}=${e.page}`),
+    );
+    handle.on(
+      "select",
+      (e) => say(`${t("çapraz filtre")}: ${e.field} = ${e.value ?? "∅"}`),
+    );
+    handle.on("retry", (e) => say(`${t("yeniden deneme")} #${e.attempt} ${e.url}`));
+    handle.on("live", (e) => say(`${t("canlı")}: ${e.state}`));
     handle.ready.then(() => {
       document.getElementById("count").textContent = `${Math.round(performance.now() - t0)} ms`;
-      say("pano hazır");
+      say(t("pano hazır"));
     });
     window.dashboard = handle;
 
@@ -412,7 +438,7 @@
       extra++;
       handle.instance.addWidget({
         id: `ek-${extra}`,
-        title: `Ek bileşen ${extra}`,
+        title: `${t("Ek bileşen")} ${extra}`,
         w: 4,
         h: 2,
         component: {
@@ -420,16 +446,15 @@
           datasource: "sales",
           field: "amount",
           fn: "max",
-          label: "En yüksek tutar",
+          label: t("En yüksek tutar"),
           format: "currency",
         },
       });
     });
-    document.getElementById("toggle").addEventListener("click", () => {
-      const dark = document.body.classList.toggle("dark");
-      document.getElementById("toggle").textContent = dark ? "Açık tema" : "Koyu tema";
-      handle.update({ theme: dark ? "dark" : "light" });
-    });
+    const onTheme = (next) => {
+      document.body.classList.toggle("dark", next === "dark");
+      handle.update({ theme: next });
+    };
     </script>
   </body>
 </html>

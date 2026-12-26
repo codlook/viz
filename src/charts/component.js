@@ -5,7 +5,9 @@ import { Component } from "../core/component.js";
 import { filter } from "../core/data/filter.js";
 import { clear, el, ensureStyles } from "../core/dom.js";
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
+import { translator } from "../core/i18n.js";
 import { safeGet } from "../core/safe.js";
+import { MESSAGES } from "./messages.js";
 import { buildOption } from "./option-builder.js";
 import { applyPreset } from "./presets.js";
 import { toEChartsTheme } from "./theme.js";
@@ -41,6 +43,11 @@ export function getECharts() {
 
 export class ChartComponent extends Component {
   static type = "chart";
+
+  /** Translator for the module's UI strings in the render locale. */
+  get t() {
+    return translator(MESSAGES, this.ctx.locale);
+  }
 
   /**
    * @param {import("../core/context.js").RenderContext} ctx
@@ -131,7 +138,7 @@ export class ChartComponent extends Component {
       spec.xField = drill.field;
       this.renderBreadcrumb(drill);
     }
-    const preset = applyPreset(spec, rows, this.ctx.theme);
+    const preset = applyPreset(spec, rows, this.ctx.theme, this.ctx.locale);
     spec = preset.spec;
     rows = preset.rows;
     if (!rows.length) {
@@ -140,7 +147,7 @@ export class ChartComponent extends Component {
       this.canvas?.replaceChildren(
         el("div", {
           class: "cv-empty",
-          text: this.text(this.spec.emptyText) || "Gösterilecek veri yok",
+          text: this.text(this.spec.emptyText) || this.t("noData"),
         }),
       );
       return;
@@ -161,7 +168,7 @@ export class ChartComponent extends Component {
     }
     this.breadcrumb.hidden = false;
     const root = el("button", {
-      text: this.text(this.spec.drillRootLabel) || "Tümü",
+      text: this.text(this.spec.drillRootLabel) || this.t("all"),
       attrs: { type: "button" },
     });
     root.addEventListener("click", () => this.drillTo(0));

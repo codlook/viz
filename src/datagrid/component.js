@@ -10,9 +10,11 @@ import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { evalExpression, interpolateDeep } from "../core/expression/evaluator.js";
 import { rowScope } from "../core/data/compute.js";
 import { formatValue } from "../core/format.js";
+import { translator } from "../core/i18n.js";
 import { mountChild } from "../core/render.js";
 import { isSafeKey, splitPath } from "../core/safe.js";
 import { applyStyleRules, formatCell, normalizeColumns, parseEdit } from "./columns.js";
+import { MESSAGES } from "./messages.js";
 import {
   effectiveSpec,
   flattenDisplay,
@@ -163,6 +165,11 @@ export class DataGridComponent extends Component {
     return this.ctx.locale;
   }
 
+  /** Translator for the module's UI strings in the render locale. */
+  get t() {
+    return translator(MESSAGES, this.ctx.locale);
+  }
+
   /** Visible columns in render order (left pinned, normal, right pinned). */
   visibleColumns() {
     const cols = this.columns.filter((c) => !c.hidden && !this.state.hidden.has(c.key));
@@ -214,7 +221,7 @@ export class DataGridComponent extends Component {
     this.rows = rows;
     if (!this.mounted || !this.body) return;
     try {
-      this.columns = normalizeColumns(/** @type {any} */ (this.spec), rows);
+      this.columns = normalizeColumns(/** @type {any} */ (this.spec), rows, this.locale);
       this.state.selected = new Set([...this.state.selected].filter((r) => rows.includes(r)));
       this.buildShell();
       this.refresh();
@@ -309,8 +316,8 @@ export class DataGridComponent extends Component {
         const input = /** @type {HTMLInputElement} */ (el("input", {
           attrs: {
             type: "search",
-            placeholder: this.text(spec.searchPlaceholder) || "Ara…",
-            "aria-label": "Ara",
+            placeholder: this.text(spec.searchPlaceholder) || this.t("searchPlaceholder"),
+            "aria-label": this.t("search"),
           },
         }));
         input.value = this.state.search;
@@ -368,7 +375,7 @@ export class DataGridComponent extends Component {
   buildColumnMenu() {
     const wrap = el("div", { class: "cv-grid-menu" });
     const btn = el("button", {
-      text: this.text(this.spec.columnMenuLabel) || "Kolonlar",
+      text: this.text(this.spec.columnMenuLabel) || this.t("columns"),
       attrs: { type: "button" },
     });
     btn.addEventListener("click", (e) => {
@@ -497,7 +504,7 @@ export class DataGridComponent extends Component {
       metaX += m.width;
       if (m.kind === "checkbox") {
         const cb = /** @type {HTMLInputElement} */ (el("input", {
-          attrs: { type: "checkbox", "aria-label": "Tümünü seç" },
+          attrs: { type: "checkbox", "aria-label": this.t("selectAll") },
         }));
         const all = this.result?.allRows ?? [];
         cb.checked = all.length > 0 && all.every((r) => this.state.selected.has(r));
@@ -566,7 +573,7 @@ export class DataGridComponent extends Component {
         const input = /** @type {HTMLInputElement} */ (el("input", {
           attrs: {
             type: "text",
-            "aria-label": `${col.header} filtresi`,
+            "aria-label": this.t("filterFor", { column: col.header }),
             placeholder: col.numeric ? "= > < .." : "",
           },
         }));
@@ -695,7 +702,7 @@ export class DataGridComponent extends Component {
         el("td", {
           class: "cv-empty-cell",
           attrs: { colspan: String(span) },
-          text: this.text(this.spec.emptyText) || "Gösterilecek veri yok",
+          text: this.text(this.spec.emptyText) || this.t("noData"),
         }),
       );
       this.tbody.append(tr);
@@ -747,7 +754,7 @@ export class DataGridComponent extends Component {
       td.append(el("span", { class: "cv-caret", text: collapsed ? "▸" : "▾" }));
       const groupSpec = this.groupSpecs()[node.level];
       const label = groupSpec?.label ? `${groupSpec.label}: ` : "";
-      td.append(document.createTextNode(`${label}${node.keyText || "(boş)"}`));
+      td.append(document.createTextNode(`${label}${node.keyText || this.t("blank")}`));
       if (this.spec.groupCount !== false) {
         td.append(
           el("span", {
@@ -779,7 +786,7 @@ export class DataGridComponent extends Component {
         if (value !== undefined) td.textContent = formatFooter(col, value, this.locale);
         else if (i === 0) {
           td.textContent = `${
-            this.text(this.spec.subtotalLabel) || "Ara toplam"
+            this.text(this.spec.subtotalLabel) || this.t("subtotal")
           } – ${node.keyText}`;
           td.style.paddingLeft = `${10 + node.level * 18}px`;
         }
@@ -818,7 +825,7 @@ export class DataGridComponent extends Component {
       metaX += m.width;
       if (m.kind === "checkbox") {
         const cb = /** @type {HTMLInputElement} */ (el("input", {
-          attrs: { type: "checkbox", "aria-label": "Seç" },
+          attrs: { type: "checkbox", "aria-label": this.t("select") },
         }));
         cb.checked = this.state.selected.has(row);
         cb.addEventListener("click", (e) => {
@@ -831,7 +838,7 @@ export class DataGridComponent extends Component {
         const b = el("button", {
           class: "cv-expander",
           text: open ? "▾" : "▸",
-          attrs: { type: "button", "aria-expanded": String(open), "aria-label": "Detay" },
+          attrs: { type: "button", "aria-expanded": String(open), "aria-label": this.t("detail") },
         });
         b.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -906,7 +913,7 @@ export class DataGridComponent extends Component {
       const td = el("td", { class: `cv-align-${col.align}` });
       this.applyPin(td, col, pins);
       if (values[i] !== undefined) td.textContent = formatFooter(col, values[i], this.locale);
-      else if (i === 0) td.textContent = this.text(this.spec.totalsLabel) || "Genel toplam";
+      else if (i === 0) td.textContent = this.text(this.spec.totalsLabel) || this.t("grandTotal");
       tr.append(td);
     });
     this.tfoot.append(tr);
@@ -920,7 +927,9 @@ export class DataGridComponent extends Component {
       : this.result?.allRows.length ?? 0;
     const sel = this.state.selected.size;
     const fmt = (/** @type {number} */ n) => formatValue(n, "integer", { locale: this.locale });
-    count.textContent = sel ? `${fmt(sel)} seçili / ${fmt(total)} kayıt` : `${fmt(total)} kayıt`;
+    count.textContent = sel
+      ? this.t("selectedRecords", { n: fmt(sel), m: fmt(total) })
+      : this.t("records", { n: fmt(total) });
   }
 
   renderPager() {
@@ -943,11 +952,11 @@ export class DataGridComponent extends Component {
       [25, 50, 100, 250]);
     if (sizes.length > 1) {
       const sel = /** @type {HTMLSelectElement} */ (el("select", {
-        attrs: { "aria-label": "Sayfa boyutu" },
+        attrs: { "aria-label": this.t("pageSize") },
       }));
       for (const s of [...new Set([...sizes, this.state.pageSize])].sort((a, b) => a - b)) {
         const o = /** @type {HTMLOptionElement} */ (el("option", {
-          text: `${fmt(s)} / sayfa`,
+          text: this.t("perPage", { n: fmt(s) }),
           attrs: { value: String(s) },
         }));
         o.selected = s === this.state.pageSize;
@@ -958,11 +967,11 @@ export class DataGridComponent extends Component {
     }
     const prev = el("button", {
       text: "‹",
-      attrs: { type: "button", "aria-label": "Önceki sayfa" },
+      attrs: { type: "button", "aria-label": this.t("previousPage") },
     });
     const next = el("button", {
       text: "›",
-      attrs: { type: "button", "aria-label": "Sonraki sayfa" },
+      attrs: { type: "button", "aria-label": this.t("nextPage") },
     });
     /** @type {HTMLButtonElement} */ (prev).disabled = p.page <= 1;
     /** @type {HTMLButtonElement} */ (next).disabled = p.page >= p.pageCount;
@@ -1422,10 +1431,10 @@ export class DataGridComponent extends Component {
     const ed = this.editing;
     if (!ed) return true;
     const raw = ed.input instanceof HTMLSelectElement ? ed.input.value : ed.input.value;
-    const parsed = parseEdit(ed.col, raw);
+    const parsed = parseEdit(ed.col, raw, this.locale);
     if (!parsed.ok) {
       ed.input.classList.add("cv-invalid");
-      ed.input.title = parsed.message ?? "Geçersiz değer";
+      ed.input.title = parsed.message ?? this.t("invalidValue");
       this.ctx.events.emit("editInvalid", {
         id: this.spec.id,
         row: ed.row,
@@ -1442,7 +1451,7 @@ export class DataGridComponent extends Component {
       });
       if (!ok) {
         ed.input.classList.add("cv-invalid");
-        ed.input.title = "Doğrulama başarısız";
+        ed.input.title = this.t("validationFailed");
         this.ctx.events.emit("editInvalid", {
           id: this.spec.id,
           row: ed.row,
@@ -1535,7 +1544,7 @@ export class DataGridComponent extends Component {
       line.forEach((cell, i) => {
         const col = cols[start.c + i];
         if (!col || !col.editable || !d.row) return;
-        const parsed = parseEdit(col, cell);
+        const parsed = parseEdit(col, cell, this.locale);
         if (!parsed.ok) return;
         if (
           col.validate &&
@@ -1642,11 +1651,11 @@ export class DataGridComponent extends Component {
       if (d.kind === "group" && d.node) {
         const groupCol = this.columns.find((c) => c.field === d.node?.field);
         const cells = blank();
-        const label = `${groupCol?.header ?? d.node.field}: ${d.node.keyText || "(boş)"}`;
+        const label = `${groupCol?.header ?? d.node.field}: ${d.node.keyText || this.t("blank")}`;
         cells[0] = { text: label };
         rows.push({ kind: "group", level: d.level, cells, label });
       } else if (d.kind === "subtotal" && d.node) {
-        const label = `${this.text(spec.subtotalLabel) || "Ara toplam"} – ${d.node.keyText}`;
+        const label = `${this.text(spec.subtotalLabel) || this.t("subtotal")} – ${d.node.keyText}`;
         const cells = aggregateCells(d.node);
         if (!cells[0].text) cells[0] = { text: label };
         rows.push({ kind: "subtotal", level: d.level, cells, label });
@@ -1673,7 +1682,7 @@ export class DataGridComponent extends Component {
           align: col.align,
         };
       });
-      const label = this.text(spec.totalsLabel) || "Genel toplam";
+      const label = this.text(spec.totalsLabel) || this.t("grandTotal");
       if (!cells[0].text) cells[0] = { text: label };
       rows.push({ kind: "total", level: 0, cells, label });
     }

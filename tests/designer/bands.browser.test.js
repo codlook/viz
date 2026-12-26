@@ -278,3 +278,43 @@ test.browser("designer: add item buttons, groups, missing bands, library drop an
   handle.destroy();
   el.remove();
 });
+
+test.browser("designer: band editor keeps manual zoom across commits", async () => {
+  const { el, handle } = await designer({
+    type: "report",
+    title: "Bant yakınlaştırma",
+    page: { size: "A4", margins: 10 },
+    bands: {
+      detail: { height: 8, items: [{ kind: "field", x: 0, y: 0, w: 40, h: 6, field: "bolge" }] },
+    },
+    components: [],
+  });
+  const inst = /** @type {any} */ (handle.instance);
+  const ed0 = inst.bandEditor;
+  assert.ok(ed0, "band editor mounted");
+  assert.ok(ed0.zoom !== 3 || !ed0.fitZoom, "fit zoom measured from a real width");
+  // Manual zoom via the toolbar, then a commit (keyboard nudge) that rebuilds the canvas.
+  /** @type {HTMLButtonElement} */ (el.querySelector('[data-action="zoom-in"]')).click();
+  await tick(40);
+  const manual = inst.bandEditor.zoom;
+  assert.equal(inst.bandEditor.fitZoom, false);
+  const item = /** @type {HTMLElement} */ (el.querySelector(
+    '.lcd-bi[data-path=\'["bands","detail","items",0]\']',
+  ));
+  const r = item.getBoundingClientRect();
+  pointer(item, "pointerdown", r.left + 4, r.top + 4);
+  pointer(document, "pointerup", r.left + 4, r.top + 4);
+  await tick(40);
+  const editor = /** @type {HTMLElement} */ (el.querySelector(".lcd-bands"));
+  editor.focus();
+  // Delete commits and rebuilds the canvas with a fresh band editor.
+  editor.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true }));
+  await tick(80);
+  assert.ok(inst.bandEditor !== ed0, "canvas rebuilt a new band editor");
+  assert.equal(inst.bandEditor.zoom, manual);
+  assert.equal(inst.bandEditor.fitZoom, false);
+  const json = JSON.parse(/** @type {string} */ (await handle.export("json")));
+  assert.equal(json.bands.detail.items.length, 0);
+  handle.destroy();
+  el.remove();
+});

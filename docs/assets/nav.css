@@ -1,0 +1,284 @@
+/* Codlook VIZ site navigation – one bar for the landing page, docs portal, examples, benchmarks,
+   tests and brand pages. Colours fall back to the library's --cv-* variables when a theme is
+   applied to an ancestor (docs portal); otherwise the bar carries its own light/dark tokens. */
+.cv-nav {
+  --nav-bg: #ffffff;
+  --nav-fg: #171717;
+  --nav-muted: #737373;
+  --nav-line: #e5e5e5;
+  --nav-accent: #1d4ed8;
+  --nav-soft: rgba(29, 78, 216, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 20px;
+  box-sizing: border-box;
+  font: 14px/1.4 var(--cv-font-font-family, Inter, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif);
+  color: var(--cv-color-text, var(--nav-fg));
+  background: var(--cv-color-surface, var(--nav-bg));
+  border-bottom: 1px solid var(--cv-color-border, var(--nav-line));
+}
+.cv-nav[data-theme="dark"] {
+  --nav-bg: #161616;
+  --nav-fg: #e8e8e8;
+  --nav-muted: #9a9a9a;
+  --nav-line: #2c2c2c;
+  --nav-accent: #5b9cf6;
+  --nav-soft: rgba(91, 156, 246, 0.16);
+}
+.cv-nav *,
+.cv-nav *::before,
+.cv-nav *::after {
+  box-sizing: border-box;
+}
+.cv-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+.cv-nav-brand {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--cv-color-text, var(--nav-fg)) !important;
+}
+.cv-nav-brand img {
+  display: block;
+  width: 65px;
+}
+.cv-nav-version {
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cv-color-primary, var(--nav-accent)) 12%, transparent);
+  color: var(--cv-color-primary, var(--nav-accent));
+}
+.cv-nav-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-shrink: 0;
+  max-width: 320px;
+  padding-left: 14px;
+  border-left: 1px solid var(--cv-color-border, var(--nav-line));
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv-nav-title small {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--cv-color-muted, var(--nav-muted));
+}
+.cv-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.cv-nav-links a {
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--cv-color-muted, var(--nav-muted));
+  font-size: 14px;
+  white-space: nowrap;
+}
+.cv-nav-links a:hover {
+  color: var(--cv-color-text, var(--nav-fg));
+  background: color-mix(in srgb, var(--cv-color-primary, var(--nav-accent)) 8%, transparent);
+  text-decoration: none;
+}
+.cv-nav-links a[aria-current="page"] {
+  color: var(--cv-color-primary, var(--nav-accent));
+  background: color-mix(in srgb, var(--cv-color-primary, var(--nav-accent)) 12%, transparent);
+  font-weight: 600;
+}
+.cv-nav-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.cv-nav-slot:empty {
+  display: none;
+}
+.cv-nav-slot select,
+.cv-nav-slot button,
+.cv-nav-slot label,
+.cv-nav-slot span {
+  white-space: nowrap;
+}
+.cv-nav-slot select,
+.cv-nav-slot button,
+.cv-nav-slot input[type="text"],
+.cv-nav-slot input[type="search"],
+.cv-nav-btn,
+.cv-nav-theme,
+.cv-nav-lang-btn,
+.cv-nav-menu {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cv-color-border, var(--nav-line));
+  background: var(--cv-color-background, var(--nav-bg));
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cv-nav-slot button:hover,
+.cv-nav-btn:hover,
+.cv-nav-theme:hover,
+.cv-nav-lang-btn:hover,
+.cv-nav-menu:hover {
+  border-color: var(--cv-color-primary, var(--nav-accent));
+}
+.cv-nav-slot label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--cv-color-muted, var(--nav-muted));
+  white-space: nowrap;
+}
+.cv-nav-status {
+  font-size: 12px;
+  color: var(--cv-color-muted, var(--nav-muted));
+  white-space: nowrap;
+}
+.cv-nav-theme {
+  width: 34px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+/* Language menu: globe + current code opens a list of every language in its own name. */
+.cv-nav-lang {
+  position: relative;
+}
+.cv-nav-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.cv-nav-lang-btn svg {
+  opacity: 0.8;
+}
+.cv-nav-lang-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 170px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--cv-color-border, var(--nav-line));
+  border-radius: 10px;
+  background: var(--cv-color-background, var(--nav-bg));
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
+}
+.cv-nav-lang-list[hidden] {
+  display: none;
+}
+.cv-nav-lang-list button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.cv-nav-lang-list button:hover,
+.cv-nav-lang-list button:focus-visible {
+  background: var(--cv-color-surface, var(--nav-hover, rgb(127 127 127 / 0.12)));
+  outline: none;
+}
+.cv-nav-lang-list [aria-selected="true"] button {
+  font-weight: 600;
+}
+.cv-nav-lang-list [aria-selected="true"] button::after {
+  content: "✓";
+  color: var(--cv-color-primary, var(--nav-accent));
+}
+.cv-nav-menu {
+  display: none;
+  width: 38px;
+  padding: 0;
+  font-size: 18px;
+}
+/* Compact mode: set by nav.js when the bar is narrow or its content would overflow. Section
+   links move behind the "⋯" button; page controls keep their place. */
+.cv-nav-compact {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 56px;
+  padding: 0 12px;
+  gap: 10px;
+}
+.cv-nav-compact .cv-nav-title,
+.cv-nav-no-title .cv-nav-title {
+  display: none;
+}
+.cv-nav-compact .cv-nav-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+}
+.cv-nav-compact .cv-nav-right {
+  margin-left: auto;
+}
+.cv-nav-compact .cv-nav-right ~ .cv-nav-menu {
+  margin-left: 0;
+}
+.cv-nav-compact .cv-nav-links {
+  display: none;
+  order: 99;
+  flex-basis: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0 0 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cv-color-border, var(--nav-line));
+}
+.cv-nav-compact.cv-nav-open .cv-nav-links {
+  display: flex;
+}
+.cv-nav-compact .cv-nav-slot {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .cv-nav-version {
+    display: none;
+  }
+}
+@media print {
+  .cv-nav {
+    display: none !important;
+  }
+}

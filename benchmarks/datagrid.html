@@ -5,9 +5,9 @@
     <title>Codlook VIZ – DataGrid Benchmark</title>
     <style>
     body {
-      font: 14px/1.5 system-ui, sans-serif;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
       margin: 24px;
-      color: #0f172a;
+      color: #171717;
     }
     table.results {
       border-collapse: collapse;
@@ -15,7 +15,7 @@
     }
     .results td,
     .results th {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #e5e5e5;
       padding: 6px 12px;
       text-align: right;
     }
@@ -28,22 +28,36 @@
       margin-top: 24px;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <h1>DataGrid benchmark (gerçek ölçüm)</h1>
-    <p>Her satır sayısı için: ilk render (render() → ready, DOM dahil), sıralama (header tıklaması), filtre (kolon filtresi), arama, kaydırma (10 pencere güncellemesi, ortalama), gruplama (2 seviye + alt toplamlar). 3 tekrar, medyan.</p>
-    <button id="run">Çalıştır</button>
+    <script type="module">
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    mountNav(null, {
+      active: "benchmarks",
+      lang,
+      title: t("DataGrid benchmark (gerçek ölçüm)"),
+      theme: false,
+    });
+    </script>
+    <h1 data-i18n>DataGrid benchmark (gerçek ölçüm)</h1>
+    <p
+      data-i18n>Her satır sayısı için: ilk render (render() → ready, DOM dahil), sıralama (header tıklaması), filtre (kolon filtresi), arama, kaydırma (10 pencere güncellemesi, ortalama), gruplama (2 seviye + alt toplamlar). 3 tekrar, medyan.</p>
+    <button id="run" data-i18n>Çalıştır</button>
     <table class="results" id="results">
       <thead>
         <tr>
-          <th>Satır</th>
-          <th>İlk render (ms)</th>
-          <th>DOM satırı</th>
-          <th>Sıralama (ms)</th>
-          <th>Filtre (ms)</th>
-          <th>Arama (ms)</th>
-          <th>Kaydırma/pencere (ms)</th>
-          <th>Gruplama (ms)</th>
+          <th data-i18n>Satır</th>
+          <th data-i18n>İlk render (ms)</th>
+          <th data-i18n>DOM satırı</th>
+          <th data-i18n>Sıralama (ms)</th>
+          <th data-i18n>Filtre (ms)</th>
+          <th data-i18n>Arama (ms)</th>
+          <th data-i18n>Kaydırma/pencere (ms)</th>
+          <th data-i18n>Gruplama (ms)</th>
           <th>JS heap (MB)</th>
         </tr>
       </thead>
@@ -52,6 +66,8 @@
     <div id="host"></div>
     <script type="module">
     import { render } from "../src/index.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang } = await initLang();
 
     const heap =
       () => (performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(1) : "n/a");
@@ -105,7 +121,7 @@
         filterable: true,
         searchable: true,
         columnMenu: false,
-      });
+      }, { locale: localeFor(lang) });
       await handle.ready;
       const first = performance.now() - t0;
       const domRows = host.querySelectorAll("tbody tr.cv-grid-row").length;
@@ -144,7 +160,7 @@
         height: 420,
         groupBy: ["account", "city"],
         columnMenu: false,
-      });
+      }, { locale: localeFor(lang) });
       await grouped.ready;
       const groupMs = performance.now() - t4;
       grouped.destroy();
@@ -172,7 +188,7 @@
         };
         out.push(row);
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${n.toLocaleString("tr-TR")}</td><td>${
+        tr.innerHTML = `<td>${n.toLocaleString(localeFor(lang))}</td><td>${
           row.first.toFixed(1)
         }</td><td>${row.domRows}</td><td>${row.sort.toFixed(1)}</td><td>${
           row.filter.toFixed(1)

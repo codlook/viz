@@ -128,3 +128,27 @@ test.browser("pivot: invalid spec is rejected by the schema, bad aggregator repo
   assert.ok(el2.querySelector(".cv-error"), "unknown aggregator renders an error box");
   h.destroy();
 });
+
+test.browser("pivot totals follow the render locale", async () => {
+  const text = async (/** @type {{ locale?: string }} */ options) => {
+    const el = document.createElement("div");
+    document.body.append(el);
+    const handle = render(el, {
+      type: "pivot",
+      data: [{ r: "A", c: "X", v: 1 }, { r: "B", c: "Y", v: 2 }],
+      rows: ["r"],
+      columns: ["c"],
+      values: [{ field: "v", fn: "sum" }],
+    }, options);
+    await handle.ready;
+    const out = [
+      [...el.querySelectorAll("thead th")].at(-1)?.textContent?.trim(),
+      el.querySelector("tfoot td")?.textContent,
+    ];
+    handle.destroy();
+    el.remove();
+    return out;
+  };
+  assert.deepEqual(await text({}), ["Toplam", "Genel toplam"]);
+  assert.deepEqual(await text({ locale: "en-US" }), ["Total", "Grand total"]);
+});

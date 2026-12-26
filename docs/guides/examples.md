@@ -8,7 +8,7 @@ sayfanın devamında bileşen galerisi ve birleşik senaryolar yer alır.
 
 ```cv-gallery
 [
-  { "title": "Core: KPI satırı ve hesaplanmış alanlar", "description": "stat, text, html, row, column; filtre ve ifade şablonları.", "href": "../../examples/index.html", "tags": ["core"] },
+  { "title": "Core: KPI satırı ve hesaplanmış alanlar", "description": "stat, text, html, row, column; filtre ve ifade şablonları.", "href": "../../examples/core.html", "tags": ["core"] },
   { "title": "Chart Engine", "description": "17 grafik türü, finansal ön ayarlar, eşikler, drill-down, dışa aktarma.", "href": "../../examples/charts.html", "tags": ["chart"] },
   { "title": "DataGrid", "description": "100.000 satır sanal kaydırma, gruplama, düzenleme, seçim, detail satırları.", "href": "../../examples/datagrid.html", "tags": ["table"] },
   { "title": "Financial Engine", "description": "Fatura, KDV/tevkifat, kur farkı, yaşlandırma ve vade hesapları.", "href": "../../examples/finance.html", "tags": ["finance"] },

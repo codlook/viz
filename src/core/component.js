@@ -2,6 +2,8 @@
 // error display, loading state and resize observation so concrete components focus on content.
 
 import { clear, el, observeResize } from "./dom.js";
+import { translate } from "./i18n.js";
+import { CORE_MESSAGES } from "./messages.js";
 import { CodlookVizError } from "./errors.js";
 import { interpolate } from "./expression/evaluator.js";
 import { runPipeline } from "./data/pipeline.js";
@@ -320,7 +322,11 @@ export class Component {
     if (!this.body) return;
     clear(this.body);
     this.body.append(
-      el("div", { class: "cv-loading", text: this.text(this.spec.loadingText) || "Yükleniyor…" }),
+      el("div", {
+        class: "cv-loading",
+        text: this.text(this.spec.loadingText) ||
+          translate(CORE_MESSAGES, this.ctx.locale, "loading"),
+      }),
     );
   }
   destroy() {

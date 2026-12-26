@@ -3,41 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook VIZ – Harita Motoru Örnekleri</title>
+    <title data-i18n>Codlook VIZ – Harita Motoru Örnekleri</title>
     <style>
     body {
       margin: 0;
-      font: 14px/1.5 system-ui, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
+      background: #f5f5f5;
+      color: #171717;
     }
     body.dark {
-      background: #0b1220;
-      color: #e2e8f0;
-    }
-    header {
-      padding: 12px 24px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
+      background: #161616;
+      color: #e5e5e5;
     }
     header h1 {
       font-size: 16px;
       margin: 0;
-    }
-    header button {
-      font: inherit;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      margin-left: auto;
     }
     main {
       padding: 24px;
@@ -52,11 +32,11 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, .1);
     }
     body.dark .card {
-      background: #111827;
+      background: #1e1e1e;
     }
     .card p.note {
       margin: 0 0 8px;
-      color: #64748b;
+      color: #737373;
       font-size: 13px;
     }
     .linked {
@@ -65,36 +45,47 @@
       gap: 12px;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <header>
-      <h1>Codlook VIZ harita motoru</h1>
-      <span id="count"></span>
-      <button id="toggle">Koyu tema</button>
-    </header>
+    <div data-nav-slot hidden>
+      <span id="count" class="cv-nav-status"></span>
+    </div>
     <main id="main"></main>
     <script type="module">
     import { render } from "../src/index.js";
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    const nav = mountNav(null, {
+      active: "examples",
+      lang,
+      title: t("Harita motoru"),
+      right: ["[data-nav-slot]"],
+      theme: { onChange: (next) => onTheme(next) },
+    });
+    document.body.classList.toggle("dark", nav.theme === "dark");
 
     const cities = [
       ["İstanbul", 41.0082, 28.9784, "Marmara"],
-      ["Ankara", 39.9334, 32.8597, "İç Anadolu"],
-      ["İzmir", 38.4237, 27.1428, "Ege"],
+      ["Ankara", 39.9334, 32.8597, t("İç Anadolu")],
+      ["İzmir", 38.4237, 27.1428, t("Ege")],
       ["Bursa", 40.1826, 29.0665, "Marmara"],
-      ["Antalya", 36.8969, 30.7133, "Akdeniz"],
-      ["Adana", 37.0, 35.3213, "Akdeniz"],
-      ["Konya", 37.8746, 32.4932, "İç Anadolu"],
-      ["Gaziantep", 37.0662, 37.3833, "Güneydoğu"],
-      ["Kayseri", 38.7312, 35.4787, "İç Anadolu"],
-      ["Samsun", 41.2867, 36.33, "Karadeniz"],
-      ["Trabzon", 41.0027, 39.7168, "Karadeniz"],
-      ["Diyarbakır", 37.9144, 40.2306, "Güneydoğu"],
-      ["Erzurum", 39.9, 41.27, "Doğu Anadolu"],
-      ["Van", 38.4891, 43.4089, "Doğu Anadolu"],
-      ["Denizli", 37.7765, 29.0864, "Ege"],
-      ["Eskişehir", 39.7767, 30.5206, "İç Anadolu"],
-      ["Mersin", 36.8121, 34.6415, "Akdeniz"],
-      ["Şanlıurfa", 37.1591, 38.7969, "Güneydoğu"],
+      ["Antalya", 36.8969, 30.7133, t("Akdeniz")],
+      ["Adana", 37.0, 35.3213, t("Akdeniz")],
+      ["Konya", 37.8746, 32.4932, t("İç Anadolu")],
+      ["Gaziantep", 37.0662, 37.3833, t("Güneydoğu")],
+      ["Kayseri", 38.7312, 35.4787, t("İç Anadolu")],
+      ["Samsun", 41.2867, 36.33, t("Karadeniz")],
+      ["Trabzon", 41.0027, 39.7168, t("Karadeniz")],
+      ["Diyarbakır", 37.9144, 40.2306, t("Güneydoğu")],
+      ["Erzurum", 39.9, 41.27, t("Doğu Anadolu")],
+      ["Van", 38.4891, 43.4089, t("Doğu Anadolu")],
+      ["Denizli", 37.7765, 29.0864, t("Ege")],
+      ["Eskişehir", 39.7767, 30.5206, t("İç Anadolu")],
+      ["Mersin", 36.8121, 34.6415, t("Akdeniz")],
+      ["Şanlıurfa", 37.1591, 38.7969, t("Güneydoğu")],
     ];
     let seed = 11;
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -139,15 +130,15 @@
       [38.7312, 35.4787],
       [37.0, 35.3213],
       [36.8121, 34.6415],
-    ].map(([lat, lng], i) => ({ order: i, lat, lng, leg: "İstanbul–Mersin" }));
+    ].map(([lat, lng], i) => ({ order: i, lat, lng, leg: t("İstanbul–Mersin") }));
 
     const cards = [
       [
-        "Şube haritası (marker + popup + lejant)",
-        "Bölgeye göre renk, satışa göre boyut; tıklayınca filtre olayı. OpenStreetMap karoları.",
+        t("Şube haritası (marker + popup + lejant)"),
+        t("Bölgeye göre renk, satışa göre boyut; tıklayınca filtre olayı. OpenStreetMap karoları."),
         {
           type: "map",
-          title: "Şubeler",
+          title: t("Şubeler"),
           height: 380,
           data: branches,
           controls: { export: true },
@@ -162,52 +153,61 @@
             minRadius: 6,
             maxRadius: 22,
             format: "currency",
-            popup:
-              "<b>{{ city }}</b><br>Satış: {{ formatNumber(sales, 0) }} ₺<br>Personel: {{ staff }}<br>Müdür: {{ manager }}",
+            popup: t(
+              "<b>{{ city }}<\/b><br>Satış: {{ formatNumber(sales, 0) }} ₺<br>Personel: {{ staff }}<br>Müdür: {{ manager }}",
+            ),
           }],
         },
       ],
-      ["Müşteri kümeleri (3.000 nokta)", "Marker kümeleme; yakınlaştırınca kümeler açılır.", {
-        type: "map",
-        title: "Müşteriler",
-        height: 380,
-        data: customers,
-
-        layers: [{
-          type: "cluster",
-          latField: "lat",
-          lngField: "lng",
-          labelField: "city",
-          valueField: "amount",
-          format: "currency",
-        }],
-      }],
-      ["Satış yoğunluğu (ısı haritası)", "Tutar ağırlıklı yoğunluk; kendi canvas katmanımız.", {
-        type: "map",
-        title: "Yoğunluk",
-        height: 380,
-        data: customers,
-
-        layers: [{
-          type: "heat",
-          latField: "lat",
-          lngField: "lng",
-          valueField: "amount",
-          radius: 22,
-          blur: 18,
-        }],
-      }],
       [
-        "İl bazında satış (choropleth, Leaflet)",
-        "Türkiye il sınırları (81 il) ile birleştirme; tıklayınca bağlı tablo filtrelenir.",
+        t("Müşteri kümeleri (3.000 nokta)"),
+        t("Marker kümeleme; yakınlaştırınca kümeler açılır."),
         {
           type: "map",
-          title: "İl bazında satış",
+          title: t("Müşteriler"),
+          height: 380,
+          data: customers,
+
+          layers: [{
+            type: "cluster",
+            latField: "lat",
+            lngField: "lng",
+            labelField: "city",
+            valueField: "amount",
+            format: "currency",
+          }],
+        },
+      ],
+      [
+        t("Satış yoğunluğu (ısı haritası)"),
+        t("Tutar ağırlıklı yoğunluk; kendi canvas katmanımız."),
+        {
+          type: "map",
+          title: t("Yoğunluk"),
+          height: 380,
+          data: customers,
+
+          layers: [{
+            type: "heat",
+            latField: "lat",
+            lngField: "lng",
+            valueField: "amount",
+            radius: 22,
+            blur: 18,
+          }],
+        },
+      ],
+      [
+        t("İl bazında satış (choropleth, Leaflet)"),
+        t("Türkiye il sınırları (81 il) ile birleştirme; tıklayınca bağlı tablo filtrelenir."),
+        {
+          type: "map",
+          title: t("İl bazında satış"),
           height: 420,
           data: provinceSales,
           tiles: "none",
           clickFilter: "il",
-          legend: { title: "Satış (₺)" },
+          legend: { title: t("Satış (₺)") },
           layers: [{
             type: "choropleth",
             geo: "turkey-provinces",
@@ -221,15 +221,15 @@
         "linked",
       ],
       [
-        "ECharts geo (karosuz, PDF rapora uygun)",
-        "Aynı veri, ECharts map serisi; export PNG doğrudan çalışır.",
+        t("ECharts geo (karosuz, PDF rapora uygun)"),
+        t("Aynı veri, ECharts map serisi; export PNG doğrudan çalışır."),
         {
           type: "map",
           provider: "echarts",
-          title: "İl bazında adet",
+          title: t("İl bazında adet"),
           height: 420,
           data: provinceSales,
-          legend: { title: "Belge adedi" },
+          legend: { title: t("Belge adedi") },
           controls: { export: true },
           layers: [{
             type: "choropleth",
@@ -251,18 +251,18 @@
         },
       ],
       [
-        "Rota, daireler ve GeoJSON",
-        "Polyline (sıralı noktalar), daire (metre yarıçap), inline GeoJSON alan; katman kontrolü ile aç/kapat.",
+        t("Rota, daireler ve GeoJSON"),
+        t("Polyline (sıralı noktalar), daire (metre yarıçap), inline GeoJSON alan; katman kontrolü ile aç/kapat."),
         {
           type: "map",
-          title: "Lojistik",
+          title: t("Lojistik"),
           height: 380,
           data: route,
           controls: { scale: true },
           layers: [
             {
               type: "polylines",
-              name: "Rota",
+              name: t("Rota"),
               latField: "lat",
               lngField: "lng",
               groupField: "leg",
@@ -272,7 +272,7 @@
             },
             {
               type: "circles",
-              name: "Teslimat alanı",
+              name: t("Teslimat alanı"),
               latField: "lat",
               lngField: "lng",
               radius: 25000,
@@ -282,10 +282,10 @@
             },
             {
               type: "geojson",
-              name: "Bölge",
+              name: t("Bölge"),
               geo: {
                 type: "Feature",
-                properties: { name: "Marmara operasyon" },
+                properties: { name: t("Marmara operasyon") },
                 geometry: {
                   type: "Polygon",
                   coordinates: [[[26.5, 40.0], [30.5, 40.0], [30.5, 42.0], [26.5, 42.0], [26.5, 40.0]]],
@@ -299,7 +299,7 @@
     ];
 
     const main = document.getElementById("main");
-    let theme = "light";
+    let theme = nav.theme;
     const handles = [];
     function draw() {
       for (const h of handles) h.destroy();
@@ -318,44 +318,52 @@
           const mapEl = document.createElement("div");
           const tableEl = document.createElement("div");
           slot.append(mapEl, tableEl);
-          const mapHandle = render(mapEl, { theme, ...spec }, { onError: (e) => console.error(e) });
+          const mapHandle = render(mapEl, { theme, ...spec }, {
+            locale: localeFor(lang),
+            onError: (e) => console.error(e),
+          });
           const tableHandle = render(tableEl, {
             theme,
             type: "table",
-            title: "İl listesi",
+            title: t("İl listesi"),
             data: provinceSales,
             filters: [{ expr: "isNull(filters.il) || il == filters.il" }],
             height: 400,
             showTotals: true,
             sort: { field: "tutar", dir: "desc" },
-            columns: [{ field: "il", header: "İl" }, {
+            columns: [{ field: "il", header: t("İl") }, {
               field: "tutar",
-              header: "Satış",
+              header: t("Satış"),
               type: "currency",
-            }, { field: "adet", header: "Adet", type: "integer" }],
-          }, { onError: (e) => console.error(e) });
+            }, { field: "adet", header: t("Adet"), type: "integer" }],
+          }, {
+            locale: localeFor(lang),
+            onError: (e) => console.error(e),
+          });
           mapHandle.on(
             "select",
             ({ value }) => tableHandle.setFilters({ il: value }),
           );
           handles.push(mapHandle, tableHandle);
         } else {
-          handles.push(render(slot, { theme, ...spec }, { onError: (e) => console.error(e) }));
+          handles.push(render(slot, { theme, ...spec }, {
+            locale: localeFor(lang),
+            onError: (e) => console.error(e),
+          }));
         }
       }
       Promise.all(handles.map((h) => h.ready)).then(() => {
-        document.getElementById("count").textContent = `${cards.length} harita, ${
+        document.getElementById("count").textContent = `${cards.length} ${t("harita")}, ${
           (performance.now() - t0).toFixed(0)
         } ms`;
       });
       window.mapHandles = handles;
     }
-    document.getElementById("toggle").addEventListener("click", (e) => {
-      theme = theme === "light" ? "dark" : "light";
+    const onTheme = (next) => {
+      theme = next;
       document.body.classList.toggle("dark", theme === "dark");
-      e.target.textContent = theme === "light" ? "Koyu tema" : "Açık tema";
       draw();
-    });
+    };
     draw();
     </script>
   </body>

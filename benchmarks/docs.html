@@ -2,12 +2,12 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <title>Codlook VIZ – Docs Benchmark</title>
+    <title data-i18n>Codlook VIZ – Belge Portalı Benchmark</title>
     <style>
     body {
-      font: 14px system-ui, sans-serif;
+      font: 14px Inter, system-ui, sans-serif;
       margin: 24px;
-      color: #0f172a;
+      color: #171717;
     }
     table {
       border-collapse: collapse;
@@ -27,16 +27,30 @@
       width: 1200px;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <h1>Docs portal benchmark</h1>
-    <p>Konsolda <code>await runBenchmark()</code> çağırın. Değerler 3 tekrarın medyanıdır (ms).</p>
+    <script type="module">
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    mountNav(null, {
+      active: "benchmarks",
+      lang,
+      title: t("Belge portalı benchmark"),
+      theme: false,
+    });
+    </script>
+    <h1 data-i18n>Belge portalı benchmark</h1>
+    <p
+      data-i18n="html">Konsolda <code>await runBenchmark()</code> çağırın. Değerler 3 tekrarın medyanıdır (ms).</p>
     <table id="out">
       <thead>
         <tr>
-          <th>Senaryo</th>
-          <th>Boyut</th>
-          <th>Süre (ms)</th>
+          <th data-i18n>Senaryo</th>
+          <th data-i18n>Boyut</th>
+          <th data-i18n>Süre (ms)</th>
         </tr>
       </thead>
       <tbody></tbody>
@@ -48,6 +62,8 @@
     import { buildIndex, search } from "../docs/assets/search.js";
     import { PAGES } from "../docs/assets/pages.js";
     import { createPortal, memoryRouter } from "../docs/assets/portal.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
 
     const BASE = new URL("../docs/", location.href).href;
     const tbody = document.querySelector("#out tbody");
@@ -81,11 +97,12 @@
           markdown: await (await fetch(new URL(p.source, BASE))).text(),
         })),
       );
+      const pageCount = t("{0} sayfa", [docs.length]);
       const totalKb = docs.reduce((s, d) => s + d.markdown.length, 0) / 1024;
       results.push(
         await measure(
-          "markdown ayrıştırma (tüm sayfalar)",
-          `${docs.length} sayfa, ${totalKb.toFixed(0)} KB`,
+          t("markdown ayrıştırma (tüm sayfalar)"),
+          `${pageCount}, ${totalKb.toFixed(0)} KB`,
           () => {
             const t = performance.now();
             for (const d of docs) parseMarkdown(d.markdown);
@@ -95,8 +112,8 @@
       );
       results.push(
         await measure(
-          "markdown → DOM (tüm sayfalar, canlı bloklar hariç)",
-          `${docs.length} sayfa`,
+          t("markdown → DOM (tüm sayfalar, canlı bloklar hariç)"),
+          pageCount,
           () => {
             const t = performance.now();
             for (const d of docs) {
@@ -110,30 +127,34 @@
       );
       let index;
       results.push(
-        await measure("arama dizini oluşturma", `${docs.length} sayfa`, () => {
+        await measure(t("arama dizini oluşturma"), pageCount, () => {
           const t = performance.now();
           index = buildIndex(docs);
           return performance.now() - t;
         }),
       );
       results.push(
-        await measure("arama sorgusu", `${index.sections.length} bölüm × 50 sorgu`, () => {
-          const terms = [
-            "candlestick",
-            "pagination",
-            "kdv",
-            "tema",
-            "websocket",
-            "designer",
-            "filtre",
-            "export",
-            "harita",
-            "schema",
-          ];
-          const t = performance.now();
-          for (let i = 0; i < 50; i++) search(index, terms[i % terms.length]);
-          return performance.now() - t;
-        }),
+        await measure(
+          t("arama sorgusu"),
+          t("{0} bölüm × 50 sorgu", [index.sections.length]),
+          () => {
+            const terms = [
+              "candlestick",
+              "pagination",
+              "kdv",
+              "tema",
+              "websocket",
+              "designer",
+              "filtre",
+              "export",
+              "harita",
+              "schema",
+            ];
+            const t = performance.now();
+            for (let i = 0; i < 50; i++) search(index, terms[i % terms.length]);
+            return performance.now() - t;
+          },
+        ),
       );
       const router = memoryRouter("#/introduction");
       const portal = createPortal(host, { baseUrl: BASE, router, theme: "light", setTitle: false });
@@ -141,16 +162,20 @@
       await settled(host);
       for (const id of ["json-configuration", "chart-engine", "api-reference"]) {
         results.push(
-          await measure("sayfa geçişi → içerik hazır", id, async () => {
-            router.set("#/introduction");
-            await tick(0);
-            await settled(host);
-            const t = performance.now();
-            router.set(`#/${id}`);
-            await settled(host);
-            await Promise.allSettled([...portal.pageHandles].map((h) => h.ready));
-            return performance.now() - t;
-          }),
+          await measure(
+            t("sayfa geçişi → içerik hazır"),
+            id,
+            async () => {
+              router.set("#/introduction");
+              await tick(0);
+              await settled(host);
+              const t = performance.now();
+              router.set(`#/${id}`);
+              await settled(host);
+              await Promise.allSettled([...portal.pageHandles].map((h) => h.ready));
+              return performance.now() - t;
+            },
+          ),
         );
       }
       portal.destroy();

@@ -1,7 +1,9 @@
 // Pure report model helpers: page geometry, header band contents, filter summaries and running
 // header/footer templates. No DOM, no vendor code: everything here is unit tested under Deno.
 
-import { formatValue, toDate } from "../core/format.js";
+import { DEFAULT_LOCALE, formatValue, toDate } from "../core/format.js";
+import { translate, translator } from "../core/i18n.js";
+import { MESSAGES } from "./messages.js";
 
 export { mmToPt, PAGE_SIZES, pageGeometry } from "../core/page.js";
 /** @typedef {import("../core/page.js").PageGeometry} PageGeometry */
@@ -15,18 +17,17 @@ const OPS = /** @type {Record<string, string>} */ ({
   lte: "≤",
   in: "∈",
   nin: "∉",
-  contains: "içerir",
-  notContains: "içermez",
-  startsWith: "ile başlar",
-  endsWith: "ile biter",
-  between: "arası",
-  isNull: "boş",
-  notNull: "dolu",
-  isEmpty: "boş",
-  notEmpty: "dolu",
-  isTrue: "evet",
-  isFalse: "hayır",
 });
+
+/**
+ * Symbol or word for a filter operator; unknown operators are returned as given.
+ * @param {string} op
+ * @param {string} [locale]
+ */
+function opText(op, locale = DEFAULT_LOCALE) {
+  const key = `op.${op}`;
+  return OPS[op] ?? (key in MESSAGES.tr ? translate(MESSAGES, locale, key) : op);
+}
 
 /**
  * Human readable summary of a filter spec, e.g. `Cari = Acme; Tarih 2026-01-01..2026-01-31`.
@@ -48,15 +49,18 @@ export function describeFilters(filters, opts = {}) {
  */
 function describeOne(f, opts) {
   if (!f || typeof f !== "object") return "";
+  const t = translator(MESSAGES, opts.locale ?? DEFAULT_LOCALE);
   if (Array.isArray(f.and)) {
-    return f.and.map((/** @type {any} */ x) => describeOne(x, opts)).filter(Boolean).join(" ve ");
+    return f.and.map((/** @type {any} */ x) => describeOne(x, opts)).filter(Boolean).join(
+      ` ${t("and")} `,
+    );
   }
   if (Array.isArray(f.or)) {
     return "(" + f.or.map((/** @type {any} */ x) =>
       describeOne(x, opts)
-    ).filter(Boolean).join(" veya ") + ")";
+    ).filter(Boolean).join(` ${t("or")} `) + ")";
   }
-  if (f.not) return "değil (" + describeOne(f.not, opts) + ")";
+  if (f.not) return `${t("not")} (${describeOne(f.not, opts)})`;
   // Parameter-driven expressions are already summarised by the parameter lines.
   if (typeof f.expr === "string") return f.expr.includes("params.") ? "" : f.expr;
   if (typeof f.field !== "string") return "";
@@ -73,12 +77,12 @@ function describeOne(f, opts) {
   }
   if (op === "in" || op === "nin") {
     const vals = Array.isArray(f.value) ? f.value.map(fmt).join(", ") : fmt(f.value);
-    return `${label} ${OPS[op]} {${vals}}`;
+    return `${label} ${opText(op, opts.locale)} {${vals}}`;
   }
   if (["isNull", "notNull", "isEmpty", "notEmpty", "isTrue", "isFalse"].includes(op)) {
-    return `${label} ${OPS[op]}`;
+    return `${label} ${opText(op, opts.locale)}`;
   }
-  return `${label} ${OPS[op] ?? op} ${fmt(f.value)}`;
+  return `${label} ${opText(op, opts.locale)} ${fmt(f.value)}`;
 }
 
 /**
@@ -86,15 +90,25 @@ function describeOne(f, opts) {
  * @param {{ from?: unknown, to?: unknown, label?: string }|undefined} period
  * @param {string} [locale]
  */
-export function periodText(period, locale) {
+export function periodText(period, locale = DEFAULT_LOCALE) {
   if (!period) return "";
   if (period.label) return period.label;
   const from = period.from ? formatValue(period.from, "date", { locale }) : "";
   const to = period.to ? formatValue(period.to, "date", { locale }) : "";
   if (from && to) return `${from} – ${to}`;
-  if (from) return `${from} itibarıyla`;
-  if (to) return `${to} tarihine kadar`;
+  if (from) return translate(MESSAGES, locale, "periodFrom", { date: from });
+  if (to) return translate(MESSAGES, locale, "periodTo", { date: to });
   return "";
+}
+
+/**
+ * Company tax line: "Kadıköy V.D. 1234567890", or the bare tax id without an office.
+ * @param {{ taxOffice?: string, taxId?: string }} company
+ * @param {string} [locale]
+ */
+export function taxLine(company, locale = DEFAULT_LOCALE) {
+  const { taxOffice: office, taxId: id } = company;
+  return office && id ? translate(MESSAGES, locale, "taxLine", { office, id }) : id;
 }
 
 /**
@@ -113,21 +127,22 @@ export function periodText(period, locale) {
  * @returns {HeaderModel}
  */
 export function headerModel(spec, env = {}) {
-  const locale = env.locale;
+  const locale = env.locale ?? DEFAULT_LOCALE;
+  const t = translator(MESSAGES, locale);
   /** @type {{ label: string, value: string }[]} */
   const meta = [];
   if (spec.date !== false) {
     const d = spec.date === true || spec.date === undefined ? env.now ?? new Date() : spec.date;
-    meta.push({ label: "Rapor tarihi", value: formatValue(d, "date", { locale }) });
+    meta.push({ label: t("reportDate"), value: formatValue(d, "date", { locale }) });
   }
   const p = periodText(spec.period, locale);
-  if (p) meta.push({ label: "Dönem", value: p });
-  if (spec.currency) meta.push({ label: "Para birimi", value: String(spec.currency) });
+  if (p) meta.push({ label: t("period"), value: p });
+  if (spec.currency) meta.push({ label: t("currency"), value: String(spec.currency) });
   if (spec.filtersSummary !== false) {
     const text = typeof spec.filtersSummary === "string"
       ? spec.filtersSummary
       : describeFilters(spec.filters ?? env.filters, { labels: env.labels, locale });
-    if (text) meta.push({ label: "Filtreler", value: text });
+    if (text) meta.push({ label: t("filters"), value: text });
   }
   for (const m of Array.isArray(spec.meta) ? spec.meta : []) {
     if (m && typeof m === "object" && m.label !== undefined) {

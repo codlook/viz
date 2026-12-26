@@ -77,7 +77,7 @@ export class EChartsGeoAdapter {
     }
     const nameProp = geoLayer.spec.nameProperty ?? geoLayer.spec.keyProperty ?? "name";
     const mapName = registerGeo(geoLayer.geo, nameProp);
-    const textColor = opts.dark ? "#e2e8f0" : "#0f172a";
+    const textColor = opts.dark ? "#e8e8e8" : "#171717";
     /** @type {any[]} */
     const series = [];
     for (const layer of model.layers) {
@@ -92,7 +92,7 @@ export class EChartsGeoAdapter {
           label: { show: false },
           emphasis: {
             label: { show: true, color: textColor },
-            itemStyle: { areaColor: undefined, borderColor: "#0f172a", borderWidth: 1.5 },
+            itemStyle: { areaColor: undefined, borderColor: "#171717", borderWidth: 1.5 },
           },
           itemStyle: {
             borderColor: layer.spec.color ?? "#ffffff",
@@ -183,7 +183,7 @@ export class EChartsGeoAdapter {
       textStyle: { color: textColor },
       tooltip: {
         trigger: "item",
-        backgroundColor: opts.dark ? "#1e293b" : "#fff",
+        backgroundColor: opts.dark ? "#262626" : "#fff",
         borderColor: opts.dark ? "#334155" : "#e2e8f0",
         textStyle: { color: textColor },
       },

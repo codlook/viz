@@ -3,6 +3,8 @@
 // finance is loaded) and prototype-safe keys are shared with the rest of the pipeline.
 
 import { aggregate } from "./aggregate.js";
+import { translate } from "../i18n.js";
+import { CORE_MESSAGES } from "../messages.js";
 import { group } from "./group.js";
 
 /** @typedef {import("./group.js").GroupBySpec} GroupBySpec */
@@ -244,7 +246,9 @@ export function pivot(rows, spec, opts = {}) {
     });
     if (wantRowTotals) {
       values.forEach((v, m) => {
-        const label = spec.totalsHeader ?? "Toplam";
+        // Direct callers without a locale keep the Turkish default; components pass ctx.locale.
+        const label = spec.totalsHeader ??
+          translate(CORE_MESSAGES, opts.locale ?? "tr-TR", "total");
         columns.push({
           key: `t_${m}`,
           header: single ? label : `${label}${sep}${measureHeader(v)}`,

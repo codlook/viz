@@ -2,8 +2,11 @@
 // full generic chart spec (series definitions, colors, axes) and may derive extra rows
 // (running balances). Presets are pure: (spec, rows, theme) -> { spec, rows }.
 
+import { DEFAULT_LOCALE } from "../core/format.js";
+import { translator } from "../core/i18n.js";
 import { num } from "../core/expression/functions.js";
 import { safeGet } from "../core/safe.js";
+import { MESSAGES } from "./messages.js";
 
 /** @typedef {import("../core/theme.js").ThemeSpec} ThemeSpec */
 /** @typedef {Record<string, unknown>} Row */
@@ -32,6 +35,9 @@ const labelOf = (
 ) => (spec.labels && typeof spec.labels === "object" && typeof spec.labels[key] === "string"
   ? spec.labels[key]
   : fallback);
+
+/** @param {string} [locale] */
+const messages = (locale = DEFAULT_LOCALE) => translator(MESSAGES, locale);
 
 /**
  * Adds a running-total field computed from (plus - minus) in row order.
@@ -101,43 +107,50 @@ function inOut(spec, rows, theme, cfg) {
   };
 }
 
-/** @type {Record<string, (spec: Spec, rows: Row[], theme: ThemeSpec) => { spec: Spec, rows: Row[] }>} */
+/** @type {Record<string, (spec: Spec, rows: Row[], theme: ThemeSpec, locale?: string) => { spec: Spec, rows: Row[] }>} */
 export const presets = {
-  "income-expense": (spec, rows, theme) =>
-    inOut(spec, rows, theme, {
+  "income-expense": (spec, rows, theme, locale) => {
+    const t = messages(locale);
+    return inOut(spec, rows, theme, {
       inKey: "income",
       outKey: "expense",
       inDefault: "income",
       outDefault: "expense",
-      inLabel: "Gelir",
-      outLabel: "Gider",
-      netLabel: "Net",
-    }),
+      inLabel: t("income"),
+      outLabel: t("expense"),
+      netLabel: t("net"),
+    });
+  },
 
-  "collection-payment": (spec, rows, theme) =>
-    inOut(spec, rows, theme, {
+  "collection-payment": (spec, rows, theme, locale) => {
+    const t = messages(locale);
+    return inOut(spec, rows, theme, {
       inKey: "collection",
       outKey: "payment",
       inDefault: "collection",
       outDefault: "payment",
-      inLabel: "Tahsilat",
-      outLabel: "Ödeme",
-      netLabel: "Net",
-    }),
+      inLabel: t("collection"),
+      outLabel: t("payment"),
+      netLabel: t("net"),
+    });
+  },
 
-  "debit-credit": (spec, rows, theme) =>
-    inOut(spec, rows, theme, {
+  "debit-credit": (spec, rows, theme, locale) => {
+    const t = messages(locale);
+    return inOut(spec, rows, theme, {
       inKey: "debit",
       outKey: "credit",
       inDefault: "debit",
       outDefault: "credit",
-      inLabel: "Borç",
-      outLabel: "Alacak",
-      netLabel: "Bakiye",
+      inLabel: t("debit"),
+      outLabel: t("credit"),
+      netLabel: t("balance"),
       running: true,
-    }),
+    });
+  },
 
-  "cash-flow": (spec, rows, theme) => {
+  "cash-flow": (spec, rows, theme, locale) => {
+    const t = messages(locale);
     const inF = field(spec, "inflow", "inflow");
     const outF = field(spec, "outflow", "outflow");
     const cum = field(spec, "cumulative", "__cumulative");
@@ -148,28 +161,28 @@ export const presets = {
         chart: "bar",
         ...spec,
         yAxes: spec.yAxes ??
-          [{ name: labelOf(spec, "flow", "Nakit akışı") }, {
-            name: labelOf(spec, "cumulative", "Kümülatif"),
+          [{ name: labelOf(spec, "flow", t("cashFlow")) }, {
+            name: labelOf(spec, "cumulative", t("cumulative")),
             position: "right",
           }],
         series: [
           {
             field: inF,
-            name: labelOf(spec, "inflow", "Giriş"),
+            name: labelOf(spec, "inflow", t("inflow")),
             type: "bar",
             stack: "flow",
             color: theme.colors?.positive,
           },
           {
             field: outF,
-            name: labelOf(spec, "outflow", "Çıkış"),
+            name: labelOf(spec, "outflow", t("outflow")),
             type: "bar",
             stack: "flow",
             color: theme.colors?.negative,
           },
           {
             field: cum,
-            name: labelOf(spec, "cumulative", "Kümülatif nakit"),
+            name: labelOf(spec, "cumulative", t("cumulativeCash")),
             type: "area",
             yAxisIndex: 1,
             color: theme.colors?.primary,
@@ -180,7 +193,8 @@ export const presets = {
     };
   },
 
-  "profit-loss": (spec, rows, theme) => {
+  "profit-loss": (spec, rows, theme, locale) => {
+    const t = messages(locale);
     const revF = field(spec, "revenue", "revenue");
     const costF = field(spec, "cost", "cost");
     const profitF = field(spec, "profit", "__profit");
@@ -197,19 +211,19 @@ export const presets = {
         series: [
           {
             field: revF,
-            name: labelOf(spec, "revenue", "Gelir"),
+            name: labelOf(spec, "revenue", t("revenue")),
             type: "bar",
             color: theme.colors?.primary,
           },
           {
             field: costF,
-            name: labelOf(spec, "cost", "Maliyet"),
+            name: labelOf(spec, "cost", t("cost")),
             type: "bar",
             color: theme.colors?.warning,
           },
           {
             field: profitF,
-            name: labelOf(spec, "profit", "Kâr / Zarar"),
+            name: labelOf(spec, "profit", t("profitLoss")),
             type: "bar",
             color: theme.colors?.positive,
           },
@@ -230,7 +244,8 @@ export const presets = {
     };
   },
 
-  balance: (spec, rows, theme) => {
+  balance: (spec, rows, theme, locale) => {
+    const t = messages(locale);
     const balF = field(spec, "balance", "balance");
     return {
       rows,
@@ -240,7 +255,7 @@ export const presets = {
         ...spec,
         series: [{
           field: balF,
-          name: labelOf(spec, "balance", "Bakiye"),
+          name: labelOf(spec, "balance", t("balance")),
           type: "area",
           color: theme.colors?.primary,
         }],
@@ -252,13 +267,14 @@ export const presets = {
           to: 0,
           color: theme.colors?.negative,
           opacity: 0.1,
-          label: labelOf(spec, "negative", "Eksi bakiye"),
+          label: labelOf(spec, "negative", t("negativeBalance")),
         }],
       },
     };
   },
 
-  "budget-actual": (spec, rows, theme) => {
+  "budget-actual": (spec, rows, theme, locale) => {
+    const t = messages(locale);
     const budF = field(spec, "budget", "budget");
     const actF = field(spec, "actual", "actual");
     const varF = field(spec, "variance", "__variance");
@@ -273,27 +289,27 @@ export const presets = {
         chart: "bar",
         ...spec,
         yAxes: spec.yAxes ??
-          [{ name: labelOf(spec, "amount", "Tutar") }, {
-            name: labelOf(spec, "variance", "Sapma %"),
+          [{ name: labelOf(spec, "amount", t("amount")) }, {
+            name: labelOf(spec, "variance", t("variance")),
             position: "right",
             format: { type: "number", precision: 0, suffix: "%" },
           }],
         series: [
           {
             field: budF,
-            name: labelOf(spec, "budget", "Bütçe"),
+            name: labelOf(spec, "budget", t("budget")),
             type: "bar",
             color: theme.colors?.muted,
           },
           {
             field: actF,
-            name: labelOf(spec, "actual", "Gerçekleşen"),
+            name: labelOf(spec, "actual", t("actual")),
             type: "bar",
             color: theme.colors?.primary,
           },
           {
             field: varF,
-            name: labelOf(spec, "variance", "Sapma %"),
+            name: labelOf(spec, "variance", t("variance")),
             type: "line",
             yAxisIndex: 1,
             color: theme.colors?.warning,
@@ -319,13 +335,14 @@ function mergeVisual(spec, extra) {
  * @param {Spec} spec
  * @param {Row[]} rows
  * @param {ThemeSpec} theme
+ * @param {string} [locale] Language of the default series and axis names.
  * @returns {{ spec: Spec, rows: Row[] }}
  */
-export function applyPreset(spec, rows, theme) {
+export function applyPreset(spec, rows, theme, locale) {
   if (!spec.preset) return { spec, rows };
   const fn = presets[spec.preset];
   if (!fn) throw new TypeError(`Unknown chart preset "${spec.preset}"`);
-  const out = fn(spec, rows, theme);
+  const out = fn(spec, rows, theme, locale);
   delete out.spec.preset;
   return out;
 }

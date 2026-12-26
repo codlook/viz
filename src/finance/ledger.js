@@ -2,9 +2,11 @@
 // carry-forward (devir), payment matching (tahsilat/ödeme eşleme) and receivables aging.
 
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
-import { toDate } from "../core/format.js";
+import { DEFAULT_LOCALE, toDate } from "../core/format.js";
+import { translator } from "../core/i18n.js";
 import { safeGet } from "../core/safe.js";
 import { Decimal, parseDecimal, toDecimal } from "./decimal.js";
+import { MESSAGES } from "./messages.js";
 
 /** @typedef {import("./decimal.js").Dec} Dec */
 /** @typedef {Record<string, unknown>} Row */
@@ -187,17 +189,18 @@ const startOfDay = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 /**
  * Receivables/payables aging report. Default buckets: not due, 1–30, 31–60, 61–90, 91–120, 120+.
  * @param {Row[]} items
- * @param {{ asOf?: unknown, amountField?: string, dueField?: string, bounds?: number[], labels?: string[] }} [opts]
+ * @param {{ asOf?: unknown, amountField?: string, dueField?: string, bounds?: number[], labels?: string[], locale?: string }} [opts]
  * @returns {{ buckets: AgingBucket[], total: Dec, items: (Row & { overdueDays: number|null, bucket: string })[] }}
  */
 export function aging(items, opts = {}) {
+  const t = translator(MESSAGES, opts.locale ?? DEFAULT_LOCALE);
   const asOf = toDate(opts.asOf) ?? new Date();
   const amountField = opts.amountField ?? "amount";
   const dueField = opts.dueField ?? "dueDate";
   const bounds = opts.bounds ?? [30, 60, 90, 120];
   /** @type {AgingBucket[]} */
   const buckets = [{
-    label: opts.labels?.[0] ?? "Vadesi gelmemiş",
+    label: opts.labels?.[0] ?? t("notDue"),
     from: null,
     to: 0,
     total: new Decimal(0),
@@ -206,7 +209,7 @@ export function aging(items, opts = {}) {
   let lo = 1;
   bounds.forEach((b, i) => {
     buckets.push({
-      label: opts.labels?.[i + 1] ?? `${lo}-${b} gün`,
+      label: opts.labels?.[i + 1] ?? t("daysRange", { from: lo, to: b }),
       from: lo,
       to: b,
       total: new Decimal(0),
@@ -215,7 +218,7 @@ export function aging(items, opts = {}) {
     lo = b + 1;
   });
   buckets.push({
-    label: opts.labels?.[bounds.length + 1] ?? `${lo}+ gün`,
+    label: opts.labels?.[bounds.length + 1] ?? t("daysOver", { from: lo }),
     from: lo,
     to: null,
     total: new Decimal(0),

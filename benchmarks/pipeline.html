@@ -2,12 +2,13 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <title>Codlook VIZ – Veri Hattı Benchmark</title>
+    <title
+      data-i18n>Codlook VIZ – Veri Hattı Benchmark</title>
     <style>
     body {
-      font: 14px/1.5 system-ui, sans-serif;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
       margin: 24px;
-      color: #0f172a;
+      color: #171717;
     }
     table.results {
       border-collapse: collapse;
@@ -15,7 +16,7 @@
     }
     .results td,
     .results th {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #e5e5e5;
       padding: 6px 12px;
       text-align: right;
     }
@@ -24,22 +25,36 @@
       text-align: left;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <h1>Veri hattı benchmark (gerçek ölçüm)</h1>
-    <p>
-      Saf veri hattı (<code>compute → filter → search → sort → group/aggregate</code>) 100.000 ve
-      1.000.000 satır üzerinde; DOM yok. Değerler 3 tekrarın medyanı, bellek Chromium
-      <code>performance.memory</code> farkı. Konsolda <code>await runBenchmark()</code>.
+    <script type="module">
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    mountNav(null, {
+      active: "benchmarks",
+      lang,
+      title: t("Veri hattı benchmark (gerçek ölçüm)"),
+      theme: false,
+    });
+    </script>
+    <h1
+      data-i18n>Veri hattı benchmark (gerçek ölçüm)</h1>
+    <p data-i18n="html">
+      Saf veri hattı (<code>compute → filter → search → sort → group/aggregate</code>)
+      100.000 ve 1.000.000 satır üzerinde; DOM yok. Değerler 3 tekrarın medyanı, bellek farkının kaynağı: Chromium
+      <code>performance.memory</code>. Konsolda: <code>await runBenchmark()</code>.
     </p>
-    <button id="run">Çalıştır</button>
+    <button id="run" data-i18n>Çalıştır</button>
     <table class="results" id="results">
       <thead>
         <tr>
-          <th>Senaryo</th>
-          <th>Satır</th>
-          <th>Süre (ms)</th>
-          <th>Sonuç</th>
+          <th data-i18n>Senaryo</th>
+          <th data-i18n>Satır</th>
+          <th data-i18n>Süre (ms)</th>
+          <th data-i18n>Sonuç</th>
           <th>Heap Δ (MB)</th>
         </tr>
       </thead>
@@ -47,6 +62,8 @@
     </table>
     <script type="module">
     import { aggregate, compute, filter, group, runPipeline, search, sort } from "../src/index.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
 
     const tbody = document.querySelector("#results tbody");
     const median = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
@@ -94,7 +111,7 @@
         heapMb: heapDelta,
       };
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${row.scenario}</td><td>${n.toLocaleString("tr-TR")}</td><td>${
+      tr.innerHTML = `<td>${row.scenario}</td><td>${n.toLocaleString(localeFor(lang))}</td><td>${
         row.ms.toFixed(1)
       }</td><td>${row.result}</td><td>${Number.isNaN(row.heapMb) ? "n/a" : row.heapMb.toFixed(1)}</td>`;
       tbody.append(tr);
@@ -112,47 +129,55 @@
       { fn: "count", as: "n" },
     ];
 
+    const rowCount = (r) => `${r.length} ${t("satır")}`;
+    const groupCount = (r) => `${r.length} ${t("grup")}`;
+
     async function scenarios(n) {
       const rows = makeRows(n);
       const out = [];
       out.push(
         measure(
-          "compute (2 alan, ifade)",
+          t("compute (2 alan, ifade)"),
           n,
           () => compute(rows, computed),
-          (r) => r.length + " satır",
+          rowCount,
         ),
       );
       out.push(
         measure(
-          "filter (alan, gte)",
+          t("filter (alan, gte)"),
           n,
           () => filter(rows, { field: "amount", op: "gte", value: 5000 }),
-          (r) => r.length + " satır",
+          rowCount,
         ),
       );
       out.push(
         measure(
-          "filter (ifade && ==)",
+          t("filter (ifade && ==)"),
           n,
           () => filter(rows, { expr: "amount > 5000 && city == 'İzmir'" }),
-          (r) => r.length + " satır",
+          rowCount,
         ),
       );
       out.push(
         measure(
-          "filter (in, 3 değer)",
+          t("filter (in, 3 değer)"),
           n,
           () => filter(rows, { field: "account", op: "in", value: ["Acme", "Efe", "Hera"] }),
-          (r) => r.length + " satır",
+          rowCount,
         ),
       );
       out.push(
-        measure("search (tüm alanlar)", n, () => search(rows, "ankara"), (r) => r.length + " satır"),
+        measure(
+          t("search (tüm alanlar)"),
+          n,
+          () => search(rows, "ankara"),
+          rowCount,
+        ),
       );
       out.push(
         measure(
-          "sort (sayı, desc)",
+          t("sort (sayı, desc)"),
           n,
           () => sort(rows, { field: "amount", dir: "desc" }),
           (r) => r[0].amount,
@@ -160,7 +185,7 @@
       );
       out.push(
         measure(
-          "sort (metin tr, 2 kolon)",
+          t("sort (metin tr, 2 kolon)"),
           n,
           () => sort(rows, [{ field: "city" }, { field: "account" }]),
           (r) => r[0].city,
@@ -168,10 +193,10 @@
       );
       out.push(
         measure(
-          "group 2 seviye + sum/avg/count",
+          t("group 2 seviye + sum/avg/count"),
           n,
           () => group(rows, ["city", "account"], aggregates),
-          (r) => r.length + " grup",
+          groupCount,
         ),
       );
       out.push(
@@ -190,7 +215,7 @@
             sort: "-total",
             groupBy: "city",
             aggregates: [{ field: "total", fn: "sum", as: "total" }],
-          }), (r) => `${r.rows.length} satır / ${r.groups.length} grup`),
+          }), (r) => `${rowCount(r.rows)} / ${groupCount(r.groups)}`),
       );
       await new Promise((r) => setTimeout(r, 0));
       return out;
@@ -205,7 +230,7 @@
       const rows = makeRows(1000000);
       results.push(
         measure(
-          "aggregate sum/avg (Decimal, finance yüklü)",
+          t("aggregate sum/avg (Decimal, finance yüklü)"),
           1000000,
           () => aggregate(rows, aggregates),
           (r) => String(r.amount),
@@ -213,10 +238,10 @@
       );
       results.push(
         measure(
-          "group 2 seviye (Decimal, finance yüklü)",
+          t("group 2 seviye (Decimal, finance yüklü)"),
           1000000,
           () => group(rows, ["city", "account"], aggregates),
-          (r) => r.length + " grup",
+          groupCount,
         ),
       );
       window.__benchmark = { userAgent: navigator.userAgent, date: new Date().toISOString(), results };

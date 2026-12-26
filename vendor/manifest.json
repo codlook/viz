@@ -187,6 +187,17 @@
       ]
     },
     {
+      "name": "@fontsource-variable/inter",
+      "version": "5.2.8",
+      "license": "OFL-1.1",
+      "homepage": "https://rsms.me/inter/",
+      "files": [
+        { "from": "files/inter-latin-wght-normal.woff2", "to": "inter/inter-latin-wght-normal.woff2" },
+        { "from": "files/inter-latin-ext-wght-normal.woff2", "to": "inter/inter-latin-ext-wght-normal.woff2" },
+        { "from": "LICENSE", "to": "inter/LICENSE" }
+      ]
+    },
+    {
       "name": "html2canvas",
       "version": "1.4.1",
       "license": "MIT",

@@ -2,12 +2,12 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <title>Codlook VIZ – Grafik Benchmark</title>
+    <title data-i18n>Codlook VIZ – Grafik Benchmark</title>
     <style>
     body {
-      font: 14px/1.5 system-ui, sans-serif;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
       margin: 24px;
-      color: #0f172a;
+      color: #171717;
     }
     table {
       border-collapse: collapse;
@@ -15,7 +15,7 @@
     }
     td,
     th {
-      border: 1px solid #e2e8f0;
+      border: 1px solid #e5e5e5;
       padding: 6px 12px;
       text-align: right;
     }
@@ -31,20 +31,34 @@
       padding: 6px 12px;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <h1>Grafik benchmark (gerçek ölçüm)</h1>
-    <p>Her senaryo 3 kez çalıştırılır; medyan raporlanır. Option = buildOption süresi; Render = render() çağrısından ready olana kadar (ECharts setOption dahil); Paint = tüm tuvalin zorunlu tam çizimi (getDataURL). rAF tabanlı ölçüm kullanılmaz, çünkü arka plandaki sekmelerde kareler 1 sn'ye kısılır.</p>
-    <button id="run">Çalıştır</button>
+    <script type="module">
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    mountNav(null, {
+      active: "benchmarks",
+      lang,
+      title: t("Grafik benchmark (gerçek ölçüm)"),
+      theme: false,
+    });
+    </script>
+    <h1 data-i18n>Grafik benchmark (gerçek ölçüm)</h1>
+    <p
+      data-i18n>Her senaryo 3 kez çalıştırılır; medyan raporlanır. Option = buildOption süresi; Render = render() çağrısından ready olana kadar (ECharts setOption dahil); Paint = tüm tuvalin zorunlu tam çizimi (getDataURL). rAF tabanlı ölçüm kullanılmaz, çünkü arka plandaki sekmelerde kareler 1 sn'ye kısılır.</p>
+    <button id="run" data-i18n>Çalıştır</button>
     <table id="results">
       <thead>
         <tr>
-          <th>Senaryo</th>
-          <th>Satır</th>
+          <th data-i18n>Senaryo</th>
+          <th data-i18n>Satır</th>
           <th>Option (ms)</th>
           <th>Render→ready (ms)</th>
           <th>Paint (ms)</th>
-          <th>Toplam (ms)</th>
+          <th data-i18n>Toplam (ms)</th>
           <th>JS heap (MB)</th>
         </tr>
       </thead>
@@ -56,6 +70,8 @@
     import { buildOption } from "../src/charts/option-builder.js";
     import { lightTheme } from "../src/core/theme.js";
     import { getECharts } from "../src/charts/component.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
 
     const heap =
       () => (performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(1) : "n/a");
@@ -74,19 +90,43 @@
     }
 
     const scenarios = [
-      { name: "line 1.000", rows: 1000, spec: { chart: "line", xField: "x", yField: "y" } },
-      { name: "line 10.000", rows: 10000, spec: { chart: "line", xField: "x", yField: "y" } },
-      { name: "line 100.000", rows: 100000, spec: { chart: "line", xField: "x", yField: "y" } },
       {
-        name: "line 100.000 (kategori ekseni)",
+        name: t("line 1.000"),
+        rows: 1000,
+        spec: { chart: "line", xField: "x", yField: "y" },
+      },
+      {
+        name: t("line 10.000"),
+        rows: 10000,
+        spec: { chart: "line", xField: "x", yField: "y" },
+      },
+      {
+        name: t("line 100.000"),
+        rows: 100000,
+        spec: { chart: "line", xField: "x", yField: "y" },
+      },
+      {
+        name: t("line 100.000 (kategori ekseni)"),
         rows: 100000,
         spec: { chart: "line", xField: "x", yField: "y", xAxisType: "category" },
       },
-      { name: "bar 10.000", rows: 10000, spec: { chart: "bar", xField: "x", yField: "y" } },
-      { name: "scatter 10.000", rows: 10000, spec: { chart: "scatter", xField: "x", yField: "y" } },
-      { name: "scatter 100.000", rows: 100000, spec: { chart: "scatter", xField: "x", yField: "y" } },
       {
-        name: "stacked column 20 seri x 500",
+        name: t("bar 10.000"),
+        rows: 10000,
+        spec: { chart: "bar", xField: "x", yField: "y" },
+      },
+      {
+        name: t("scatter 10.000"),
+        rows: 10000,
+        spec: { chart: "scatter", xField: "x", yField: "y" },
+      },
+      {
+        name: t("scatter 100.000"),
+        rows: 100000,
+        spec: { chart: "scatter", xField: "x", yField: "y" },
+      },
+      {
+        name: t("stacked column 20 seri x 500"),
         rows: 10000,
         spec: { chart: "column", xField: "x", yField: "y", seriesField: "cat", stacked: true },
       },
@@ -103,7 +143,7 @@
           const host = document.getElementById("host");
           host.replaceChildren();
           const t0 = performance.now();
-          buildOption({ ...s.spec }, rows, { theme: lightTheme, locale: "tr-TR" });
+          buildOption({ ...s.spec }, rows, { theme: lightTheme, locale: localeFor(lang) });
           const t1 = performance.now();
           const handle = render(host, {
             type: "chart",
@@ -111,7 +151,7 @@
             legend: false,
             ...s.spec,
             data: rows,
-          });
+          }, { locale: localeFor(lang) });
           await handle.ready;
           const t2 = performance.now();
           const inst = getECharts().getInstanceByDom(host.querySelector(".cv-chart-canvas"));
@@ -134,7 +174,7 @@
         };
         out.push(row);
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${row.name}</td><td>${row.rows.toLocaleString("tr-TR")}</td><td>${
+        tr.innerHTML = `<td>${row.name}</td><td>${row.rows.toLocaleString(localeFor(lang))}</td><td>${
           row.option.toFixed(1)
         }</td><td>${row.render.toFixed(1)}</td><td>${row.paint.toFixed(1)}</td><td>${
           row.total.toFixed(1)

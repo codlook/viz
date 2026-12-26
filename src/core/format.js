@@ -1,3 +1,5 @@
+import { translate } from "./i18n.js";
+import { CORE_MESSAGES } from "./messages.js";
 // Value formatting built on Intl. Formatting is presentation only and never feeds back
 // into calculations. Decimal-like objects (anything with toFixed + toNumber, e.g.
 // decimal.js) are passed to Intl as exact decimal strings so no precision is lost.
@@ -298,7 +300,9 @@ export function formatValue(value, formatSpec, opts = {}) {
       break;
     }
     case "boolean": {
-      out = value ? spec.trueText ?? "Evet" : spec.falseText ?? "Hayır";
+      out = value
+        ? spec.trueText ?? translate(CORE_MESSAGES, locale, "yes")
+        : spec.falseText ?? translate(CORE_MESSAGES, locale, "no");
       break;
     }
     case "bytes": {

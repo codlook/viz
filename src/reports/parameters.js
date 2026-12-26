@@ -1,8 +1,10 @@
 // Report parameters: definitions (`parameters[]`), value coercion per type, option lists and the
 // header summary. Pure helpers shared by the report component and the designer.
 
-import { formatValue } from "../core/format.js";
+import { DEFAULT_LOCALE, formatValue } from "../core/format.js";
+import { translator } from "../core/i18n.js";
 import { getPath, isPlainObject } from "../core/safe.js";
+import { MESSAGES } from "./messages.js";
 
 /**
  * @typedef {Object} ParameterDef
@@ -173,6 +175,7 @@ export function parameterOptions(def, rows, sourceRows) {
  * @returns {{ label: string, value: string }[]}
  */
 export function parametersSummary(defs, values, opts = {}) {
+  const t = translator(MESSAGES, opts.locale ?? DEFAULT_LOCALE);
   /** @type {{ label: string, value: string }[]} */
   const out = [];
   for (const d of defs) {
@@ -186,7 +189,7 @@ export function parametersSummary(defs, values, opts = {}) {
     if (Array.isArray(v)) text = v.map(labelOf).join(", ");
     else if (d.type === "date") text = formatValue(v, "date", { locale: opts.locale });
     else if (d.type === "number") text = formatValue(v, "number", { locale: opts.locale });
-    else if (d.type === "boolean") text = v ? "Evet" : "Hayır";
+    else if (d.type === "boolean") text = v ? t("yes") : t("no");
     else text = labelOf(v);
     out.push({ label: d.label, value: text });
   }

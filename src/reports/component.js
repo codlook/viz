@@ -9,11 +9,20 @@ import { Component } from "../core/component.js";
 import { download, el, ensureStyles } from "../core/dom.js";
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { formatValue } from "../core/format.js";
+import { translator } from "../core/i18n.js";
 import { mountChild } from "../core/render.js";
 import { isSafeUrl } from "../core/sanitize.js";
 import { bandsToTable, layoutBands, resolvePages } from "./bands.js";
 import { buildHtml } from "./html.js";
-import { collectTables, headerModel, pageGeometry, runningText, tableToCsv } from "./model.js";
+import { MESSAGES } from "./messages.js";
+import {
+  collectTables,
+  headerModel,
+  pageGeometry,
+  runningText,
+  tableToCsv,
+  taxLine,
+} from "./model.js";
 import {
   coerceParam,
   initialParams,
@@ -192,6 +201,16 @@ export class ReportComponent extends Component {
     return rest;
   }
 
+  /** Translator for the module's UI strings in the render locale. */
+  get t() {
+    return translator(MESSAGES, this.ctx.locale);
+  }
+
+  /** Running footer templates; page numbers in the render language unless the spec sets one. */
+  footerSpec() {
+    return /** @type {Record<string, string>} */ (this.spec.footer ?? { right: this.t("pageOf") });
+  }
+
   /** @returns {import("./model.js").HeaderModel} */
   header() {
     const labels = /** @type {Record<string, string>} */ ({});
@@ -241,7 +260,7 @@ export class ReportComponent extends Component {
           ["Word", "docx"],
           ["HTML", "html"],
           ["CSV", "csv"],
-          ["Yazdır", "print"],
+          [this.t("print"), "print"],
         ]
       ) {
         const b = el("button", { text: label, attrs: { type: "button", "data-format": format } });
@@ -278,9 +297,7 @@ export class ReportComponent extends Component {
     const company = [
       h.company.name,
       h.company.address,
-      h.company.taxOffice && h.company.taxId
-        ? `${h.company.taxOffice} V.D. ${h.company.taxId}`
-        : h.company.taxId,
+      taxLine(h.company, this.ctx.locale),
       h.company.phone,
       h.company.email,
     ].filter(Boolean).join("\n");
@@ -376,11 +393,11 @@ export class ReportComponent extends Component {
       form.append(wrap);
     }
     if (!auto) {
-      const apply = el("button", { text: "Uygula", attrs: { type: "submit" } });
+      const apply = el("button", { text: this.t("apply"), attrs: { type: "submit" } });
       form.append(apply);
     }
     const reset = el("button", {
-      text: "Sıfırla",
+      text: this.t("reset"),
       class: "cv-rp-reset",
       attrs: { type: "button" },
     });
@@ -493,7 +510,7 @@ export class ReportComponent extends Component {
       body.append(
         el("div", {
           class: "cv-rp-params-missing",
-          text: `Raporu görmek için zorunlu parametreleri girin: ${labels.join(", ")}`,
+          text: this.t("requiredParams", { names: labels.join(", ") }),
         }),
       );
       this.sectionsReady = Promise.resolve();
@@ -764,7 +781,7 @@ export class ReportComponent extends Component {
 
   renderFooter() {
     if (!this.el) return;
-    const f = /** @type {Record<string, string>} */ (this.spec.footer ?? {});
+    const f = this.footerSpec();
     const vars = { page: 1, pages: 1, date: this.dateText(), title: this.text(this.spec.title) };
     const texts = [
       runningText(f.left, vars),
@@ -846,7 +863,7 @@ export class ReportComponent extends Component {
       page,
       sections,
       pages,
-      footer: /** @type {any} */ (this.spec.footer ?? {}),
+      footer: this.footerSpec(),
       pageHeader: /** @type {any} */ (this.spec.header ?? {}),
       bandedRunning: this.layout
         ? {
@@ -934,7 +951,7 @@ export class ReportComponent extends Component {
     const out = await this.export(format);
     const base = typeof this.spec.fileName === "string" && this.spec.fileName
       ? this.spec.fileName
-      : (this.text(this.spec.title) || "rapor").replace(/[^\p{L}\p{N}_-]+/gu, "_");
+      : (this.text(this.spec.title) || this.t("fileName")).replace(/[^\p{L}\p{N}_-]+/gu, "_");
     const ext = format === "json" || format === "model" ? "json" : format;
     download(out, `${base}.${ext}`, typeof out === "string" ? "application/json" : undefined);
   }

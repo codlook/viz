@@ -5,9 +5,9 @@
     <title>Codlook VIZ – Designer Benchmark</title>
     <style>
     body {
-      font: 14px system-ui, sans-serif;
+      font: 14px Inter, system-ui, sans-serif;
       margin: 24px;
-      color: #0f172a;
+      color: #171717;
     }
     table {
       border-collapse: collapse;
@@ -28,16 +28,25 @@
       height: 720px;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
+    <script type="module">
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang } = await initLang();
+    mountNav(null, { active: "benchmarks", lang, title: "Designer benchmark", theme: false });
+    </script>
     <h1>Designer benchmark</h1>
-    <p>Konsolda <code>await runBenchmark()</code> çağırın. Değerler 3 tekrarın medyanıdır (ms).</p>
+    <p
+      data-i18n="html">Konsolda <code>await runBenchmark()</code> çağırın. Değerler 3 tekrarın medyanıdır (ms).</p>
     <table id="out">
       <thead>
         <tr>
-          <th>Senaryo</th>
-          <th>Boyut</th>
-          <th>Süre (ms)</th>
+          <th data-i18n>Senaryo</th>
+          <th data-i18n>Boyut</th>
+          <th data-i18n>Süre (ms)</th>
         </tr>
       </thead>
       <tbody></tbody>
@@ -48,6 +57,8 @@
     import { formForNode, History, insertNode, moveNode, patchNode } from "../src/designer/index.js";
     import { schema as chartSchema } from "../src/charts/schema.js";
     import { schema as tableSchema } from "../src/datagrid/schema.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
 
     const host = document.getElementById("host");
     const tbody = document.querySelector("#out tbody");
@@ -78,74 +89,92 @@
       ? { type: "chart", chart: "bar", xField: "bolge", yField: "tutar", height: 160, animation: false }
       : i % 3 === 1
       ? { type: "stat", label: `KPI ${i}`, field: "tutar", fn: "sum" }
-      : { type: "text", text: `Paragraf ${i}` });
+      : { type: "text", text: `${t("Paragraf")} ${i}` });
     const reportOf = (n) => ({
       type: "report",
       title: "B",
       components: Array.from({ length: n }, (_, i) => leaf(i)),
     });
 
+    const newLabel = t("Yeni");
+
     window.runBenchmark = async function () {
       tbody.replaceChildren();
       const results = [];
       results.push(
-        await measure("model: insertNode ardışık", "500 düğüm", () => {
-          let doc = { type: "report", components: [] };
-          const t = performance.now();
-          for (let i = 0; i < 500; i++) doc = insertNode(doc, [], i, leaf(i)).doc;
-          return performance.now() - t;
-        }),
+        await measure(
+          t("model: insertNode ardışık"),
+          t("500 düğüm"),
+          () => {
+            let doc = { type: "report", components: [] };
+            const t = performance.now();
+            for (let i = 0; i < 500; i++) doc = insertNode(doc, [], i, leaf(i)).doc;
+            return performance.now() - t;
+          },
+        ),
       );
       results.push(
-        await measure("model: moveNode + patchNode", "500 düğümde 200 işlem", () => {
-          let doc = reportOf(500);
-          const t = performance.now();
-          for (let i = 0; i < 200; i++) {
-            doc = moveNode(doc, ["components", (i * 7) % 500], [], (i * 13) % 500).doc;
-            doc = patchNode(doc, ["components", (i * 3) % 500], { title: `t${i}` });
-          }
-          return performance.now() - t;
-        }),
+        await measure(
+          "model: moveNode + patchNode",
+          t("500 düğümde 200 işlem"),
+          () => {
+            let doc = reportOf(500);
+            const t = performance.now();
+            for (let i = 0; i < 200; i++) {
+              doc = moveNode(doc, ["components", (i * 7) % 500], [], (i * 13) % 500).doc;
+              doc = patchNode(doc, ["components", (i * 3) % 500], { title: `t${i}` });
+            }
+            return performance.now() - t;
+          },
+        ),
       );
       results.push(
-        await measure("history: push/undo/redo", "300 adım, 500 düğümlü belge", () => {
-          const h = new History(reportOf(500), { coalesceMs: 0 });
-          const t = performance.now();
-          for (let i = 0; i < 300; i++) {
-            h.push(patchNode(h.current, ["components", i % 500], { title: `x${i}` }), `s${i}`);
-          }
-          for (let i = 0; i < 300; i++) {
-            h.undo();
-          }
-          for (let i = 0; i < 300; i++) h.redo();
-          return performance.now() - t;
-        }),
+        await measure(
+          "history: push/undo/redo",
+          t("300 adım, 500 düğümlü belge"),
+          () => {
+            const h = new History(reportOf(500), { coalesceMs: 0 });
+            const t = performance.now();
+            for (let i = 0; i < 300; i++) {
+              h.push(patchNode(h.current, ["components", i % 500], { title: `x${i}` }), `s${i}`);
+            }
+            for (let i = 0; i < 300; i++) {
+              h.undo();
+            }
+            for (let i = 0; i < 300; i++) h.redo();
+            return performance.now() - t;
+          },
+        ),
       );
       results.push(
-        await measure("forms: formForNode (chart + table şeması)", "200 çağrı", () => {
-          const t = performance.now();
-          for (let i = 0; i < 100; i++) {
-            formForNode({
-              kind: "component",
-              node: { type: "chart" },
-              schema: chartSchema,
-              parentType: "report",
-            });
-            formForNode({
-              kind: "component",
-              node: { type: "table" },
-              schema: tableSchema,
-              parentType: "report",
-            });
-          }
-          return performance.now() - t;
-        }),
+        await measure(
+          t("forms: formForNode (chart + table şeması)"),
+          t("200 çağrı"),
+          () => {
+            const t = performance.now();
+            for (let i = 0; i < 100; i++) {
+              formForNode({
+                kind: "component",
+                node: { type: "chart" },
+                schema: chartSchema,
+                parentType: "report",
+              });
+              formForNode({
+                kind: "component",
+                node: { type: "table" },
+                schema: tableSchema,
+                parentType: "report",
+              });
+            }
+            return performance.now() - t;
+          },
+        ),
       );
       for (const n of [12, 36]) {
         results.push(
           await measure(
-            "designer render → tüm yapraklar hazır (rapor tuvali, 1.000 satır örnek)",
-            `${n} bileşen`,
+            t("designer render → tüm yapraklar hazır (rapor tuvali, 1.000 satır örnek)"),
+            t("{0} bileşen", [n]),
             async () => {
               const t = performance.now();
               const h = render(host, {
@@ -153,7 +182,7 @@
                 document: reportOf(n),
                 data: rows,
                 height: 720,
-              });
+              }, { locale: localeFor(lang) });
               await h.ready;
               await tick(0);
               await h.instance.whenIdle();
@@ -166,21 +195,21 @@
       }
       results.push(
         await measure(
-          "özellik değişimi → tuval yenileme (önbellekli yapraklar)",
-          "36 bileşen, 1 düğüm değişti",
+          t("özellik değişimi → tuval yenileme (önbellekli yapraklar)"),
+          t("36 bileşen, 1 düğüm değişti"),
           async () => {
             const h = render(host, {
               type: "designer",
               document: reportOf(36),
               data: rows,
               height: 720,
-            });
+            }, { locale: localeFor(lang) });
             await h.ready;
             await tick(0);
             const inst = h.instance;
             inst.select(["components", 1]);
             const t = performance.now();
-            inst.setField(["components", 1], "label", "Yeni", "edit");
+            inst.setField(["components", 1], "label", newLabel, "edit");
             await tick(0);
             await inst.whenIdle();
             const ms = performance.now() - t;
@@ -190,41 +219,45 @@
         ),
       );
       results.push(
-        await measure("JSON uygula (dashboard, doğrulama + tuval)", "60 widget", async () => {
-          const h = render(host, {
-            type: "designer",
-            document: { type: "dashboard", widgets: [] },
-            data: rows,
-            height: 720,
-          });
-          await h.ready;
-          const inst = h.instance;
-          const doc = {
-            type: "dashboard",
-            columns: 12,
-            rowHeight: 40,
-            widgets: Array.from(
-              { length: 60 },
-              (_, i) => ({
-                id: `w${i}`,
-                x: (i % 4) * 3,
-                y: Math.floor(i / 4) * 2,
-                w: 3,
-                h: 2,
-                component: i % 2
-                  ? { type: "stat", field: "tutar", fn: "sum" }
-                  : { type: "text", text: `W ${i}` },
-              }),
-            ),
-          };
-          const t = performance.now();
-          inst.applyJson(JSON.stringify(doc));
-          await tick(0);
-          await inst.whenIdle();
-          const ms = performance.now() - t;
-          h.destroy();
-          return ms;
-        }),
+        await measure(
+          t("JSON uygula (dashboard, doğrulama + tuval)"),
+          t("60 widget"),
+          async () => {
+            const h = render(host, {
+              type: "designer",
+              document: { type: "dashboard", widgets: [] },
+              data: rows,
+              height: 720,
+            }, { locale: localeFor(lang) });
+            await h.ready;
+            const inst = h.instance;
+            const doc = {
+              type: "dashboard",
+              columns: 12,
+              rowHeight: 40,
+              widgets: Array.from(
+                { length: 60 },
+                (_, i) => ({
+                  id: `w${i}`,
+                  x: (i % 4) * 3,
+                  y: Math.floor(i / 4) * 2,
+                  w: 3,
+                  h: 2,
+                  component: i % 2
+                    ? { type: "stat", field: "tutar", fn: "sum" }
+                    : { type: "text", text: `W ${i}` },
+                }),
+              ),
+            };
+            const t = performance.now();
+            inst.applyJson(JSON.stringify(doc));
+            await tick(0);
+            await inst.whenIdle();
+            const ms = performance.now() - t;
+            h.destroy();
+            return ms;
+          },
+        ),
       );
       return results;
     };

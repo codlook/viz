@@ -7,6 +7,8 @@
     <meta name="description"
       content="Codlook VIZ geliştirici portalı: JSON ile çalışan tarayıcı-native raporlama, BI ve görselleştirme motoru." />
     <link rel="icon" type="image/svg+xml" href="assets/brand/icon.svg" />
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <link rel="stylesheet" href="assets/nav.css" />
     <link rel="stylesheet" href="assets/portal.css" />
   </head>
   <body>
@@ -14,8 +16,12 @@
     <noscript>Codlook VIZ Docs için JavaScript gerekir.</noscript>
     <script type="module">
     import { createPortal } from "./assets/portal.js";
+    import { detectLang, loadMessages } from "./assets/i18n.js";
+    const lang = detectLang();
+    await loadMessages(lang);
     const portal = createPortal(document.getElementById("app"), {
       baseUrl: new URL("./", location.href).href,
+      lang,
     });
     window.portal = portal;
     </script>

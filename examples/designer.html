@@ -11,38 +11,19 @@
     }
     body {
       margin: 0;
-      font: 14px/1.5 system-ui, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
+      background: #f5f5f5;
+      color: #171717;
       display: flex;
       flex-direction: column;
     }
     body.dark {
-      background: #0b1220;
-      color: #e2e8f0;
-    }
-    header {
-      padding: 10px 20px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      flex: none;
+      background: #161616;
+      color: #e5e5e5;
     }
     header h1 {
       font-size: 16px;
       margin: 0;
-    }
-    header button,
-    header select {
-      font: inherit;
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      font-size: 13px;
     }
     header .right {
       margin-left: auto;
@@ -63,43 +44,65 @@
     }
     #log {
       font-size: 12px;
-      color: #64748b;
+      color: #737373;
       margin: 6px 0 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <header>
-      <h1>Codlook VIZ Designer</h1>
-      <span id="count"></span>
-      <div class="right">
-        <select id="start">
-          <option value="report">Başlangıç: satış raporu</option>
-          <option value="dashboard">Başlangıç: KPI panosu</option>
-          <option value="blank">Başlangıç: boş rapor</option>
-        </select>
-        <button id="run">Önizlemeyi yeni sekmede aç</button>
-        <button id="toggle">Koyu tema</button>
-      </div>
-    </header>
+    <div data-nav-slot hidden>
+      <span id="count" class="cv-nav-status"></span>
+      <select id="start">
+        <option value="report" data-i18n>Başlangıç: satış raporu</option>
+        <option value="dashboard" data-i18n>Başlangıç: KPI panosu</option>
+        <option value="blank" data-i18n>Başlangıç: boş rapor</option>
+      </select>
+      <button id="run" data-i18n>Önizlemeyi yeni sekmede aç</button>
+    </div>
     <main>
       <div id="designer"></div>
-      <p
-        id="log">Soldan bileşen sürükleyin, sağda özelliklerini düzenleyin; JSON sekmesinde çıktıyı görün. Taslak localStorage'a kaydedilir.</p>
+      <p id="log"
+        data-i18n>Soldan bileşen sürükleyin, sağda özelliklerini düzenleyin; JSON sekmesinde çıktıyı görün. Taslak localStorage'a kaydedilir.</p>
     </main>
     <script type="module">
     import { render } from "../src/index.js";
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
     import { requireMockApi } from "./assets/mock-banner.js";
     requireMockApi();
     import { TEMPLATES } from "../src/designer/index.js";
+    import { translator } from "../src/core/i18n.js";
+    import { MESSAGES } from "../src/designer/messages.js";
+    const { lang, t } = await initLang();
+    const nav = mountNav(null, {
+      active: "examples",
+      lang,
+      title: "Designer",
+      right: ["[data-nav-slot]"],
+      theme: { onChange: (next) => onTheme(next) },
+    });
+    document.body.classList.toggle("dark", nav.theme === "dark");
 
     // Deterministic sample: 180 sales rows over 2026.
-    const regions = ["Marmara", "Ege", "İç Anadolu", "Akdeniz", "Karadeniz"];
-    const channels = ["Mağaza", "Web", "Bayi"];
-    const categories = ["Elektronik", "Gıda", "Tekstil", "Mobilya"];
+    const regions = [
+      "Marmara",
+      t("Ege"),
+      t("İç Anadolu"),
+      t("Akdeniz"),
+      t("Karadeniz"),
+    ];
+    const channels = [t("Mağaza"), "Web", t("Bayi")];
+    const categories = [
+      t("Elektronik"),
+      t("Gıda"),
+      t("Tekstil"),
+      t("Mobilya"),
+    ];
     const sales = Array.from({ length: 180 }, (_, i) => ({
       id: i + 1,
       tarih: `2026-${String(1 + (i % 12)).padStart(2, "0")}-${
@@ -108,7 +111,7 @@
       bolge: regions[i % regions.length],
       kanal: channels[(i * 5) % channels.length],
       kategori: categories[(i * 3) % categories.length],
-      musteri: `Müşteri ${1 + (i % 23)}`,
+      musteri: `${t("Müşteri")} ${1 + (i % 23)}`,
       adet: 1 + ((i * 11) % 9),
       tutar: Math.round((((i * 7919) % 90000) / 7 + 500) * 100) / 100,
     }));
@@ -118,11 +121,13 @@
       { name: "tutar", type: "number", measure: true, samples: [] },
       { name: "tarih", type: "date", measure: false, samples: [] },
     ];
+    // Starter templates write their texts in the page language.
+    const ui = translator(MESSAGES, localeFor(lang));
     const docs = {
       report: () => {
-        const d = TEMPLATES.find((t) => t.id === "summary-report").build(fieldsOf(sales));
-        d.title = "Satış raporu 2026";
-        d.subtitle = "Designer ile oluşturuldu";
+        const d = TEMPLATES.find((x) => x.id === "summary-report").build(fieldsOf(sales), ui);
+        d.title = t("Satış raporu 2026");
+        d.subtitle = t("Designer ile oluşturuldu");
         d.datasources = {
           api: {
             type: "rest",
@@ -133,8 +138,8 @@
         };
         return d;
       },
-      dashboard: () => TEMPLATES.find((t) => t.id === "kpi-dashboard").build(fieldsOf(sales)),
-      blank: () => TEMPLATES.find((t) => t.id === "blank-report").build(fields),
+      dashboard: () => TEMPLATES.find((x) => x.id === "kpi-dashboard").build(fieldsOf(sales), ui),
+      blank: () => TEMPLATES.find((x) => x.id === "blank-report").build(fields, ui),
     };
     function fieldsOf(rows) {
       return Object.keys(rows[0]).map((name) => {
@@ -148,7 +153,7 @@
       }).filter((f) => f.name !== "id");
     }
 
-    let theme = "light";
+    let theme = nav.theme;
     let handle = null;
     const log = document.getElementById("log");
     function mount(kind) {
@@ -159,20 +164,22 @@
         document: docs[kind](),
         data: sales,
         height: "100%",
-        storage: { key: `ornek-${kind}` },
+        // Separate drafts: a draft keeps the titles of the language it was made in.
+        storage: { key: `ornek-${kind}${lang === "tr" ? "" : `-${lang}`}` },
       }, {
         theme,
+        locale: localeFor(lang),
         onError: (err) => {
-          log.textContent = `HATA ${err.code}: ${err.message}`;
+          log.textContent = `${t("HATA")} ${err.code}: ${err.message}`;
         },
       });
       handle.on("change", (e) => {
-        log.textContent = `${e.label} · ${new Date().toLocaleTimeString("tr-TR")}`;
+        log.textContent = `${e.label} · ${new Date().toLocaleTimeString(localeFor(lang))}`;
       });
       handle.on("select", (e) => {
         if (e.path) {
-          log.textContent = `Seçili: $.${e.path.join(".")} (${
-            e.path[0] === "bands" ? "bant" : e.node?.type ?? e.node?.component?.type ?? "widget"
+          log.textContent = `${t("Seçili")}: $.${e.path.join(".")} (${
+            e.path[0] === "bands" ? t("bant") : e.node?.type ?? e.node?.component?.type ?? "widget"
           })`;
         }
       });
@@ -183,20 +190,23 @@
     }
     const start = document.getElementById("start");
     start.addEventListener("change", () => mount(start.value));
-    document.getElementById("toggle").addEventListener("click", (e) => {
-      theme = theme === "light" ? "dark" : "light";
+    const onTheme = (next) => {
+      theme = next;
       document.body.classList.toggle("dark", theme === "dark");
-      e.target.textContent = theme === "light" ? "Koyu tema" : "Açık tema";
       handle.update({ theme });
-    });
+    };
     document.getElementById("run").addEventListener("click", async () => {
       const json = await handle.export("json");
       const w = window.open("", "_blank");
       if (!w) return;
       w.document.write(
-        `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Önizleme</title></head><body style="margin:0;padding:16px;font-family:system-ui"><div id="out"></div><script type="module">import { render } from "${
+        `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${
+          t("Önizleme")
+        }</title></head><body style="margin:0;padding:16px;font-family:system-ui"><div id="out"></div><script type="module">import { render } from "${
           new URL("../src/index.js", location.href).href
-        }"; render("#out", ${json}, { theme: "${theme}" });<\/script></body></html>`,
+        }"; render("#out", ${json}, { theme: "${theme}", locale: "${
+          localeFor(lang)
+        }" });<\/script></body></html>`,
       );
       w.document.close();
     });

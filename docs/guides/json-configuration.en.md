@@ -115,6 +115,46 @@ compact notation by default; tooltips and labels keep the full format (turn it o
 or `dateStyle`/`timeStyle`. The locale is determined by the `render` option `locale` or by `locale`
 in the spec.
 
+## Language and localisation
+
+The site (docs, examples, benchmark pages) opens in the first of the visitor's browser languages
+it offers, English when none matches. The language menu in the navigation bar switches and
+remembers the choice; an address parameter such as `?lang=tr` overrides both. The offered languages
+are the `LANGUAGES` list in `docs/assets/i18n.js`: Turkish is the source language (the texts live in
+the pages), every other language comes as a `docs/i18n/<code>.json` dictionary (Turkish text →
+translation). To add a language, add a line to the list, create the empty dictionary with
+`deno task i18n --write` and fill it in; `deno task i18n` reports missing and unused entries, and
+the same check runs as a test. A string without a translation falls back to English, then Turkish.
+
+In the library the language comes from one place: the `render` option `locale` (or `locale` in the
+spec). Number and date formats follow this locale, and the component UI strings (DataGrid's
+"records"/"Columns" labels, the dashboard toolbar, Designer panels, validation messages) are chosen
+by the locale's language prefix: `tr-*` Turkish, `en-*` English, any language added with
+`addLanguage` when it matches; English otherwise. The default locale is `tr-TR`.
+
+```js
+render(el, spec, { locale: "en-US" }); // English UI, en-US number and date formats
+```
+
+A new UI language is added to the library with `addLanguage`. Each module's dictionary is given
+separately (`core`, `charts`, `datagrid`, `dashboard`, `reports`, `maps`, `finance`,
+`designer`); the keys are those of the `tr` block in `src/<module>/messages.js`, and keys left out
+fall back to English. Modules load lazily, so the call can be made at application start; the
+dictionary is merged when the module loads.
+
+```js
+import { addLanguage, render } from "codlook-viz";
+
+addLanguage("de", {
+  datagrid: { search: "Suchen", searchPlaceholder: "Suchen…", columns: "Spalten" },
+  charts: { noData: "Keine Daten" },
+});
+render(el, spec, { locale: "de-DE" }); // German UI, de-DE number and date formats
+```
+
+Data content (column headers, labels, titles) is part of the spec and is not translated; a bilingual
+application passes different spec titles per language.
+
 ## Visibility and style
 
 `visible` can be a boolean or an expression (`"visible": "count > 0"`). `class` adds a class to the

@@ -3,32 +3,34 @@
 
 import { pickDefaults } from "./data.js";
 import { defaultBands, newGroup } from "./bands.js";
+import { TR } from "./messages.js";
 
+/** @import { Translate } from "./messages.js" */
 /** @typedef {import("./data.js").FieldInfo} FieldInfo */
 /**
  * @typedef {Object} LibraryEntry
  * @property {string} id
  * @property {string} type Component type registered in the core registry.
- * @property {string} label
+ * @property {string} label Message key.
  * @property {string} icon Short glyph shown in the palette.
  * @property {string} category
- * @property {string} [description]
- * @property {(fields: FieldInfo[]) => Record<string, unknown>} build
+ * @property {string} [description] Message key.
+ * @property {(fields: FieldInfo[], t?: Translate) => Record<string, unknown>} build Spec with starter texts in the translator's language.
  * @property {{ w: number, h: number }} [size] Dashboard footprint.
  * @property {("report"|"dashboard"|"component")[]} [only] Document kinds that offer the entry.
  */
 
 export const CATEGORIES = Object.freeze([
-  { id: "content", label: "İçerik" },
-  { id: "data", label: "Veri" },
-  { id: "charts", label: "Grafikler" },
-  { id: "layout", label: "Yerleşim" },
-  { id: "maps", label: "Harita" },
+  { id: "content", label: "content" },
+  { id: "data", label: "data" },
+  { id: "charts", label: "charts" },
+  { id: "layout", label: "layout" },
+  { id: "maps", label: "maps" },
 ]);
 
 /**
  * @param {string} kind
- * @param {string} label
+ * @param {string} label Message key.
  * @param {string} icon
  * @param {(d: ReturnType<typeof pickDefaults>, fields: FieldInfo[]) => Record<string, unknown>} extra
  * @param {{ w: number, h: number }} [size]
@@ -42,9 +44,9 @@ function chart(kind, label, icon, extra, size = { w: 6, h: 4 }) {
     icon,
     category: "charts",
     size,
-    build: (fields) => {
+    build: (fields, t = TR) => {
       const d = pickDefaults(fields);
-      return { type: "chart", chart: kind, title: label, height: 260, ...extra(d, fields) };
+      return { type: "chart", chart: kind, title: t(label), height: 260, ...extra(d, fields) };
     },
   };
 }
@@ -54,54 +56,54 @@ export const LIBRARY = [
   {
     id: "heading",
     type: "text",
-    label: "Başlık",
+    label: "heading",
     icon: "H",
     category: "content",
     size: { w: 12, h: 1 },
-    build: () => ({ type: "text", as: "h2", text: "Başlık" }),
+    build: (_fields, t = TR) => ({ type: "text", as: "h2", text: t("heading") }),
   },
   {
     id: "paragraph",
     type: "text",
-    label: "Metin",
+    label: "propText",
     icon: "¶",
     category: "content",
     size: { w: 12, h: 1 },
-    build: () => ({ type: "text", text: "Açıklama metni. {{ count }} satır." }),
+    build: (_fields, t = TR) => ({ type: "text", text: t("sampleParagraph") }),
   },
   {
     id: "html",
     type: "html",
-    label: "HTML",
+    label: "propHtml",
     icon: "</>",
     category: "content",
     size: { w: 12, h: 2 },
-    build: () => ({ type: "html", html: "<p><b>Zengin</b> metin</p>" }),
+    build: (_fields, t = TR) => ({ type: "html", html: t("sampleHtml") }),
   },
   {
     id: "stat",
     type: "stat",
-    label: "KPI kartı",
+    label: "kpiCard",
     icon: "#",
     category: "data",
     size: { w: 3, h: 2 },
-    build: (fields) => {
+    build: (fields, t = TR) => {
       const d = pickDefaults(fields);
       return d.measure
-        ? { type: "stat", label: "Toplam", field: d.measure, fn: "sum", format: "number" }
-        : { type: "stat", label: "Kayıt", fn: "count", format: "integer" };
+        ? { type: "stat", label: t("total"), field: d.measure, fn: "sum", format: "number" }
+        : { type: "stat", label: t("recordCount"), fn: "count", format: "integer" };
     },
   },
   {
     id: "table",
     type: "table",
-    label: "Tablo",
+    label: "typeTable",
     icon: "▦",
     category: "data",
     size: { w: 12, h: 6 },
-    build: (fields) => ({
+    build: (fields, t = TR) => ({
       type: "table",
-      title: "Tablo",
+      title: t("typeTable"),
       columns: fields.slice(0, 8).map((f) => ({
         field: f.name,
         header: f.name,
@@ -113,16 +115,16 @@ export const LIBRARY = [
   {
     id: "pivot",
     type: "pivot",
-    label: "Pivot tablo",
+    label: "pivotTable",
     icon: "⊞",
     category: "data",
     size: { w: 12, h: 6 },
-    build: (fields) => {
+    build: (fields, t = TR) => {
       const d = pickDefaults(fields);
       const dims = fields.filter((f) => f.type !== "number").map((f) => f.name);
       return {
         type: "pivot",
-        title: "Pivot",
+        title: t("typePivot"),
         rows: dims[0] ?? d.measure ?? "",
         ...(dims[1] ? { columns: dims[1] } : {}),
         values: d.measure ? [{ field: d.measure, fn: "sum" }] : [{ fn: "count" }],
@@ -131,60 +133,60 @@ export const LIBRARY = [
   },
   chart(
     "bar",
-    "Sütun grafik",
+    "barChart",
     "▮",
     (d) => ({ xField: d.dimension, yField: d.measure, aggregate: "sum" }),
   ),
   chart(
     "hbar",
-    "Yatay çubuk",
+    "hbarChart",
     "▬",
     (d) => ({ xField: d.dimension, yField: d.measure, aggregate: "sum" }),
   ),
   chart(
     "line",
-    "Çizgi grafik",
+    "lineChart",
     "╱",
     (d) => ({ xField: d.date ?? d.dimension, yField: d.measure, aggregate: "sum", smooth: true }),
   ),
   chart(
     "area",
-    "Alan grafik",
+    "areaChart",
     "◢",
     (d) => ({ xField: d.date ?? d.dimension, yField: d.measure, aggregate: "sum" }),
   ),
-  chart("pie", "Pasta grafik", "◔", (d) => ({ nameField: d.dimension, valueField: d.measure }), {
+  chart("pie", "pieChart", "◔", (d) => ({ nameField: d.dimension, valueField: d.measure }), {
     w: 4,
     h: 4,
   }),
-  chart("donut", "Halka grafik", "◎", (d) => ({ nameField: d.dimension, valueField: d.measure }), {
+  chart("donut", "donutChart", "◎", (d) => ({ nameField: d.dimension, valueField: d.measure }), {
     w: 4,
     h: 4,
   }),
-  chart("scatter", "Dağılım", "∴", (_d, fields) => {
+  chart("scatter", "chartScatter", "∴", (_d, fields) => {
     const measures = fields.filter((f) => f.measure).map((f) => f.name);
     return { xField: measures[0], yField: measures[1] ?? measures[0], aggregate: "none" };
   }),
-  chart("gauge", "Gösterge", "◠", (d) => ({ valueField: d.measure, aggregate: "sum" }), {
+  chart("gauge", "chartGauge", "◠", (d) => ({ valueField: d.measure, aggregate: "sum" }), {
     w: 3,
     h: 3,
   }),
-  chart("funnel", "Huni", "▽", (d) => ({ nameField: d.dimension, valueField: d.measure }), {
+  chart("funnel", "chartFunnel", "▽", (d) => ({ nameField: d.dimension, valueField: d.measure }), {
     w: 4,
     h: 4,
   }),
-  chart("heatmap", "Isı haritası", "▩", (d, fields) => {
+  chart("heatmap", "chartHeatmap", "▩", (d, fields) => {
     const dims = fields.filter((f) => f.type === "string").map((f) => f.name);
     return { xField: dims[0], yField: dims[1] ?? dims[0], valueField: d.measure };
   }),
   {
     id: "barcode",
     type: "barcode",
-    label: "Barkod / QR",
+    label: "barcodeQr",
     icon: "▮▮",
     category: "data",
     size: { w: 3, h: 2 },
-    description: "Code128, EAN, UPC, ITF, QR; raporda görüntü olarak dışa aktarılır.",
+    description: "barcodeDescription",
     build: (fields) => {
       const text = fields.find((f) => !f.measure && f.type !== "date");
       return {
@@ -197,7 +199,7 @@ export const LIBRARY = [
   {
     id: "row",
     type: "row",
-    label: "Satır (yan yana)",
+    label: "rowLayout",
     icon: "▥",
     category: "layout",
     only: ["report", "component"],
@@ -206,7 +208,7 @@ export const LIBRARY = [
   {
     id: "column",
     type: "column",
-    label: "Sütun (alt alta)",
+    label: "columnLayout",
     icon: "▤",
     category: "layout",
     only: ["report", "component"],
@@ -215,14 +217,14 @@ export const LIBRARY = [
   {
     id: "map-markers",
     type: "map",
-    label: "Harita (noktalar)",
+    label: "markerMap",
     icon: "◉",
     category: "maps",
     size: { w: 6, h: 5 },
-    build: (fields) => {
+    build: (fields, t = TR) => {
       const lat = fields.find((f) => /^(lat|latitude|enlem)$/i.test(f.name))?.name ?? "lat";
       const lng = fields.find((f) => /^(lng|lon|longitude|boylam)$/i.test(f.name))?.name ?? "lng";
-      return { type: "map", title: "Harita", height: 320, latField: lat, lngField: lng };
+      return { type: "map", title: t("typeMap"), height: 320, latField: lat, lngField: lng };
     },
   },
 ];
@@ -246,39 +248,39 @@ export function libraryEntry(id) {
 /**
  * @typedef {Object} Template
  * @property {string} id
- * @property {string} label
+ * @property {string} label Message key.
  * @property {"report"|"dashboard"} kind
- * @property {string} description
- * @property {(fields: FieldInfo[]) => Record<string, unknown>} build
+ * @property {string} description Message key.
+ * @property {(fields: FieldInfo[], t?: Translate) => Record<string, unknown>} build Spec with starter texts in the translator's language.
  */
 
 /** @type {Template[]} */
 export const TEMPLATES = [
   {
     id: "blank-report",
-    label: "Boş rapor",
+    label: "blankReport",
     kind: "report",
-    description: "A4 dikey, başlık dışında boş.",
-    build: () => ({
+    description: "blankReportDescription",
+    build: (_fields, t = TR) => ({
       type: "report",
-      title: "Yeni rapor",
+      title: t("newReport"),
       page: { size: "A4", orientation: "portrait" },
       components: [],
     }),
   },
   {
     id: "banded-list",
-    label: "Bantlı liste",
+    label: "bandedList",
     kind: "report",
-    description: "Sayfa başlığı, detay satırları, grup ara toplamı ve genel toplam (bant düzeni).",
-    build: (fields) => {
+    description: "bandedListDescription",
+    build: (fields, t = TR) => {
       const d = pickDefaults(fields);
       /** @type {Record<string, unknown>} */
-      const bands = defaultBands(fields, { contentWidth: 180 });
-      if (d.dimension) bands.groups = [newGroup(d.dimension, 180)];
+      const bands = defaultBands(fields, { contentWidth: 180, t });
+      if (d.dimension) bands.groups = [newGroup(d.dimension, 180, t)];
       return {
         type: "report",
-        title: "Bantlı liste",
+        title: t("bandedList"),
         page: { size: "A4", orientation: "portrait", margins: 15 },
         bands,
         components: [],
@@ -287,26 +289,26 @@ export const TEMPLATES = [
   },
   {
     id: "summary-report",
-    label: "Özet raporu",
+    label: "summaryReport",
     kind: "report",
-    description: "KPI satırı, iki grafik ve ayrıntı tablosu.",
-    build: (fields) => {
+    description: "summaryReportDescription",
+    build: (fields, t = TR) => {
       const d = pickDefaults(fields);
       const measure = d.measure ?? "value";
       const dim = d.dimension ?? "name";
       return {
         type: "report",
-        title: "Özet raporu",
-        subtitle: "Otomatik oluşturulan şablon",
+        title: t("summaryReport"),
+        subtitle: t("templateSubtitle"),
         page: { size: "A4", orientation: "portrait" },
         components: [
-          { type: "text", text: "Bu rapor {{ count }} kayıt üzerinden hazırlanmıştır." },
+          { type: "text", text: t("summaryIntro") },
           {
             type: "row",
             components: [
-              { type: "stat", label: "Toplam", field: measure, fn: "sum", format: "number" },
-              { type: "stat", label: "Ortalama", field: measure, fn: "avg", format: "number" },
-              { type: "stat", label: "Kayıt", fn: "count", format: "integer" },
+              { type: "stat", label: t("total"), field: measure, fn: "sum", format: "number" },
+              { type: "stat", label: t("average"), field: measure, fn: "avg", format: "number" },
+              { type: "stat", label: t("recordCount"), fn: "count", format: "integer" },
             ],
           },
           {
@@ -315,7 +317,7 @@ export const TEMPLATES = [
               {
                 type: "chart",
                 chart: "bar",
-                title: `${dim} bazında ${measure}`,
+                title: t("measureByDimension", { dim, measure }),
                 xField: dim,
                 yField: measure,
                 aggregate: "sum",
@@ -324,7 +326,7 @@ export const TEMPLATES = [
               {
                 type: "chart",
                 chart: "donut",
-                title: "Pay",
+                title: t("share"),
                 nameField: dim,
                 valueField: measure,
                 height: 240,
@@ -333,7 +335,7 @@ export const TEMPLATES = [
           },
           {
             type: "table",
-            sectionTitle: "Ayrıntı",
+            sectionTitle: t("details"),
             pageBreak: "before",
             columns: fields.slice(0, 8).map((f) => ({
               field: f.name,
@@ -348,12 +350,12 @@ export const TEMPLATES = [
   },
   {
     id: "blank-dashboard",
-    label: "Boş dashboard",
+    label: "blankDashboard",
     kind: "dashboard",
-    description: "12 sütunlu boş pano.",
-    build: () => ({
+    description: "blankDashboardDescription",
+    build: (_fields, t = TR) => ({
       type: "dashboard",
-      title: "Yeni dashboard",
+      title: t("newDashboard"),
       columns: 12,
       rowHeight: 64,
       widgets: [],
@@ -361,16 +363,16 @@ export const TEMPLATES = [
   },
   {
     id: "kpi-dashboard",
-    label: "KPI panosu",
+    label: "kpiDashboard",
     kind: "dashboard",
-    description: "Dört KPI, trend grafiği, dağılım ve tablo; bölge filtresi.",
-    build: (fields) => {
+    description: "kpiDashboardDescription",
+    build: (fields, t = TR) => {
       const d = pickDefaults(fields);
       const measure = d.measure ?? "value";
       const dim = d.dimension ?? "name";
       return {
         type: "dashboard",
-        title: "KPI panosu",
+        title: t("kpiDashboard"),
         columns: 12,
         rowHeight: 64,
         filters: [{ field: dim, label: dim }],
@@ -383,7 +385,7 @@ export const TEMPLATES = [
             h: 2,
             component: {
               type: "stat",
-              label: "Toplam",
+              label: t("total"),
               field: measure,
               fn: "sum",
               format: "number",
@@ -397,7 +399,7 @@ export const TEMPLATES = [
             h: 2,
             component: {
               type: "stat",
-              label: "Ortalama",
+              label: t("average"),
               field: measure,
               fn: "avg",
               format: "number",
@@ -411,7 +413,7 @@ export const TEMPLATES = [
             h: 2,
             component: {
               type: "stat",
-              label: "En yüksek",
+              label: t("highest"),
               field: measure,
               fn: "max",
               format: "number",
@@ -423,7 +425,7 @@ export const TEMPLATES = [
             y: 0,
             w: 3,
             h: 2,
-            component: { type: "stat", label: "Kayıt", fn: "count", format: "integer" },
+            component: { type: "stat", label: t("recordCount"), fn: "count", format: "integer" },
           },
           {
             id: "trend",
@@ -431,7 +433,7 @@ export const TEMPLATES = [
             y: 2,
             w: 8,
             h: 5,
-            title: "Eğilim",
+            title: t("trend"),
             component: {
               type: "chart",
               chart: d.date ? "line" : "bar",
@@ -447,7 +449,7 @@ export const TEMPLATES = [
             y: 2,
             w: 4,
             h: 5,
-            title: "Dağılım",
+            title: t("distribution"),
             component: { type: "chart", chart: "donut", nameField: dim, valueField: measure },
           },
           {
@@ -456,7 +458,7 @@ export const TEMPLATES = [
             y: 7,
             w: 12,
             h: 6,
-            title: "Kayıtlar",
+            title: t("records"),
             component: {
               type: "table",
               columns: fields.slice(0, 8).map((f) => ({ field: f.name, header: f.name })),

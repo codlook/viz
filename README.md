@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/assets/brand/logo.svg" alt="Codlook VIZ" width="440" />
+  <img src="docs/assets/brand/mark.svg" alt="Codlook VIZ" width="440" />
 </p>
 
 # Codlook VIZ
 
 [![CI](https://github.com/codlook/codlook-viz/actions/workflows/ci.yml/badge.svg)](https://github.com/codlook/codlook-viz/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-1d4ed8.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-159b9d.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-TR%20%7C%20EN-0b2447.svg)](https://codlook.github.io/codlook-viz/docs/?lang=en)
 
 **JSON in, dashboards out.** An open-source (MIT), browser-native reporting, BI and data
@@ -13,8 +13,12 @@ visualization engine. Describe charts, data grids, maps, financial calculations,
 and dashboards as JSON; Codlook VIZ renders them with ES modules straight in the browser. No build
 step, no Node.js, no server.
 
-Türkçe: [README.tr.md](README.tr.md) · [Docs](docs/?lang=en) (English and Turkish, switchable in the
-portal) · [Release notes](RELEASE-NOTES.md) · [Changelog](CHANGELOG.md)
+Türkçe: [README.tr.md](README.tr.md) · [Docs](docs/?lang=en) · [Release notes](RELEASE-NOTES.md) ·
+[Changelog](CHANGELOG.md). The site opens in the first of the visitor's browser languages it
+offers (Turkish or English today, English when none matches); the language menu in the navigation
+bar switches, and the component UI follows the `locale` render option. Adding a language is one
+dictionary file (`docs/i18n/<code>.json`) for the site and `addLanguage()` for the library; see
+the [JSON configuration guide](docs/guides/json-configuration.en.md#language-and-localisation).
 
 [![Dashboard example](docs/assets/screenshots/dashboard.png)](examples/dashboard.html)
 
@@ -68,13 +72,13 @@ The `vendor/` folder must be published next to `src/`.
 
 ## Install
 
-| How                                      | What you get                                                                                                                                             |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Copy `src/` + `vendor/`                  | Readable source, no tooling at all; works from any static host                                                                                           |
-| Git / GitHub release                     | `git clone` or the release tarball (`codlook-viz-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                                                   |
-| `dist/codlook-viz/esm/index.js`            | Minified, code-split ESM built by `deno task build`; ships in every release                                                                              |
-| `dist/codlook-viz/bundle/codlook-viz.min.js` | Single-file ESM                                                                                                                                          |
-| npm                                      | Not published yet. The package is prepared (`package.json`, `deno task pack`); `npm install codlook-viz` will work once the first release is pushed to npm |
+| How                                          | What you get                                                                                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copy `src/` + `vendor/`                      | Readable source, no tooling at all; works from any static host                                                                                             |
+| Git / GitHub release                         | `git clone` or the release tarball (`codlook-viz-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                                                   |
+| `dist/codlook-viz/esm/index.js`              | Minified, code-split ESM built by `deno task build`; ships in every release                                                                                |
+| `dist/codlook-viz/bundle/codlook-viz.min.js` | Single-file ESM                                                                                                                                            |
+| npm                                          | Not published yet. The package is prepared (`package.json`, `deno task pack`); `npm install codlook-viz` will work once the first release is pushed to npm |
 
 Using a framework? See `docs/guides/frameworks.md` (React, Vue, Svelte, Angular, Vite, SSR). How it
 compares with DevExpress and Syncfusion, feature by feature, with scores:

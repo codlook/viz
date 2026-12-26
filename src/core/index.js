@@ -66,6 +66,19 @@ export { CURRENT_SPEC_VERSION, migrate, registerMigration } from "./migrate.js";
 export { clearCaches, registerCacheClearer } from "./cache.js";
 export { joinShared, startShared } from "./shared.js";
 export { RenderContext } from "./context.js";
+export {
+  addLanguage,
+  defineMessages,
+  FALLBACK_LANG,
+  interpolate,
+  languages,
+  messageModules,
+  missingKeys,
+  SOURCE_LANG,
+  translate,
+  translator,
+  uiLang,
+} from "./i18n.js";
 export { Component } from "./component.js";
 export {
   BASE_SCHEMA,

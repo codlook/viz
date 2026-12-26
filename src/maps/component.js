@@ -6,10 +6,12 @@ import { clear, el, ensureStyles } from "../core/dom.js";
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { interpolate } from "../core/expression/evaluator.js";
 import { formatValue } from "../core/format.js";
+import { translator } from "../core/i18n.js";
 import { sanitizeHtml } from "../core/sanitize.js";
 import { EChartsGeoAdapter, ensureECharts } from "./echarts-adapter.js";
 import { resolveGeo } from "./geo.js";
 import { ensureCluster, LeafletAdapter } from "./leaflet-adapter.js";
+import { MESSAGES } from "./messages.js";
 import { buildMapModel, layerSpecs, summarize } from "./model.js";
 
 /** @typedef {import("./model.js").MapModel} MapModel */
@@ -187,10 +189,15 @@ export class MapComponent extends Component {
       wrap.append(
         el("div", {
           class: "cv-map-empty",
-          text: this.text(this.spec.emptyText) || "Gösterilecek konum yok",
+          text: this.text(this.spec.emptyText) || this.t("noLocations"),
         }),
       );
     }
+  }
+
+  /** Translator for the module's UI strings in the render locale. */
+  get t() {
+    return translator(MESSAGES, this.ctx.locale);
   }
 
   /** @param {HTMLElement} wrap */
@@ -200,7 +207,7 @@ export class MapComponent extends Component {
     if (controls.fullscreen !== false && typeof document.exitFullscreen === "function") {
       const b = el("button", {
         text: "⛶",
-        attrs: { type: "button", title: "Tam ekran", "aria-label": "Tam ekran" },
+        attrs: { type: "button", title: this.t("fullscreen"), "aria-label": this.t("fullscreen") },
       });
       b.addEventListener(
         "click",
@@ -211,7 +218,11 @@ export class MapComponent extends Component {
     if (controls.export) {
       const b = el("button", {
         text: "⤓",
-        attrs: { type: "button", title: "PNG indir", "aria-label": "PNG indir" },
+        attrs: {
+          type: "button",
+          title: this.t("downloadPng"),
+          "aria-label": this.t("downloadPng"),
+        },
       });
       b.addEventListener(
         "click",

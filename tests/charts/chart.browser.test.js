@@ -83,3 +83,16 @@ test.browser("chart with no rows shows empty state and dark theme applies", asyn
   assert.equal(el.dataset.cvMode, "dark");
   handle.destroy();
 });
+
+test.browser("chart empty state follows the render locale", async () => {
+  for (
+    const [locale, text] of [[undefined, "Gösterilecek veri yok"], ["en-US", "No data to display"]]
+  ) {
+    const el = sandbox();
+    const spec = { type: "chart", chart: "bar", xField: "month", yField: "sales", data: [] };
+    const handle = render(el, spec, { locale });
+    await handle.ready;
+    assert.equal(el.querySelector(".cv-empty")?.textContent, text);
+    handle.destroy();
+  }
+});

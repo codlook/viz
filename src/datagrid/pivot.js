@@ -61,7 +61,6 @@ export class PivotComponent extends DataGridComponent {
       };
     });
     out.showTotals = spec.columnTotals !== false;
-    out.totalsLabel = spec.totalsLabel ?? "Genel toplam";
     return out;
   }
 
@@ -92,7 +91,7 @@ export class PivotComponent extends DataGridComponent {
         rowTotals: spec.rowTotals,
         columnSort: spec.columnSort,
         maxColumns: spec.maxColumns,
-        totalsHeader: spec.totalsHeader,
+        totalsHeader: spec.totalsHeader ?? this.t("total"),
         separator: spec.separator,
       }, { locale: this.locale });
     } catch (err) {

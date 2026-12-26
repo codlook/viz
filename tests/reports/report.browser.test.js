@@ -206,3 +206,39 @@ test.browser("aging template renders bucket groups with subtotals", async () => 
   handle.destroy();
   el.remove();
 });
+
+test.browser("report UI strings and default footer follow the render locale", async () => {
+  const labels = async (/** @type {{ locale?: string }} */ options) => {
+    const el = host();
+    const handle = render(el, {
+      type: "report",
+      title: "R",
+      date: "2026-01-31",
+      showToolbar: true,
+      parameters: [{ name: "p", required: true }],
+      components: [],
+    }, options);
+    await handle.ready;
+    const out = [
+      el.querySelector("[data-format=print]")?.textContent,
+      el.querySelector(".cv-rp-meta dt")?.textContent,
+      el.querySelector(".cv-rp-params-missing")?.textContent,
+      JSON.parse(/** @type {string} */ (await handle.export("model"))).footer.right,
+    ];
+    handle.destroy();
+    el.remove();
+    return out;
+  };
+  assert.deepEqual(await labels({}), [
+    "Yazdır",
+    "Rapor tarihi",
+    "Raporu görmek için zorunlu parametreleri girin: p",
+    "Sayfa {{ page }} / {{ pages }}",
+  ]);
+  assert.deepEqual(await labels({ locale: "en-US" }), [
+    "Print",
+    "Report date",
+    "Enter the required parameters to view the report: p",
+    "Page {{ page }} / {{ pages }}",
+  ]);
+});

@@ -3,177 +3,240 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook VIZ – Örnekler</title>
+    <title data-i18n>Codlook VIZ – Örnekler</title>
+    <meta name="description"
+      content="Codlook VIZ örnek sayfaları: grafik, DataGrid, dashboard, rapor, harita, Designer, finans ve veri kaynakları." />
     <link rel="icon" type="image/svg+xml" href="../docs/assets/brand/icon.svg" />
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
     <style>
+    :root {
+      --ink: #171717;
+      --muted: #737373;
+      --line: #e5e5e5;
+      --surface: #fafafa;
+      --brand: #2563eb;
+    }
+    * {
+      box-sizing: border-box;
+    }
     body {
       margin: 0;
-      font: 14px/1.5 system-ui, sans-serif;
-      background: #f1f5f9;
+      font: 15px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #fff;
     }
-    header {
-      padding: 16px 24px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-    }
-    header h1 {
-      font-size: 18px;
-      margin: 0;
-    }
-    header button {
-      margin-left: auto;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      cursor: pointer;
+    body.dark {
+      --ink: #e8e8e8;
+      --muted: #9a9a9a;
+      --line: #2c2c2c;
+      --surface: #1e1e1e;
+      --brand: #5b9cf6;
+      background: #161616;
     }
     main {
-      padding: 24px;
+      max-width: 68rem;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 .25rem;
+      letter-spacing: -.01em;
+    }
+    .lead {
+      color: var(--muted);
+      margin: 0 0 1.5rem;
+      max-width: 52rem;
+    }
+    .lead code {
+      font-size: .9em;
+    }
+    .cards {
       display: grid;
-      gap: 24px;
+      grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+      gap: 1rem;
     }
-    section {
+    .card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: .75rem;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      transition: border-color .15s, transform .15s;
+    }
+    .card:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+    .card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      border-bottom: 1px solid var(--line);
       background: #fff;
-      border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 1px 2px rgba(15,23,42,.08);
     }
-    section h2 {
-      font-size: 15px;
-      margin: 0 0 12px;
-      color: #334155;
+    .card .body {
+      padding: .75rem .9rem .9rem;
     }
-    .cv-root {
-      padding: 16px;
-      border-radius: 8px;
+    .card b {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: .2rem;
     }
-    pre {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 12px;
-      border-radius: 8px;
-      overflow: auto;
-      font-size: 12px;
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .card .tags {
+      margin-top: .5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+    }
+    .card .tags span {
+      font-size: .72rem;
+      padding: .1rem .45rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+    .more {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .95rem;
+    }
+    .more a {
+      color: var(--brand);
     }
     </style>
   </head>
   <body>
-    <header>
-      <h1>Codlook VIZ örnekleri</h1>
-      <span>Core Engine: stat, text, html, row, column</span>
-      <button id="toggle">Koyu tema</button>
-    </header>
     <main>
-      <section>
-        <h2>Örnek 1 – Finans KPI satırı (JSON tanımı)</h2>
-        <div id="kpis"></div>
-      </section>
-      <section>
-        <h2>Örnek 2 – Hesaplanmış alanlar, filtre ve ifade şablonları</h2>
-        <div id="computed"></div>
-        <pre id="spec"></pre>
-      </section>
+      <h1 data-i18n>Örnek sayfalar</h1>
+      <p class="lead" data-i18n="html">
+        Her motor için derlemesiz çalışan bir örnek sayfa. Hepsi <code>../src/index.js</code> dosyasını doğrudan içe aktarır; sayfanın kaynağını açın, JSON tanımını kopyalayın. Sahte API gerektirenler <code>deno task serve</code> ile çalışır.
+      </p>
+      <div class="cards" id="cards"></div>
+      <p class="more" data-i18n="html">
+        Daha fazlası: <a href="../docs/#/playground">Playground</a> (JSON'u anında dene), <a href="../docs/#/examples" data-i18n>belge portalındaki bileşen galerisi</a>, <a href="../benchmarks/" data-i18n>benchmark sayfaları</a>.
+      </p>
     </main>
     <script type="module">
-    import { render } from "../src/index.js";
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
 
-    const transactions = [
-      { date: "2026-01-05", customer: "Acme A.Ş.", debit: 12500, credit: 0, due: "2026-02-05" },
-      { date: "2026-01-12", customer: "Beta Ltd.", debit: 0, credit: 8200, due: null },
-      { date: "2026-02-02", customer: "Acme A.Ş.", debit: 4300.75, credit: 0, due: "2026-03-02" },
-      { date: "2026-02-18", customer: "Çelik San.", debit: 9800, credit: 2500, due: "2026-03-18" },
-      { date: "2026-03-01", customer: "Delta Tic.", debit: 0, credit: 15000, due: null },
-      { date: "2026-03-09", customer: "Beta Ltd.", debit: 6200, credit: 0, due: "2026-04-09" },
-    ];
-
-    const kpiSpec = {
-      type: "row",
-      title: "Mart 2026 – Özet",
-      data: transactions,
-      components: [
-        {
-          type: "stat",
-          title: "Toplam Borç",
-          field: "debit",
-          format: { type: "currency", currency: "TRY" },
-          compare: { value: 30000, label: "hedef" },
-        },
-        {
-          type: "stat",
-          title: "Toplam Alacak",
-          field: "credit",
-          format: "currency:TRY",
-          compare: { value: 20000, label: "önceki dönem" },
-        },
-        {
-          type: "stat",
-          title: "Bakiye",
-          expr: "sum(rows, 'debit') - sum(rows, 'credit')",
-          format: { type: "currency", currency: "TRY", negative: "parentheses" },
-          colorBySign: true,
-          label: "borç − alacak",
-        },
-        {
-          type: "stat",
-          title: "İşlem",
-          fn: "count",
-          format: "integer",
-          label: "{{ countDistinct(rows, 'customer') }} müşteri",
-        },
-      ],
-    };
-
-    const computedSpec = {
-      type: "column",
-      data: transactions,
-      computed: [
-        { field: "net", expr: "debit - credit" },
-        { field: "overdueDays", expr: "due ? daysBetween(due, '2026-03-31') : null" },
-      ],
-      filters: { field: "net", op: "gt", value: 0 },
-      sort: "-net",
-      aggregates: [{ field: "net", fn: "sum" }, { fn: "count" }],
-      components: [
-        {
-          type: "text",
-          as: "h3",
-          text:
-            "{{ totals.count }} borçlu işlem, toplam net {{ format(totals.sum_net, 'currency:TRY') }}",
-        },
-        {
-          type: "text",
-          text:
-            "En yüksek: {{ first(rows, 'customer') }} – {{ format(first(rows, 'net'), 'currency:TRY') }} ({{ first(rows, 'overdueDays') }} gün gecikme)",
-        },
-        {
-          type: "html",
-          html:
-            "<p>HTML bileşeni <b>temizlenir</b>: <scr\u0069pt>alert(1)</scr\u0069pt><a href='javascript:alert(1)'>zararlı bağlantı</a> kaldırılır, <a href='https://example.com' target='_blank'>güvenli bağlantı</a> kalır.</p>",
-        },
-      ],
-    };
-
-    let theme = "light";
-    let handles = [];
-    function draw() {
-      for (const h of handles) h.destroy();
-      handles = [
-        render("#kpis", { ...kpiSpec, theme }, { onError: (e) => console.error(e) }),
-        render("#computed", { ...computedSpec, theme }),
-      ];
-    }
-    draw();
-    document.getElementById("spec").textContent = JSON.stringify(kpiSpec.components[2], null, 2);
-    document.getElementById("toggle").addEventListener("click", (e) => {
-      theme = theme === "light" ? "dark" : "light";
-      e.target.textContent = theme === "light" ? "Koyu tema" : "Açık tema";
-      draw();
+    const { lang, t } = await initLang();
+    const nav = mountNav(null, {
+      active: "examples",
+      lang,
+      title: t("Örnekler"),
+      theme: { onChange: (next) => document.body.classList.toggle("dark", next === "dark") },
     });
+    document.body.classList.toggle("dark", nav.theme === "dark");
+
+    const PAGES = [
+      {
+        href: "dashboard.html",
+        shot: "dashboard",
+        title: "Dashboard",
+        text: t("KPI şablonları, global filtreler, çapraz filtre, sayfalar, canlı veri."),
+        tags: ["dashboard", "websocket"],
+      },
+      {
+        href: "charts.html",
+        shot: "charts",
+        title: t("Grafik galerisi"),
+        text: t("17 grafik türü, finansal ön ayarlar, eşikler, drill-down, dışa aktarma."),
+        tags: ["chart"],
+      },
+      {
+        href: "datagrid.html",
+        shot: "datagrid",
+        title: "DataGrid",
+        text: t("100.000 satır sanal kaydırma, gruplama, düzenleme, seçim, detay satırları."),
+        tags: ["table", "pivot"],
+      },
+      {
+        href: "reports.html",
+        shot: "reports",
+        title: t("Rapor motoru"),
+        text: t("Bantlı liste, fatura, alt rapor, parametreler; PDF, Excel, Word, HTML, PNG."),
+        tags: ["report", "subreport"],
+      },
+      {
+        href: "designer.html",
+        shot: "designer",
+        title: "Designer",
+        text: t("Sürükle-bırak rapor ve dashboard tasarımı, bant düzenleyici, JSON içe/dışa aktarma."),
+        tags: ["designer"],
+      },
+      {
+        href: "maps.html",
+        shot: "maps",
+        title: t("Harita motoru"),
+        text: t("İşaretçi, küme, ısı, rota ve Türkiye il choropleth'i."),
+        tags: ["map"],
+      },
+      {
+        href: "finance.html",
+        shot: "finance",
+        title: t("Finans motoru"),
+        text: t(
+          "Fatura, KDV/tevkifat, kur farkı, yaşlandırma ve vade hesapları; decimal.js hassasiyeti.",
+        ),
+        tags: ["finance"],
+      },
+      {
+        href: "datasource.html",
+        shot: "datasource",
+        title: t("Veri kaynakları"),
+        text: t("REST (sayfalama, kimlik, yeniden deneme), GraphQL, WebSocket, dosya ve OData."),
+        tags: ["rest", "graphql", "file", "odata"],
+      },
+      {
+        href: "core.html",
+        shot: "core",
+        title: "Core Engine",
+        text: t("stat, text, html, row, column; hesaplanmış alanlar, filtre ve ifade şablonları."),
+        tags: ["core"],
+      },
+    ];
+    const cards = document.getElementById("cards");
+    for (const p of PAGES) {
+      const a = document.createElement("a");
+      a.className = "card";
+      a.href = p.href;
+      const img = document.createElement("img");
+      img.src = `../docs/assets/screenshots/${p.shot}.png`;
+      img.alt = "";
+      img.loading = "lazy";
+      const body = document.createElement("div");
+      body.className = "body";
+      const b = document.createElement("b");
+      b.textContent = p.title;
+      const text = document.createElement("p");
+      text.textContent = p.text;
+      const tags = document.createElement("div");
+      tags.className = "tags";
+      for (const tag of p.tags) {
+        const s = document.createElement("span");
+        s.textContent = tag;
+        tags.append(s);
+      }
+      body.append(b, text, tags);
+      a.append(img, body);
+      cards.append(a);
+    }
     </script>
   </body>
 </html>

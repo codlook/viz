@@ -5,9 +5,9 @@
     <title>Codlook VIZ – Dashboard & DataSource Benchmark</title>
     <style>
     body {
-      font: 14px system-ui, sans-serif;
+      font: 14px Inter, system-ui, sans-serif;
       margin: 24px;
-      color: #0f172a;
+      color: #171717;
     }
     table {
       border-collapse: collapse;
@@ -27,16 +27,30 @@
       width: 1200px;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
+    <script type="module">
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang } = await initLang();
+    mountNav(null, {
+      active: "benchmarks",
+      lang,
+      title: "Dashboard & DataSource benchmark",
+      theme: false,
+    });
+    </script>
     <h1>Dashboard & DataSource benchmark</h1>
-    <p>Konsolda <code>await runBenchmark()</code> çağırın. Değerler 3 tekrarın medyanıdır (ms).</p>
+    <p
+      data-i18n="html">Konsolda <code>await runBenchmark()</code> çağırın. Değerler 3 tekrarın medyanıdır (ms).</p>
     <table id="out">
       <thead>
         <tr>
-          <th>Senaryo</th>
-          <th>Boyut</th>
-          <th>Süre (ms)</th>
+          <th data-i18n>Senaryo</th>
+          <th data-i18n>Boyut</th>
+          <th data-i18n>Süre (ms)</th>
         </tr>
       </thead>
       <tbody></tbody>
@@ -48,6 +62,8 @@
     import rest from "../src/datasource/rest.js";
     import { clearRequestCache } from "../src/datasource/http.js";
     import { runPipeline } from "../src/core/index.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
 
     const host = document.getElementById("host");
     const tbody = document.querySelector("#out tbody");
@@ -125,11 +141,11 @@
       for (const n of [12, 24, 48]) {
         results.push(
           await measure(
-            "dashboard render → ready (stat+chart, 10k satır)",
-            `${n} bileşen`,
+            t("dashboard render → ready (stat+chart, 10k satır)"),
+            t("{0} bileşen", [n]),
             async () => {
               const t = performance.now();
-              const h = render(host, dashSpec(n, data));
+              const h = render(host, dashSpec(n, data), { locale: localeFor(lang) });
               await h.ready;
               await tick(0);
               const ms = performance.now() - t;
@@ -141,10 +157,10 @@
       }
       results.push(
         await measure(
-          "filtre değişimi → tüm bileşenler yeniden hesap",
-          "24 bileşen × 10k satır",
+          t("filtre değişimi → tüm bileşenler yeniden hesap"),
+          t("24 bileşen × 10k satır"),
           async () => {
-            const h = render(host, dashSpec(24, data));
+            const h = render(host, dashSpec(24, data), { locale: localeFor(lang) });
             await h.ready;
             const t = performance.now();
             h.ctx.setFilters({ region: "Ege" });
@@ -156,50 +172,58 @@
         ),
       );
       results.push(
-        await measure("enjekte filtre maliyeti (3 filtre, saf pipeline)", "10k satır", () => {
-          const spec = {
-            filters: {
-              and: [
-                {
-                  expr:
-                    'isEmpty(filters.region) || !in("region", keys(row)) || string(row.region) == string(filters.region)',
-                },
-                {
-                  expr:
-                    'isEmpty(filters.channel) || !in("channel", keys(row)) || in(string(row.channel), filters.channel)',
-                },
-                {
-                  expr:
-                    'isEmpty(filters.dateFrom) || !in("date", keys(row)) || formatDate(row.date, "yyyy-MM-dd") >= filters.dateFrom',
-                },
-              ],
-            },
-          };
-          const t = performance.now();
-          runPipeline(data, spec, {
-            scope: { filters: { region: "Ege", channel: ["Web"], dateFrom: "2026-03-01" } },
-          });
-          return performance.now() - t;
-        }),
-      );
-      results.push(
-        await measure("yerleşim: moveWidget + compact", "200 bileşen × 50 taşıma", () => {
-          const items = placeWidgets(
-            Array.from({ length: 200 }, (_, i) => ({ id: `w${i}`, w: 3, h: 2 })),
-            12,
-          );
-          const t = performance.now();
-          let cur = items;
-          for (let i = 0; i < 50; i++) {
-            cur = moveWidget(cur, `w${(i * 37) % 200}`, (i * 5) % 10, (i * 3) % 40, 12);
-          }
-          return performance.now() - t;
-        }),
+        await measure(
+          t("enjekte filtre maliyeti (3 filtre, saf pipeline)"),
+          t("10k satır"),
+          () => {
+            const spec = {
+              filters: {
+                and: [
+                  {
+                    expr:
+                      'isEmpty(filters.region) || !in("region", keys(row)) || string(row.region) == string(filters.region)',
+                  },
+                  {
+                    expr:
+                      'isEmpty(filters.channel) || !in("channel", keys(row)) || in(string(row.channel), filters.channel)',
+                  },
+                  {
+                    expr:
+                      'isEmpty(filters.dateFrom) || !in("date", keys(row)) || formatDate(row.date, "yyyy-MM-dd") >= filters.dateFrom',
+                  },
+                ],
+              },
+            };
+            const t = performance.now();
+            runPipeline(data, spec, {
+              scope: { filters: { region: "Ege", channel: ["Web"], dateFrom: "2026-03-01" } },
+            });
+            return performance.now() - t;
+          },
+        ),
       );
       results.push(
         await measure(
-          "REST sayfalama (sahte fetch, 100 sayfa × 100 satır, eşleme)",
-          "10k satır",
+          t("yerleşim: moveWidget + compact"),
+          t("200 bileşen × 50 taşıma"),
+          () => {
+            const items = placeWidgets(
+              Array.from({ length: 200 }, (_, i) => ({ id: `w${i}`, w: 3, h: 2 })),
+              12,
+            );
+            const t = performance.now();
+            let cur = items;
+            for (let i = 0; i < 50; i++) {
+              cur = moveWidget(cur, `w${(i * 37) % 200}`, (i * 5) % 10, (i * 3) % 40, 12);
+            }
+            return performance.now() - t;
+          },
+        ),
+      );
+      results.push(
+        await measure(
+          t("REST sayfalama (sahte fetch, 100 sayfa × 100 satır, eşleme)"),
+          t("10k satır"),
           async () => {
             clearRequestCache();
             const page = rows(100);

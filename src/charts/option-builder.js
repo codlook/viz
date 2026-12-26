@@ -1,10 +1,12 @@
 // Pure function: (spec, rows, env) -> ECharts option. No DOM, no ECharts import, so it is
 // unit-tested under Deno. The chart component feeds the result to echarts.setOption().
 
-import { formatValue, normalizeFormat, toDate } from "../core/format.js";
+import { DEFAULT_LOCALE, formatValue, normalizeFormat, toDate } from "../core/format.js";
+import { translator } from "../core/i18n.js";
 import { safeGet } from "../core/safe.js";
 import { num } from "../core/expression/functions.js";
 import { getAggregator } from "../core/data/aggregate.js";
+import { MESSAGES } from "./messages.js";
 
 /** @typedef {import("../core/theme.js").ThemeSpec} ThemeSpec */
 /** @typedef {Record<string, unknown>} Row */
@@ -24,6 +26,12 @@ const CARTESIAN = new Set([
   "heatmap",
 ]);
 const NAME_VALUE = new Set(["pie", "donut", "funnel", "treemap", "gauge"]);
+
+/**
+ * UI strings in the chart's locale.
+ * @param {Env} env
+ */
+const messages = (env) => translator(MESSAGES, env.locale ?? DEFAULT_LOCALE);
 
 /**
  * Value-axis labels use compact notation ("600 B", "2,5 Mn") unless the format says otherwise:
@@ -341,13 +349,14 @@ function base(spec, env) {
   }
   if (spec.toolbox) {
     const cfg = typeof spec.toolbox === "object" ? spec.toolbox : {};
+    const msg = messages(env);
     option.toolbox = {
       show: true,
       right: 8,
       feature: {
         saveAsImage: cfg.save !== false ? { title: "PNG" } : undefined,
-        dataZoom: cfg.zoom ? { title: { zoom: "Zoom", back: "Geri" } } : undefined,
-        restore: cfg.restore ? { title: "Sıfırla" } : undefined,
+        dataZoom: cfg.zoom ? { title: { zoom: msg("zoom"), back: msg("zoomBack") } } : undefined,
+        restore: cfg.restore ? { title: msg("restore") } : undefined,
       },
     };
   }
@@ -901,6 +910,8 @@ function waterfallOption(spec, rows, env) {
     }
     running += v;
   }
+  const msg = messages(env);
+  const decrease = spec.labelsDecrease ?? msg("decrease");
   Object.assign(option, axes(spec, env, cats, false, true), {
     grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
     series: [
@@ -915,7 +926,7 @@ function waterfallOption(spec, rows, env) {
         silent: true,
       },
       {
-        name: spec.labelsIncrease ?? "Artış",
+        name: spec.labelsIncrease ?? msg("increase"),
         type: "bar",
         stack: "wf",
         itemStyle: { color: t.colors?.positive },
@@ -923,7 +934,7 @@ function waterfallOption(spec, rows, env) {
         label: labelOption(spec, env, fmt),
       },
       {
-        name: spec.labelsDecrease ?? "Azalış",
+        name: decrease,
         type: "bar",
         stack: "wf",
         itemStyle: { color: t.colors?.negative },
@@ -931,7 +942,7 @@ function waterfallOption(spec, rows, env) {
         label: labelOption(spec, env, fmt),
       },
       {
-        name: spec.labelsTotal ?? "Toplam",
+        name: spec.labelsTotal ?? msg("total"),
         type: "bar",
         stack: "wf",
         itemStyle: { color: t.colors?.primary },
@@ -951,9 +962,7 @@ function waterfallOption(spec, rows, env) {
         x.seriesName !== "base" && x.value !== null && x.value !== undefined
       );
       return p.map((x) =>
-        `${x.marker} ${esc(x.name)}: ${
-          fmt(x.seriesName === (spec.labelsDecrease ?? "Azalış") ? -x.value : x.value)
-        }`
+        `${x.marker} ${esc(x.name)}: ${fmt(x.seriesName === decrease ? -x.value : x.value)}`
       ).join("<br>");
     };
   }
@@ -1032,13 +1041,18 @@ function candlestickOption(spec, rows, env) {
   option.xAxis.boundaryGap = true;
   option.yAxis[0].scale = true;
   if (option.tooltip) {
+    const msg = messages(env);
     option.tooltip.trigger = "axis";
     option.tooltip.formatter = (/** @type {any[]} */ params) => {
       const p = params[0];
       const [open, close, low, high] = p.data.slice(1);
-      return `${esc(p.name)}<br>Açılış: ${fmt(open)}<br>Kapanış: ${fmt(close)}<br>Düşük: ${
-        fmt(low)
-      }<br>Yüksek: ${fmt(high)}`;
+      return [
+        esc(p.name),
+        `${msg("open")}: ${fmt(open)}`,
+        `${msg("close")}: ${fmt(close)}`,
+        `${msg("low")}: ${fmt(low)}`,
+        `${msg("high")}: ${fmt(high)}`,
+      ].join("<br>");
     };
   }
   return option;

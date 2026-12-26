@@ -5,7 +5,8 @@
 import { assert, test } from "../harness.js";
 import { parseMarkdown } from "../../docs/assets/markdown.js";
 import { pageById, PAGES, sourceFor } from "../../docs/assets/pages.js";
-import { PRESETS } from "../../docs/assets/presets.js";
+import { PRESETS, presets } from "../../docs/assets/presets.js";
+import { loadMessages } from "../../docs/assets/i18n.js";
 import { GALLERY_SAMPLES, schemaFor, schemaRows } from "../../docs/assets/portal.js";
 import {
   BASE_SCHEMA,
@@ -234,6 +235,17 @@ test("docs: cv-schema fences, presets and gallery samples resolve", async () => 
     }
   }
   for (const preset of PRESETS) await validateDeep(preset.spec, `preset ${preset.id}`);
+  // English presets are the same specs with translated texts: same ids, valid, and no Turkish left.
+  await loadMessages("en");
+  const en = presets("en");
+  assert.deepEqual(en.map((p) => p.id), PRESETS.map((p) => p.id));
+  for (const preset of en) {
+    await validateDeep(preset.spec, `preset(en) ${preset.id}`);
+    assert.ok(
+      !/[çğıöşüÇĞİÖŞÜ]/.test(preset.title + JSON.stringify(preset.spec)),
+      `preset(en) ${preset.id} has no Turkish text`,
+    );
+  }
   for (const [type, sample] of Object.entries(GALLERY_SAMPLES)) {
     await validateDeep(sample, `gallery ${type}`);
   }

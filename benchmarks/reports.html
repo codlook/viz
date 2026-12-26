@@ -2,12 +2,12 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <title>Codlook VIZ – Rapor Benchmark</title>
+    <title data-i18n>Codlook VIZ – Rapor Benchmark</title>
     <style>
     body {
-      font: 14px/1.5 system-ui, sans-serif;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
       margin: 24px;
-      color: #0f172a;
+      color: #171717;
     }
     table {
       border-collapse: collapse;
@@ -29,15 +29,30 @@
       width: 900px;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <h1>Rapor motoru benchmark (gerçek ölçüm)</h1>
-    <p>Gruplu tablo + 3 KPI içeren rapor; satır sayısına göre: ekran render (render → ready), model oluşturma, HTML export, PDF (pdfmake), XLSX (ExcelJS). Tek koşum (export kütüphaneleri ilk yüklemede ısınır; 1.000 satır iki kez ölçülür).</p>
-    <button id="run">Çalıştır</button>
+    <script type="module">
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
+    mountNav(null, {
+      active: "benchmarks",
+      lang,
+      title: t("Rapor motoru benchmark (gerçek ölçüm)"),
+      theme: false,
+    });
+    </script>
+    <h1
+      data-i18n>Rapor motoru benchmark (gerçek ölçüm)</h1>
+    <p
+      data-i18n>Gruplu tablo + 3 KPI içeren rapor; satır sayısına göre: ekran render (render → ready), model oluşturma, HTML export, PDF (pdfmake), XLSX (ExcelJS). Tek koşum (export kütüphaneleri ilk yüklemede ısınır; 1.000 satır iki kez ölçülür).</p>
+    <button id="run" data-i18n>Çalıştır</button>
     <table id="out">
       <thead>
         <tr>
-          <th>Satır</th>
+          <th data-i18n>Satır</th>
           <th>Render (ms)</th>
           <th>Model (ms)</th>
           <th>HTML (ms)</th>
@@ -53,6 +68,8 @@
     <div id="stage"></div>
     <script type="module">
     import { render } from "../src/index.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    const { lang, t } = await initLang();
 
     let seed = 5;
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -68,18 +85,30 @@
       }));
     const spec = (data) => ({
       type: "report",
-      title: "Benchmark raporu",
+      title: t("Benchmark raporu"),
       date: "2026-12-24",
       company: { name: "Codlook VIZ" },
       data,
-      footer: { right: "Sayfa {{ page }} / {{ pages }}" },
+      footer: { right: t("Sayfa {{ page }} / {{ pages }}") },
       components: [
         {
           type: "row",
           components: [
-            { type: "stat", title: "Borç", field: "debit", fn: "sum", format: "currency" },
-            { type: "stat", title: "Alacak", field: "credit", fn: "sum", format: "currency" },
-            { type: "stat", title: "Belge", field: "doc", fn: "count", format: "integer" },
+            { type: "stat", title: t("Borç"), field: "debit", fn: "sum", format: "currency" },
+            {
+              type: "stat",
+              title: t("Alacak"),
+              field: "credit",
+              fn: "sum",
+              format: "currency",
+            },
+            {
+              type: "stat",
+              title: t("Belge"),
+              field: "doc",
+              fn: "count",
+              format: "integer",
+            },
           ],
         },
         {
@@ -87,12 +116,12 @@
           groupBy: [{ field: "account" }],
           showTotals: true,
           columns: [
-            { field: "date", header: "Tarih", type: "date" },
-            { field: "doc", header: "Belge" },
-            { field: "account", header: "Cari" },
-            { field: "description", header: "Açıklama" },
-            { field: "debit", header: "Borç", type: "debit" },
-            { field: "credit", header: "Alacak", type: "credit" },
+            { field: "date", header: t("Tarih"), type: "date" },
+            { field: "doc", header: t("Belge") },
+            { field: "account", header: t("Cari") },
+            { field: "description", header: t("Açıklama") },
+            { field: "debit", header: t("Borç"), type: "debit" },
+            { field: "credit", header: t("Alacak"), type: "credit" },
           ],
         },
       ],
@@ -103,7 +132,7 @@
       for (const n of [1000, 1000, 5000, 10000]) {
         stage.replaceChildren();
         const t0 = performance.now();
-        const handle = render(stage, spec(rows(n)));
+        const handle = render(stage, spec(rows(n)), { locale: localeFor(lang) });
         await handle.ready;
         const renderMs = performance.now() - t0;
         const t1 = performance.now();

@@ -3,8 +3,10 @@
 
 import { foldCase } from "../core/data/filter.js";
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
-import { formatValue, isDecimalLike } from "../core/format.js";
+import { DEFAULT_LOCALE, formatValue, isDecimalLike } from "../core/format.js";
+import { translate } from "../core/i18n.js";
 import { safeGet } from "../core/safe.js";
+import { MESSAGES } from "./messages.js";
 
 /** @typedef {[number, number]} LatLng */
 /** @typedef {{ type: "Feature", properties: Record<string, any>, geometry: any, id?: string|number }} Feature */
@@ -264,7 +266,7 @@ export function mixColors(a, b, t) {
  * @param {{ from?: string, dark?: boolean }} [opts]
  */
 export function ramp(base, n, opts = {}) {
-  const from = opts.from ?? (opts.dark ? "#1e293b" : "#eff6ff");
+  const from = opts.from ?? (opts.dark ? "#262626" : "#eff6ff");
   const steps = Math.max(2, n);
   return Array.from(
     { length: steps },
@@ -534,7 +536,9 @@ export function buildMapModel(spec, allRows, opts) {
       ? /** @type {Record<string, unknown>[]} */ (layer.data)
       : allRows;
     const id = typeof layer.id === "string" ? layer.id : `layer-${index}`;
-    const name = typeof layer.name === "string" ? layer.name : defaultLayerName(layer.type, index);
+    const name = typeof layer.name === "string"
+      ? layer.name
+      : defaultLayerName(layer.type, index, opts.locale);
     const base = { id, name, visible: layer.visible !== false, spec: layer, rows };
     switch (layer.type) {
       case "markers":
@@ -548,7 +552,7 @@ export function buildMapModel(spec, allRows, opts) {
           mode: layer.type,
           points,
           bounds: computeBounds(points.map((p) => [p.lat, p.lng])),
-          legend: pointLegend(layer, points, palette, name),
+          legend: pointLegend(layer, points, palette, name, opts.locale),
         });
         break;
       }
@@ -659,21 +663,13 @@ export function buildMapModel(spec, allRows, opts) {
 /**
  * @param {string} type
  * @param {number} index
+ * @param {string} [locale]
  */
-function defaultLayerName(type, index) {
-  const names = /** @type {Record<string, string>} */ ({
-    markers: "Noktalar",
-    cluster: "Kümeler",
-    heat: "Yoğunluk",
-    circles: "Daireler",
-    polylines: "Çizgiler",
-    polygons: "Alanlar",
-    geojson: "GeoJSON",
-    choropleth: "Bölgeler",
-  });
-  return names[type]
-    ? (index ? `${names[type]} ${index + 1}` : names[type])
-    : `Katman ${index + 1}`;
+function defaultLayerName(type, index, locale = DEFAULT_LOCALE) {
+  const key = `layer.${type}`;
+  if (!(key in MESSAGES.tr)) return translate(MESSAGES, locale, "layer", { n: index + 1 });
+  const name = translate(MESSAGES, locale, key);
+  return index ? `${name} ${index + 1}` : name;
 }
 
 /**
@@ -728,15 +724,19 @@ function pointModels(rows, layer, palette, primary) {
  * @param {PointModel[]} points
  * @param {string[]} palette
  * @param {string} name
+ * @param {string} [locale]
  * @returns {LegendModel|null}
  */
-function pointLegend(layer, points, palette, name) {
+function pointLegend(layer, points, palette, name, locale = DEFAULT_LOCALE) {
   if (!layer.colorField) return null;
   const cats = categoryColors(points.map((p) => p.category), palette);
   return {
     title: typeof layer.legendTitle === "string" ? layer.legendTitle : name,
     kind: "categories",
-    items: [...cats].map(([label, color]) => ({ label: label || "(boş)", color })),
+    items: [...cats].map(([label, color]) => ({
+      label: label || translate(MESSAGES, locale, "blank"),
+      color,
+    })),
   };
 }
 

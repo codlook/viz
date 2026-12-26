@@ -3,36 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook VIZ – Rapor Motoru Örnekleri</title>
+    <title
+      data-i18n>Codlook VIZ – Rapor Motoru Örnekleri</title>
     <style>
     body {
       margin: 0;
-      font: 14px/1.5 system-ui, sans-serif;
-      background: #e2e8f0;
-    }
-    header {
-      padding: 12px 24px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
+      background: #e5e5e5;
     }
     header h1 {
       font-size: 16px;
       margin: 0;
-    }
-    header select,
-    header button {
-      font: inherit;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
     }
     header .spacer {
       margin-left: auto;
@@ -44,23 +25,45 @@
       border-radius: 4px;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
   </head>
   <body>
-    <header>
-      <h1>Codlook VIZ rapor motoru</h1>
+    <div data-nav-slot hidden>
       <select id="pick"></select>
-      <label><input type="checkbox" id="preview" checked /> Sayfa önizleme</label>
-      <span id="status" class="spacer"></span>
-      <button id="toggle">Koyu tema</button>
-    </header>
+      <label><input type="checkbox" id="preview" checked /> <span data-i18n>Sayfa önizleme</span></label>
+      <span id="status" class="cv-nav-status"></span>
+    </div>
     <main id="host"></main>
     <script type="module">
     import { render } from "../src/index.js";
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
     import * as fin from "../src/finance/index.js";
     import { templates } from "../src/reports/index.js";
+    const { lang, t } = await initLang();
+    const nav = mountNav(null, {
+      active: "examples",
+      lang,
+      title: t("Rapor motoru"),
+      right: ["[data-nav-slot]"],
+      theme: { initial: "light", persist: false, onChange: (next) => onTheme(next) },
+    });
 
-    const accounts = ["Acme Tekstil", "Beta Lojistik", "Ceta Gıda", "Delta Yazılım", "Efe Metal"];
-    const products = ["Kumaş", "Nakliye", "Un", "Lisans", "Çelik"];
+    const accounts = [
+      t("Acme Tekstil"),
+      t("Beta Lojistik"),
+      t("Ceta Gıda"),
+      t("Delta Yazılım"),
+      "Efe Metal",
+    ];
+    const products = [
+      t("Kumaş"),
+      t("Nakliye"),
+      t("Un"),
+      t("Lisans"),
+      t("Çelik"),
+    ];
     let seed = 3;
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     const pad = (n) => String(n).padStart(2, "0");
@@ -73,7 +76,7 @@
       return {
         date: iso(d),
         doc: `${debit ? "FT" : "TH"}-${1000 + i}`,
-        description: debit ? `${products[i % 5]} satışı` : "Tahsilat",
+        description: debit ? `${products[i % 5]} ${t("satışı")}` : t("Tahsilat"),
         debit,
         credit: debit ? null : money(7000),
         dueDate: debit ? iso(new Date(d.getTime() + 30 * 864e5)) : null,
@@ -96,7 +99,7 @@
         product: products[(i * 2) % 5],
         quantity,
         amount: Math.round(quantity * price * 100) / 100,
-        region: ["Marmara", "Ege", "İç Anadolu"][i % 3],
+        region: ["Marmara", t("Ege"), t("İç Anadolu")][i % 3],
       };
     });
     const invoices = sales.map((s) => {
@@ -136,7 +139,7 @@
       (_, i) => ({
         date: iso(new Date(2026, 2, 1 + i)),
         doc: `KS-${i + 1}`,
-        description: i % 2 ? "Ödeme" : "Tahsilat",
+        description: i % 2 ? t("Ödeme") : t("Tahsilat"),
         inflow: i % 2 ? null : money(5000),
         outflow: i % 2 ? money(3000) : null,
       }),
@@ -146,7 +149,7 @@
       { opening: "12500" },
     ).map(({ debit: _d, credit: _c, ...r }) => ({ ...r, balance: fin.fixed(r.balance) }));
     const stock = products.flatMap((p, i) =>
-      ["Merkez", "Depo 2"].map((w, k) => ({
+      [t("Merkez"), t("Depo 2")].map((w, k) => ({
         sku: `SKU-${i + 1}${k}`,
         product: p,
         warehouse: w,
@@ -156,7 +159,7 @@
     );
 
     const company = {
-      name: "Codlook VIZ Demo A.Ş.",
+      name: t("Codlook VIZ Demo A.Ş."),
       address: "Bağdat Cd. No:1, Kadıköy / İstanbul",
       taxOffice: "Kadıköy",
       taxId: "1234567890",
@@ -183,73 +186,138 @@
       company,
       logo,
       currency: "TRY",
+      locale: localeFor(lang),
       period: { from: "2026-01-01", to: "2026-03-31" },
       showToolbar: true,
       footer: {
-        left: "Codlook VIZ Demo A.Ş.",
+        left: t("Codlook VIZ Demo A.Ş."),
         center: "{{ date }}",
-        right: "Sayfa {{ page }} / {{ pages }}",
+        right: t("Sayfa {{ page }} / {{ pages }}"),
       },
     };
 
     const reports = {
-      "Cari hesap ekstresi": () =>
+      [t("Cari hesap ekstresi")]: () =>
         templates.ledgerStatement({
           ...common,
-          account: "Acme Tekstil",
+          title: t("Cari Hesap Ekstresi – Acme Tekstil"),
+          account: t("Acme Tekstil"),
           rows: ledgerRows,
           opening: fin.fixed(cf.opening),
           period: { from: "2026-02-01", to: "2026-03-31" },
-          filtersSummary: "Cari = Acme Tekstil",
+          filtersSummary: t("Cari = Acme Tekstil"),
         }),
-      "Satış raporu (grafikli)": () =>
-        templates.salesReport({ ...common, rows: sales, groupBy: "customer", chart: "bar" }),
-      "Yaşlandırma raporu": () =>
-        templates.agingReport({ ...common, rows: open, asOf: "2026-03-31", watermark: "TASLAK" }),
-      "KDV raporu": () =>
+      [t("Satış raporu (grafikli)")]: () =>
+        templates.salesReport({
+          ...common,
+          title: t("Satış Raporu"),
+          rows: sales,
+          groupBy: "customer",
+          chart: "bar",
+        }),
+      [t("Yaşlandırma raporu")]: () =>
+        templates.agingReport({
+          ...common,
+          title: t("Yaşlandırma Raporu"),
+          subtitle: t("2026-03-31 itibarıyla"),
+          rows: open,
+          asOf: "2026-03-31",
+          watermark: t("TASLAK"),
+        }),
+      [t("KDV raporu")]: () =>
         templates.vatReport({
           ...common,
+          title: t("KDV Raporu"),
           rows: invoices,
           page: { size: "A4", orientation: "landscape" },
         }),
-      "Cari bakiye raporu": () => templates.balanceReport({ ...common, rows: balances }),
-      "Kâr-zarar raporu": () =>
+      [t("Cari bakiye raporu")]: () =>
+        templates.balanceReport({
+          ...common,
+          title: t("Cari Bakiye Raporu"),
+          rows: balances,
+        }),
+      [t("Kâr-zarar raporu")]: () =>
         templates.profitLossReport({
           ...common,
-          income: [{ group: "Satışlar", description: "Yurt içi", amount: 184250.4 }, {
-            group: "Satışlar",
-            description: "İhracat",
+          title: t("Kâr-Zarar Raporu"),
+          income: [{
+            group: t("Satışlar"),
+            description: t("Yurt içi"),
+            amount: 184250.4,
+          }, {
+            group: t("Satışlar"),
+            description: t("İhracat"),
             amount: 42100,
-          }, { group: "Diğer", description: "Faiz geliri", amount: 1250.75 }],
+          }, {
+            group: t("Diğer"),
+            description: t("Faiz geliri"),
+            amount: 1250.75,
+          }],
           expenses: [
-            { group: "Satılan mal maliyeti", description: "Hammadde", amount: 96000 },
-            { group: "Genel yönetim", description: "Kira", amount: 18000 },
-            { group: "Genel yönetim", description: "Personel", amount: 52000 },
-            { group: "Finansman", description: "Banka masrafı", amount: 1340.2 },
+            {
+              group: t("Satılan mal maliyeti"),
+              description: t("Hammadde"),
+              amount: 96000,
+            },
+            {
+              group: t("Genel yönetim"),
+              description: t("Kira"),
+              amount: 18000,
+            },
+            {
+              group: t("Genel yönetim"),
+              description: t("Personel"),
+              amount: 52000,
+            },
+            {
+              group: t("Finansman"),
+              description: t("Banka masrafı"),
+              amount: 1340.2,
+            },
           ],
         }),
-      "Kasa raporu": () =>
-        templates.cashBookReport({ ...common, rows: cashRows, name: "Merkez kasa", opening: "12500" }),
-      "Stok raporu": () => templates.stockReport({ ...common, rows: stock }),
-      "Bantlı satış listesi (gruplu, parametreli)": () => ({
+      [t("Kasa raporu")]: () =>
+        templates.cashBookReport({
+          ...common,
+          title: t("Kasa Raporu – Merkez kasa"),
+          rows: cashRows,
+          name: t("Merkez kasa"),
+          opening: "12500",
+        }),
+      [t("Stok raporu")]: () =>
+        templates.stockReport({ ...common, title: t("Stok Raporu"), rows: stock }),
+      [t("Bantlı satış listesi (gruplu, parametreli)")]: () => ({
         ...templates.bandedListReport({
           ...common,
-          title: "Satış listesi",
-          subtitle: "Bant düzeni: sayfa başlığı her sayfada, müşteri ara toplamları, genel toplam",
+          title: t("Satış listesi"),
+          subtitle: t("Bant düzeni: sayfa başlığı her sayfada, müşteri ara toplamları, genel toplam"),
           rows: sales,
           groupBy: "customer",
           totals: ["quantity", "amount"],
           columns: [
-            { field: "date", header: "Tarih", w: 26, format: "date" },
-            { field: "doc", header: "Belge", w: 24 },
-            { field: "product", header: "Ürün", w: 40 },
-            { field: "region", header: "Bölge", w: 34 },
-            { field: "quantity", header: "Miktar", w: 22, format: "integer" },
-            { field: "amount", header: "Tutar", w: 34, format: "currency" },
+            { field: "date", header: t("Tarih"), w: 26, format: "date" },
+            { field: "doc", header: t("Belge"), w: 24 },
+            { field: "product", header: t("Ürün"), w: 40 },
+            { field: "region", header: t("Bölge"), w: 34 },
+            { field: "quantity", header: t("Miktar"), w: 22, format: "integer" },
+            { field: "amount", header: t("Tutar"), w: 34, format: "currency" },
           ],
           parameters: [
-            { name: "region", label: "Bölge", type: "select", optionsFrom: { field: "region" } },
-            { name: "minAmount", label: "Alt tutar", type: "number", default: 0, min: 0, step: 100 },
+            {
+              name: "region",
+              label: t("Bölge"),
+              type: "select",
+              optionsFrom: { field: "region" },
+            },
+            {
+              name: "minAmount",
+              label: t("Alt tutar"),
+              type: "number",
+              default: 0,
+              min: 0,
+              step: 100,
+            },
           ],
         }),
         filters: [{
@@ -258,10 +326,10 @@
         }],
         aggregates: [{ field: "amount", fn: "sum" }, { field: "quantity", fn: "sum" }],
       }),
-      "Fatura (bantlı, fatura başına sayfa)": () =>
+      [t("Fatura (bantlı, fatura başına sayfa)")]: () =>
         templates.invoiceReport({
           ...common,
-          title: "Faturalar",
+          title: t("Faturalar"),
           logo,
           rows: sales.slice(0, 9).flatMap((s, i) => {
             const no = `FT-${3000 + Math.floor(i / 3)}`;
@@ -277,11 +345,11 @@
             }];
           }),
         }),
-      "Ekstre + alt rapor (müşteri başına)": () => ({
+      [t("Ekstre + alt rapor (müşteri başına)")]: () => ({
         ...common,
         type: "report",
-        title: "Müşteri ekstreleri",
-        subtitle: "Her müşteri için aynı alt rapor, parametre eşlemesiyle",
+        title: t("Müşteri ekstreleri"),
+        subtitle: t("Her müşteri için aynı alt rapor, parametre eşlemesiyle"),
         data: sales,
         components: accounts.slice(0, 3).map((name) => ({
           type: "subreport",
@@ -297,26 +365,26 @@
             components: [
               {
                 type: "text",
-                text: "{{ count }} belge, toplam {{ format(totals.sum_amount, 'currency') }}",
+                text: t("{{ count }} belge, toplam {{ format(totals.sum_amount, 'currency') }}"),
               },
               {
                 type: "table",
                 columns: [
-                  { field: "date", header: "Tarih", type: "date" },
-                  { field: "doc", header: "Belge" },
-                  { field: "product", header: "Ürün" },
-                  { field: "amount", header: "Tutar", type: "currency", aggregate: "sum" },
+                  { field: "date", header: t("Tarih"), type: "date" },
+                  { field: "doc", header: t("Belge") },
+                  { field: "product", header: t("Ürün") },
+                  { field: "amount", header: t("Tutar"), type: "currency", aggregate: "sum" },
                 ],
               },
             ],
           },
         })),
       }),
-      "Yönetici özeti (özel)": () => ({
+      [t("Yönetici özeti (özel)")]: () => ({
         type: "report",
         ...common,
-        title: "Yönetici Özeti",
-        subtitle: "2026 1. çeyrek",
+        title: t("Yönetici Özeti"),
+        subtitle: t("2026 1. çeyrek"),
         date: "2026-03-31",
         data: sales,
         page: { size: "A4", orientation: "portrait" },
@@ -324,16 +392,41 @@
           {
             type: "text",
             as: "p",
-            text:
+            text: t(
               "Bu özet {{ count }} satış belgesinin konsolide görünümüdür; tüm tutarlar KDV hariçtir.",
+            ),
           },
           {
             type: "row",
             components: [
-              { type: "stat", title: "Ciro", field: "amount", fn: "sum", format: "currency" },
-              { type: "stat", title: "Belge", field: "amount", fn: "count", format: "integer" },
-              { type: "stat", title: "Ortalama belge", field: "amount", fn: "avg", format: "currency" },
-              { type: "stat", title: "En büyük belge", field: "amount", fn: "max", format: "currency" },
+              {
+                type: "stat",
+                title: t("Ciro"),
+                field: "amount",
+                fn: "sum",
+                format: "currency",
+              },
+              {
+                type: "stat",
+                title: t("Belge"),
+                field: "amount",
+                fn: "count",
+                format: "integer",
+              },
+              {
+                type: "stat",
+                title: t("Ortalama belge"),
+                field: "amount",
+                fn: "avg",
+                format: "currency",
+              },
+              {
+                type: "stat",
+                title: t("En büyük belge"),
+                field: "amount",
+                fn: "max",
+                format: "currency",
+              },
             ],
           },
           {
@@ -342,7 +435,7 @@
               {
                 type: "chart",
                 chart: "bar",
-                title: "Müşteri bazında ciro",
+                title: t("Müşteri bazında ciro"),
                 xField: "customer",
                 yField: "amount",
                 aggregate: "sum",
@@ -351,7 +444,7 @@
               {
                 type: "chart",
                 chart: "donut",
-                title: "Bölge payı",
+                title: t("Bölge payı"),
                 nameField: "region",
                 valueField: "amount",
                 height: 240,
@@ -361,7 +454,7 @@
           {
             type: "chart",
             chart: "line",
-            title: "Günlük satış",
+            title: t("Günlük satış"),
             xField: "date",
             yField: "amount",
             aggregate: "sum",
@@ -371,28 +464,28 @@
           },
           {
             type: "table",
-            sectionTitle: "Ürün bazında satış",
+            sectionTitle: t("Ürün bazında satış"),
             groupBy: [{ field: "product" }],
             groupsCollapsed: true,
             showTotals: true,
-            columns: [{ field: "doc", header: "Belge" }, {
+            columns: [{ field: "doc", header: t("Belge") }, {
               field: "quantity",
-              header: "Miktar",
+              header: t("Miktar"),
               type: "number",
-            }, { field: "amount", header: "Tutar", type: "currency" }],
+            }, { field: "amount", header: t("Tutar"), type: "currency" }],
           },
           {
             type: "table",
-            sectionTitle: "Belge dökümü",
+            sectionTitle: t("Belge dökümü"),
             sort: [{ field: "date", dir: "asc" }],
             showTotals: true,
             columns: [
-              { field: "date", header: "Tarih", type: "date" },
-              { field: "doc", header: "Belge" },
-              { field: "customer", header: "Müşteri" },
-              { field: "product", header: "Ürün" },
-              { field: "quantity", header: "Miktar", type: "number", aggregate: "sum" },
-              { field: "amount", header: "Tutar", type: "currency" },
+              { field: "date", header: t("Tarih"), type: "date" },
+              { field: "doc", header: t("Belge") },
+              { field: "customer", header: t("Müşteri") },
+              { field: "product", header: t("Ürün") },
+              { field: "quantity", header: t("Miktar"), type: "number", aggregate: "sum" },
+              { field: "amount", header: t("Tutar"), type: "currency" },
             ],
           },
         ],
@@ -403,7 +496,7 @@
     for (const name of Object.keys(reports)) pick.append(new Option(name, name));
     const host = document.getElementById("host");
     const status = document.getElementById("status");
-    let theme = "light";
+    let theme = nav.theme;
     let handle = null;
     function show() {
       handle?.destroy();
@@ -412,9 +505,10 @@
       spec.page = { ...(spec.page ?? {}), preview: document.getElementById("preview").checked };
       const t0 = performance.now();
       handle = render(host, { theme, ...spec }, {
+        locale: localeFor(lang),
         onError: (e) => {
           console.error(e);
-          status.textContent = `Hata: ${e.message}`;
+          status.textContent = `${t("Hata")}: ${e.message}`;
         },
       });
       window.reportHandle = handle;
@@ -424,11 +518,10 @@
     }
     pick.addEventListener("change", show);
     document.getElementById("preview").addEventListener("change", show);
-    document.getElementById("toggle").addEventListener("click", (e) => {
-      theme = theme === "light" ? "dark" : "light";
-      e.target.textContent = theme === "light" ? "Koyu tema" : "Açık tema";
+    const onTheme = (next) => {
+      theme = next;
       show();
-    });
+    };
     show();
     </script>
   </body>

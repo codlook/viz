@@ -1,16 +1,19 @@
 <p align="center">
-  <img src="docs/assets/brand/logo.svg" alt="Codlook VIZ" width="440" />
+  <img src="docs/assets/brand/mark.svg" alt="Codlook VIZ" width="440" />
 </p>
 
 # Codlook VIZ
 
 [![CI](https://github.com/codlook/codlook-viz/actions/workflows/ci.yml/badge.svg)](https://github.com/codlook/codlook-viz/actions/workflows/ci.yml)
-[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-1d4ed8.svg)](LICENSE)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-159b9d.svg)](LICENSE)
 [![Belgeler](https://img.shields.io/badge/belgeler-TR%20%7C%20EN-0b2447.svg)](https://codlook.github.io/codlook-viz/docs/)
 
 English: [README.md](README.md) · DevExpress/Syncfusion karşılaştırması:
-[reports/COMPARISON.md](reports/COMPARISON.md) · Portal İngilizce ve Türkçe (sağ üstten geçiş,
-[docs/?lang=en](docs/?lang=en))
+[reports/COMPARISON.md](reports/COMPARISON.md) · Site, ziyaretçinin tarayıcı dillerinden sunduğu
+ilkini açar (bugün Türkçe ve İngilizce; eşleşme yoksa İngilizce); gezinme çubuğundaki dil menüsü
+seçimi değiştirir ([docs/?lang=en](docs/?lang=en)), bileşen arayüzü `locale` seçeneğine uyar. Yeni
+dil: site için bir sözlük dosyası (`docs/i18n/<kod>.json`), kütüphane için `addLanguage()`; bkz.
+[JSON yapılandırma rehberi](docs/guides/json-configuration.md#dil-ve-yerelleştirme).
 
 [![Dashboard örneği](docs/assets/screenshots/dashboard.png)](examples/dashboard.html)
 
@@ -48,13 +51,13 @@ Yerel geliştirme için depo bir statik sunucuyla sunulmalıdır (`deno task ser
 
 ## Kurulum
 
-| Yol                                      | Açıklama                                                                                                                     |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Git / GitHub sürümü                      | `git clone` veya sürüm arşivi (`codlook-viz-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                            |
-| npm                                      | Henüz yayınlanmadı; paket hazır (`package.json`, `deno task pack`). İlk npm yayınından sonra `npm install codlook-viz` çalışır |
-| `dist/codlook-viz/esm/index.js`            | Minified, kod bölmeli ESM; `deno task build` üretir, sürüm arşivinde gelir                                                   |
-| `dist/codlook-viz/bundle/codlook-viz.min.js` | Tek dosya ESM                                                                                                                |
-| `src/index.js`                           | Derlemesiz kaynak; `vendor/` ile birlikte yayınlanır                                                                         |
+| Yol                                          | Açıklama                                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Git / GitHub sürümü                          | `git clone` veya sürüm arşivi (`codlook-viz-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                            |
+| npm                                          | Henüz yayınlanmadı; paket hazır (`package.json`, `deno task pack`). İlk npm yayınından sonra `npm install codlook-viz` çalışır |
+| `dist/codlook-viz/esm/index.js`              | Minified, kod bölmeli ESM; `deno task build` üretir, sürüm arşivinde gelir                                                     |
+| `dist/codlook-viz/bundle/codlook-viz.min.js` | Tek dosya ESM                                                                                                                  |
+| `src/index.js`                               | Derlemesiz kaynak; `vendor/` ile birlikte yayınlanır                                                                           |
 
 `vendor/` (ECharts, Leaflet, decimal.js, ExcelJS, pdfmake) yalnızca ilgili bileşen kullanıldığında
 yüklenir. Ayrıntı: `docs/guides/installation.md`, sürüm notları:

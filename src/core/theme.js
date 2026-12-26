@@ -29,17 +29,18 @@ export const lightTheme = {
   colors: {
     primary: "#2563eb",
     background: "#ffffff",
-    surface: "#f8fafc",
-    text: "#0f172a",
-    muted: "#64748b",
-    border: "#e2e8f0",
+    surface: "#fafafa",
+    text: "#171717",
+    muted: "#737373",
+    border: "#e5e5e5",
     positive: "#15803d",
     negative: "#b91c1c",
     warning: "#b45309",
     accent: "#7c3aed",
   },
   typography: {
-    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    fontFamily:
+      'Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
     monoFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
     fontSize: "14px",
     headingWeight: 600,
@@ -47,7 +48,7 @@ export const lightTheme = {
   },
   spacing: { unit: "4px", cell: "8px 12px", card: "16px" },
   radius: { sm: "4px", md: "8px", lg: "12px" },
-  shadows: { sm: "0 1px 2px rgba(15,23,42,.08)", md: "0 4px 12px rgba(15,23,42,.10)" },
+  shadows: { sm: "0 1px 2px rgba(0,0,0,.06)", md: "0 4px 12px rgba(0,0,0,.08)" },
   chart: {
     palette: [
       "#2563eb",
@@ -62,12 +63,12 @@ export const lightTheme = {
       "#475569",
     ],
     background: "transparent",
-    textColor: "#0f172a",
-    axisColor: "#94a3b8",
-    splitLineColor: "#e2e8f0",
+    textColor: "#171717",
+    axisColor: "#a3a3a3",
+    splitLineColor: "#e5e5e5",
   },
-  table: { headerBackground: "#f1f5f9", stripe: "#f8fafc", hover: "#eff6ff", selected: "#dbeafe" },
-  report: { pageBackground: "#ffffff", headerBorder: "#0f172a" },
+  table: { headerBackground: "#f5f5f5", stripe: "#fafafa", hover: "#f0f6ff", selected: "#dbeafe" },
+  report: { pageBackground: "#ffffff", headerBorder: "#171717" },
 };
 
 /** @type {ThemeSpec} */
@@ -75,12 +76,12 @@ export const darkTheme = {
   name: "dark",
   mode: "dark",
   colors: {
-    primary: "#60a5fa",
-    background: "#0b1220",
-    surface: "#111a2e",
-    text: "#e5e7eb",
-    muted: "#94a3b8",
-    border: "#1f2a44",
+    primary: "#5b9cf6",
+    background: "#161616",
+    surface: "#1e1e1e",
+    text: "#e8e8e8",
+    muted: "#9a9a9a",
+    border: "#2c2c2c",
     positive: "#4ade80",
     negative: "#f87171",
     warning: "#fbbf24",
@@ -92,7 +93,7 @@ export const darkTheme = {
   shadows: { sm: "0 1px 2px rgba(0,0,0,.4)", md: "0 4px 12px rgba(0,0,0,.5)" },
   chart: {
     palette: [
-      "#60a5fa",
+      "#5b9cf6",
       "#4ade80",
       "#fbbf24",
       "#f87171",
@@ -104,12 +105,12 @@ export const darkTheme = {
       "#94a3b8",
     ],
     background: "transparent",
-    textColor: "#e5e7eb",
-    axisColor: "#64748b",
-    splitLineColor: "#1f2a44",
+    textColor: "#e8e8e8",
+    axisColor: "#7a7a7a",
+    splitLineColor: "#2c2c2c",
   },
-  table: { headerBackground: "#111a2e", stripe: "#0e1628", hover: "#172554", selected: "#1e3a8a" },
-  report: { pageBackground: "#0b1220", headerBorder: "#e5e7eb" },
+  table: { headerBackground: "#1e1e1e", stripe: "#1a1a1a", hover: "#262626", selected: "#1f3a5f" },
+  report: { pageBackground: "#161616", headerBorder: "#e8e8e8" },
 };
 
 registerTheme("light", lightTheme);

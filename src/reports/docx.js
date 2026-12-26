@@ -4,7 +4,7 @@
 
 import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { loadVendorScript } from "../core/vendor.js";
-import { distributeWidths, pageGeometry, runningText } from "./model.js";
+import { distributeWidths, pageGeometry, runningText, taxLine } from "./model.js";
 
 /** @typedef {import("./component.js").ReportModel} ReportModel */
 /** @typedef {import("../core/registry.js").ExportModel} ExportModel */
@@ -58,9 +58,7 @@ export function buildDocxModel(model) {
   const company = [
     h.company.name,
     h.company.address,
-    h.company.taxOffice && h.company.taxId
-      ? `${h.company.taxOffice} V.D. ${h.company.taxId}`
-      : h.company.taxId,
+    taxLine(h.company, model.locale),
     h.company.phone,
     h.company.email,
   ].filter(Boolean).map((t) =>

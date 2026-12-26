@@ -319,3 +319,45 @@ test.browser("table virtualizes 10.000 rows, scrolls, hides and resizes columns"
   assert.equal(cellText(el, 0, 0), "10.000");
   handle.destroy();
 });
+
+test.browser("table UI strings follow the render locale", async () => {
+  const spec = {
+    type: "table",
+    data: ledger().map((r, i) => ({ id: `R${i}`, invoiceId: `F${i}`, ...r })),
+    searchable: true,
+    showTotals: true,
+    pagination: true,
+    pageSize: 2,
+  };
+  const labels = async (/** @type {{ locale?: string }} */ options) => {
+    const el = sandbox();
+    const handle = render(el, structuredClone(spec), options);
+    await handle.ready;
+    const out = {
+      headers: [...el.querySelectorAll(".cv-th-label")].slice(0, 2).map((h) => h.textContent),
+      count: el.querySelector(".cv-grid-count")?.textContent,
+      menu: el.querySelector(".cv-grid-menu button")?.textContent,
+      search: el.querySelector("input[type=search]")?.getAttribute("aria-label"),
+      total: el.querySelector("tfoot td")?.textContent,
+      next: Boolean(el.querySelector('[aria-label="Next page"]')),
+    };
+    handle.destroy();
+    return out;
+  };
+  assert.deepEqual(await labels({}), {
+    headers: ["İd", "İnvoice ıd"],
+    count: "4 kayıt",
+    menu: "Kolonlar",
+    search: "Ara",
+    total: "Genel toplam",
+    next: false,
+  });
+  assert.deepEqual(await labels({ locale: "en-US" }), {
+    headers: ["Id", "Invoice id"],
+    count: "4 records",
+    menu: "Columns",
+    search: "Search",
+    total: "Grand total",
+    next: true,
+  });
+});

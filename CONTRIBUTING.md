@@ -53,11 +53,21 @@ Tarayıcı testleri: `deno task serve` sonrası `http://localhost:4173/tests/` a
   ileri sarılır, paket ~6 s duvar saatinde biter. "No summary found" görürseniz sayfa bütçeyi
   tüketmiştir; `"--url=/tests/?trace=1"` ile hangi testin zaman yediğini görün, uzun zamanlayıcı
   bırakan testi düzeltin.
-- Dokümantasyon iki dillidir: her `docs/guides/<id>.md` (Türkçe) için `docs/guides/<id>.en.md`
+- Dokümantasyon çok dillidir: her `docs/guides/<id>.md` (Türkçe) için `docs/guides/<id>.en.md`
   (İngilizce) bulunur ve `tests/docs/content.test.js` ikisinin aynı başlık/kod bloğu dizilimine
   sahip olmasını şart koşar. Bir rehberi değiştirirken diğer dildeki dosyayı da güncelleyin; kod
-  bloklarında anahtar ve veri değerleri aynı kalır, yalnızca görünür etiketler çevrilir. Kök
-  belgeler (CHANGELOG, ROADMAP, …) yalnızca Türkçedir ve portalda uyarıyla gösterilir.
+  bloklarında anahtar ve veri değerleri aynı kalır, yalnızca görünür etiketler çevrilir. Başka bir
+  dil için `docs/guides/<id>.<kod>.md` isteğe bağlıdır; olmayan sayfa İngilizce, o da yoksa Türkçe
+  gösterilir. Kök belgeler (CHANGELOG, ROADMAP, …) yalnızca Türkçedir ve portalda uyarıyla
+  gösterilir.
+- Site metinleri (açılış sayfası, örnekler, benchmark'lar, portal kabuğu, gezinme çubuğu) Türkçe
+  yazılır ve işaretlemede `data-i18n` (metin; `data-i18n="title"` gibi öznitelikler;
+  `data-i18n="html"` satır içi etiketli paragraflar), betiklerde `t("…")` ile işaretlenir. Çeviriler
+  `docs/i18n/<kod>.json` sözlüklerindedir (Türkçe metin → çeviri, yer tutucu `{0}`); `deno task
+  i18n` eksik ve kullanılmayan girdileri raporlar, `--write` ekler ve siler, `tests/docs/i18n.test.js`
+  aynı denetimi CI'da koşar. Yeni dil: `docs/assets/i18n.js` içindeki `LANGUAGES`'a bir satır ve
+  sözlük dosyası; kütüphane arayüzü için `src/<modül>/messages.js` dosyalarına aynı anahtarlarla bir
+  dil bloğu (ya da uygulamadan `addLanguage`).
 - Eklenti noktaları (`registerComponent`, `registerDataSource`, …) için örnekler
   `docs/guides/plugins.md`'de; `tests/core/plugins.test.js` aynı örnekleri çalıştırır, rehberi
   değiştirirseniz testi de güncelleyin.

@@ -5,6 +5,7 @@
 
 import { Component } from "../core/component.js";
 import { clear, download, el, ensureStyles } from "../core/dom.js";
+import { translator, uiLang } from "../core/i18n.js";
 import { cloneJson, isPlainObject } from "../core/safe.js";
 import { CodlookVizError, ErrorCodes, toCodlookVizError } from "../core/errors.js";
 import { peekComponent, resolveComponent } from "../core/registry.js";
@@ -37,6 +38,7 @@ import {
   walk,
 } from "./model.js";
 import { inferFields, rowsFromText } from "./data.js";
+import { MESSAGES } from "./messages.js";
 import { BandEditor, bandFormFor, defaultBands, isBandPath } from "./bands.js";
 import { pageGeometry } from "../core/page.js";
 import { CATEGORIES, libraryEntry, libraryFor, templateById, TEMPLATES } from "./library.js";
@@ -235,7 +237,8 @@ const CSS = `
 @media (max-width:1100px){.lcd-main{grid-template-columns:220px minmax(0,1fr) 280px}}
 `;
 
-const MODE_LABELS = { design: "Tasarım", preview: "Önizleme", json: "JSON" };
+/** Mode → message key. */
+const MODE_LABELS = { design: "design", preview: "preview", json: "json" };
 
 /**
  * @typedef {Object} LeafEntry
@@ -254,9 +257,10 @@ export class DesignerComponent extends Component {
    */
   constructor(ctx, spec) {
     super(ctx, spec);
+    this.t = translator(MESSAGES, ctx.locale);
     const initial = isPlainObject(spec.document)
       ? ensureIds(cloneJson(spec.document))
-      : newDocument(spec.kind ?? "report");
+      : newDocument(spec.kind ?? "report", this.t);
     /** @type {History<Node>} */
     this.history = new History(initial);
     /** @type {Path|null} */
@@ -360,6 +364,18 @@ export class DesignerComponent extends Component {
   renderContent(_result) {}
 
   /**
+   * The designer owns its shell (toolbar, palette, canvas, inspector); the base pipeline path
+   * would wipe `this.body` and call the empty `renderContent`. Incoming rows are sample data.
+   * @param {Record<string, unknown>[]} rows
+   * @param {import("../core/registry.js").DataMeta} [meta]
+   */
+  setData(rows, meta) {
+    if (meta) this.meta = meta;
+    this.rows = rows;
+    if (rows.length) this.sampleRows = rows;
+  }
+
+  /**
    * @param {Record<string, unknown>} spec
    * @param {Record<string, unknown>[]} [_rows]
    */
@@ -399,7 +415,7 @@ export class DesignerComponent extends Component {
   setDocument(doc, opts = {}) {
     const next = ensureIds(cloneJson(doc));
     if (opts.history === "reset") this.history.reset(next);
-    else this.history.push(next, opts.label ?? "Belge değişti");
+    else this.history.push(next, opts.label ?? this.t("documentChanged"));
     this.selected = null;
     this.leafEpoch++;
     this.ctx.declareSources(/** @type {any} */ (next.datasources));
@@ -475,8 +491,8 @@ export class DesignerComponent extends Component {
     const target = parent ?? this.insertionParent();
     const list = /** @type {unknown[]} */ (getNode(this.doc, target)
       ?.[childrenKey(getNode(this.doc, target)) ?? ""] ?? []);
-    const { doc, path } = insertNode(this.doc, target, index ?? list.length, node);
-    this.commit(doc, "Bileşen eklendi");
+    const { doc, path } = insertNode(this.doc, target, index ?? list.length, node, this.t);
+    this.commit(doc, this.t("componentAdded"));
     this.select(path);
     return path;
   }
@@ -486,7 +502,10 @@ export class DesignerComponent extends Component {
     if (!path || !path.length) return false;
     const node = getNode(this.doc, path);
     if (!node) return false;
-    this.commit(removeNode(this.doc, path), `${nodeLabel(node)} kaldırıldı`);
+    this.commit(
+      removeNode(this.doc, path),
+      this.t("nodeRemoved", { label: nodeLabel(node, this.t) }),
+    );
     this.select(null);
     return true;
   }
@@ -495,7 +514,7 @@ export class DesignerComponent extends Component {
   duplicateComponent(path = this.selected ?? undefined) {
     if (!path || !path.length) return null;
     const { doc, path: next } = duplicateNode(this.doc, path);
-    this.commit(doc, "Çoğaltıldı");
+    this.commit(doc, this.t("duplicated"));
     this.select(next);
     return next;
   }
@@ -514,8 +533,8 @@ export class DesignerComponent extends Component {
     const to = index + delta;
     if (to < 0 || to >= list.length) return;
     const parent = parentPath(listPath);
-    const { doc, path: next } = moveNode(this.doc, path, parent, to > index ? to + 1 : to);
-    this.commit(doc, "Taşındı");
+    const { doc, path: next } = moveNode(this.doc, path, parent, to > index ? to + 1 : to, this.t);
+    this.commit(doc, this.t("moved"));
     this.select(next);
   }
 
@@ -539,7 +558,7 @@ export class DesignerComponent extends Component {
    * @param {string} text
    */
   importJson(text) {
-    return this.applyJson(text, "İçe aktarıldı");
+    return this.applyJson(text, this.t("imported"));
   }
 
   /**
@@ -547,7 +566,7 @@ export class DesignerComponent extends Component {
    * @param {Record<string, unknown>[]} rows
    */
   loadSample(rows) {
-    this.commit(patchNode(this.doc, [], { data: rows }), "Örnek veri yüklendi");
+    this.commit(patchNode(this.doc, [], { data: rows }), this.t("sampleLoaded"));
     this.leafEpoch++;
     this.renderAll();
   }
@@ -639,7 +658,7 @@ export class DesignerComponent extends Component {
     if (!entry) {
       throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, `Unknown library entry "${id}"`);
     }
-    const node = entry.build(this.fieldsFor(null));
+    const node = entry.build(this.fieldsFor(null), this.t);
     if (this.kind === "dashboard" && entry.size) {
       return {
         id: uniqueId(this.doc, entry.type === "chart" ? "grafik" : entry.type),
@@ -718,7 +737,7 @@ export class DesignerComponent extends Component {
     this.ctx.declareSources(/** @type {any} */ (sources));
     this.sourceSamples.delete(name);
     this.leafEpoch++;
-    this.commit(doc, spec ? `Veri kaynağı: ${name}` : `Veri kaynağı silindi: ${name}`);
+    this.commit(doc, this.t(spec ? "dataSourceSaved" : "dataSourceRemoved", { name }));
   }
 
   /* ---------------------------------- storage ------------------------------------ */
@@ -815,7 +834,7 @@ export class DesignerComponent extends Component {
     right.append(
       el("div", {
         class: "lcd-tabs",
-        children: [el("button", { class: "lcd-on", text: "Özellikler" })],
+        children: [el("button", { class: "lcd-on", text: this.t("properties") })],
       }),
       props,
     );
@@ -849,13 +868,13 @@ export class DesignerComponent extends Component {
     };
     // New (templates)
     const newMenu = el("div", { class: "lcd-menu" });
-    const newBtn = btn("Yeni ▾", () => newMenu.classList.toggle("lcd-open"), {
+    const newBtn = btn(this.t("newMenu"), () => newMenu.classList.toggle("lcd-open"), {
       "data-action": "new",
     });
     const newList = el("div", { class: "lcd-menu-list" });
     for (const t of TEMPLATES) {
       const b = el("button", { attrs: { type: "button", "data-template": t.id } });
-      b.append(t.label, el("small", { text: t.description }));
+      b.append(this.t(t.label), el("small", { text: this.t(t.description) }));
       b.addEventListener("click", () => {
         newMenu.classList.remove("lcd-open");
         this.applyTemplate(t.id);
@@ -872,10 +891,10 @@ export class DesignerComponent extends Component {
       if (f) this.importJson(await f.text());
       file.value = "";
     });
-    const importBtn = btn("İçe aktar", () => file.click(), { "data-action": "import" });
+    const importBtn = btn(this.t("importFile"), () => file.click(), { "data-action": "import" });
     // Export
     const exportMenu = el("div", { class: "lcd-menu" });
-    const exportBtn = btn("Dışa aktar ▾", () => exportMenu.classList.toggle("lcd-open"), {
+    const exportBtn = btn(this.t("exportMenu"), () => exportMenu.classList.toggle("lcd-open"), {
       "data-action": "export",
     });
     const exportList = el("div", { class: "lcd-menu-list" });
@@ -891,31 +910,31 @@ export class DesignerComponent extends Component {
       });
       exportList.append(b);
     };
-    addExport("JSON indir", () => this.downloadJson(true), "json");
-    addExport("JSON indir (veri hariç)", () => this.downloadJson(false), "json-nodata");
-    addExport("Panoya kopyala", async () => {
+    addExport(this.t("downloadJson"), () => this.downloadJson(true), "json");
+    addExport(this.t("downloadJsonNoData"), () => this.downloadJson(false), "json-nodata");
+    addExport(this.t("copyToClipboard"), async () => {
       try {
         await navigator.clipboard?.writeText(
           await /** @type {Promise<string>} */ (this.export("json")),
         );
-        this.flash("JSON panoya kopyalandı");
+        this.flash(this.t("jsonCopied"));
       } catch (err) {
         this.ctx.reportError(toCodlookVizError(err, ErrorCodes.EXPORT_FAILED, "clipboard"));
       }
     }, "copy");
     exportMenu.append(exportBtn, exportList);
     // Undo / redo
-    const undo = btn("↶ Geri al", () => this.undo(), { "data-action": "undo", title: "Ctrl+Z" });
-    const redo = btn("↷ Yinele", () => this.redo(), { "data-action": "redo", title: "Ctrl+Y" });
+    const undo = btn(this.t("undo"), () => this.undo(), { "data-action": "undo", title: "Ctrl+Z" });
+    const redo = btn(this.t("redo"), () => this.redo(), { "data-action": "redo", title: "Ctrl+Y" });
     // Mode
     const seg = el("div", { class: "lcd-seg" });
     for (const mode of /** @type {const} */ (["design", "preview", "json"])) {
-      seg.append(btn(MODE_LABELS[mode], () => this.setMode(mode), { "data-mode": mode }));
+      seg.append(btn(this.t(MODE_LABELS[mode]), () => this.setMode(mode), { "data-mode": mode }));
     }
     // Theme
     const themeSel = /** @type {HTMLSelectElement} */ (el("select", {
       class: "lcd-btn",
-      attrs: { "data-action": "theme", title: "Tema" },
+      attrs: { "data-action": "theme", title: this.t("theme") },
     }));
     themeSel.addEventListener("change", () => {
       const v = themeSel.value;
@@ -923,18 +942,18 @@ export class DesignerComponent extends Component {
         [],
         "theme",
         v === "" ? undefined : v === "__custom" ? { extends: "light" } : v,
-        "Tema",
+        this.t("theme"),
       );
     });
-    const reset = btn("Sıfırla", () => {
+    const reset = btn(this.t("reset"), () => {
       this.clearStorage();
       this.setDocument(
         isPlainObject(this.spec.document)
           ? /** @type {Node} */ (this.spec.document)
-          : newDocument(this.kind),
-        { label: "Sıfırlandı" },
+          : newDocument(this.kind, this.t),
+        { label: this.t("documentReset") },
       );
-    }, { "data-action": "reset", title: "Kaydedilmiş taslağı sil ve başlangıç belgesine dön" });
+    }, { "data-action": "reset", title: this.t("resetTitle") });
     tb.append(
       newMenu,
       importBtn,
@@ -948,9 +967,9 @@ export class DesignerComponent extends Component {
       themeSel,
     );
     if (this.kind === "report") {
-      const bandsBtn = btn("Bantlar", () => this.toggleBands(), {
+      const bandsBtn = btn(this.t("bands"), () => this.toggleBands(), {
         "data-action": "bands",
-        title: "Bantlı (DevExpress/Crystal tarzı) düzen ekle veya kaldır",
+        title: this.t("bandsTitle"),
       });
       tb.append(bandsBtn);
       this.ui.bandsBtn = bandsBtn;
@@ -973,17 +992,20 @@ export class DesignerComponent extends Component {
     }
     const sel = /** @type {HTMLSelectElement} */ (this.ui.themeSel);
     clear(sel);
-    sel.append(el("option", { text: "Tema: varsayılan", attrs: { value: "" } }));
+    sel.append(el("option", { text: this.t("themeDefault"), attrs: { value: "" } }));
     for (const name of listThemes()) {
-      sel.append(el("option", { text: `Tema: ${name}`, attrs: { value: name } }));
+      sel.append(el("option", { text: this.t("themeNamed", { name }), attrs: { value: name } }));
     }
-    sel.append(el("option", { text: "Tema: özel", attrs: { value: "__custom" } }));
+    sel.append(el("option", { text: this.t("themeCustom"), attrs: { value: "__custom" } }));
     const theme = this.doc.theme;
     sel.value = typeof theme === "string" ? theme : isPlainObject(theme) ? "__custom" : "";
     const info = this.ui.toolbar.querySelector(".lcd-doc-info");
     if (info) {
       const s = summarize(this.doc);
-      info.textContent = `${typeLabel(String(this.doc.type))} · ${s.total} bileşen`;
+      info.textContent = this.t("documentInfo", {
+        type: typeLabel(String(this.doc.type), this.t),
+        count: s.total,
+      });
     }
   }
 
@@ -991,10 +1013,10 @@ export class DesignerComponent extends Component {
   applyTemplate(id) {
     const t = templateById(id);
     if (!t) return;
-    const doc = t.build(inferFields(this.rootRows()));
+    const doc = t.build(inferFields(this.rootRows()), this.t);
     const data = this.doc.data;
     if (Array.isArray(data)) doc.data = data;
-    this.setDocument(doc, { label: `Şablon: ${t.label}` });
+    this.setDocument(doc, { label: this.t("templateApplied", { label: this.t(t.label) }) });
   }
 
   /** @param {boolean} includeData */
@@ -1024,7 +1046,10 @@ export class DesignerComponent extends Component {
     const panels = isPlainObject(this.spec.panels) ? this.spec.panels : {};
     const tabs = el("div", { class: "lcd-tabs" });
     const defs =
-      /** @type {const} */ ([["palette", "Bileşenler"], ["outline", "Yapı"], ["data", "Veri"]]);
+      /** @type {const} */ ([["palette", this.t("components")], ["outline", this.t("outline")], [
+        "data",
+        this.t("data"),
+      ]]);
     const enabled = defs.filter(([id]) => panels[id] !== false);
     if (!enabled.some(([id]) => id === this.leftTab) && enabled.length) {
       this.leftTab = enabled[0][0];
@@ -1054,30 +1079,34 @@ export class DesignerComponent extends Component {
       el("p", {
         class: "lcd-hint",
         text: this.kind === "dashboard"
-          ? "Panoya sürükleyin ya da tıklayarak ekleyin."
-          : "Tuvale sürükleyin ya da tıklayarak seçili kapsayıcıya ekleyin.",
+          ? this.t("paletteHintDashboard")
+          : this.t("paletteHintCanvas"),
       }),
     );
     const entries = libraryFor(this.kind, /** @type {any} */ (this.spec.library));
     for (const cat of CATEGORIES) {
       const items = entries.filter((e) => e.category === cat.id);
       if (!items.length) continue;
-      const box = el("div", { class: "lcd-cat", children: [el("h4", { text: cat.label })] });
+      const box = el("div", {
+        class: "lcd-cat",
+        children: [el("h4", { text: this.t(cat.label) })],
+      });
       const grid = el("div", { class: "lcd-items" });
       for (const e of items) {
+        const label = this.t(e.label);
         const item = el("div", {
           class: "lcd-item",
           attrs: {
             "data-entry": e.id,
-            title: e.description ?? e.label,
+            title: e.description ? this.t(e.description) : label,
             role: "button",
             tabindex: "0",
           },
         });
-        item.append(el("span", { class: "lcd-ico", text: e.icon }), el("span", { text: e.label }));
+        item.append(el("span", { class: "lcd-ico", text: e.icon }), el("span", { text: label }));
         item.addEventListener(
           "pointerdown",
-          (ev) => this.startDrag(ev, { kind: "new", entryId: e.id, label: e.label }),
+          (ev) => this.startDrag(ev, { kind: "new", entryId: e.id, label }),
         );
         item.addEventListener("keydown", (ev) => {
           if (ev.key === "Enter" || ev.key === " ") {
@@ -1102,9 +1131,9 @@ export class DesignerComponent extends Component {
       li.style.paddingLeft = `${6 + depth * 14}px`;
       const isSel = this.selected ? samePath(path, this.selected) : path.length === 0;
       li.classList.toggle("lcd-on", isSel);
-      const type = kind === "page" ? "sayfa" : String(componentOf(node).type);
+      const type = kind === "page" ? this.t("pageType") : String(componentOf(node).type);
       li.append(
-        el("span", { text: nodeLabel(node) }),
+        el("span", { text: nodeLabel(node, this.t) }),
         el("span", { class: "lcd-type", text: type }),
       );
       li.addEventListener("click", () => this.select(path.length ? path : null));
@@ -1121,14 +1150,15 @@ export class DesignerComponent extends Component {
     const rows = this.rootRows();
     const fields = inferFields(rows);
     const box = el("div", { class: "lcd-data-box" });
-    box.append(el("h4", { text: "Örnek veri" }));
+    box.append(el("h4", { text: this.t("sampleData") }));
     box.append(
       el("div", {
         text: rows.length
-          ? `${rows.length} satır · ${fields.length} alan${
-            Array.isArray(this.doc.data) ? " (belgede saklı)" : ""
-          }`
-          : "Henüz veri yok. JSON veya CSV yapıştırın ya da dosya yükleyin.",
+          ? this.t(Array.isArray(this.doc.data) ? "sampleSummaryStored" : "sampleSummary", {
+            rows: rows.length,
+            fields: fields.length,
+          })
+          : this.t("sampleEmpty"),
       }),
     );
     if (fields.length) {
@@ -1145,20 +1175,24 @@ export class DesignerComponent extends Component {
       box.append(list);
     }
     const ta = /** @type {HTMLTextAreaElement} */ (el("textarea", {
-      attrs: { placeholder: '[{"bolge":"Ege","tutar":120}] veya CSV', "data-role": "sample" },
+      attrs: { placeholder: this.t("samplePlaceholder"), "data-role": "sample" },
     }));
     const apply = el("button", {
       class: "lcd-btn",
-      text: "Veriyi yükle",
+      text: this.t("loadData"),
       attrs: { type: "button", "data-action": "load-sample" },
     });
     const file = /** @type {HTMLInputElement} */ (el("input", {
       attrs: { type: "file", accept: ".json,.csv,text/csv,application/json", hidden: "" },
     }));
-    const upload = el("button", { class: "lcd-btn", text: "Dosya…", attrs: { type: "button" } });
+    const upload = el("button", {
+      class: "lcd-btn",
+      text: this.t("chooseFile"),
+      attrs: { type: "button" },
+    });
     const clearBtn = el("button", {
       class: "lcd-btn",
-      text: "Temizle",
+      text: this.t("clear"),
       attrs: { type: "button", "data-action": "clear-sample" },
     });
     apply.addEventListener("click", () => this.loadSampleText(ta.value));
@@ -1169,7 +1203,7 @@ export class DesignerComponent extends Component {
       file.value = "";
     });
     clearBtn.addEventListener("click", () => {
-      this.commit(patchNode(this.doc, [], { data: undefined }), "Örnek veri temizlendi");
+      this.commit(patchNode(this.doc, [], { data: undefined }), this.t("sampleCleared"));
       this.leafEpoch++;
     });
     box.append(
@@ -1183,14 +1217,14 @@ export class DesignerComponent extends Component {
     pane.append(box);
     // Datasources
     const dsBox = el("div", { class: "lcd-data-box" });
-    dsBox.append(el("h4", { text: "Veri kaynakları" }));
+    dsBox.append(el("h4", { text: this.t("dataSources") }));
     const sources = isPlainObject(this.doc.datasources) ? this.doc.datasources : {};
     const names = Object.keys(sources);
     if (!names.length) {
       dsBox.append(
         el("div", {
           class: "lcd-hint",
-          text: "Adlandırılmış kaynak yok. Bileşenler belge verisini kullanır.",
+          text: this.t("dataSourcesEmpty"),
         }),
       );
     }
@@ -1201,19 +1235,17 @@ export class DesignerComponent extends Component {
       row.append(
         el("b", { text: name }),
         el("small", {
-          text: `${String(src.type)}${
-            sample
-              ? ` · ${sample.rows.length} satır`
-              : this.sourceLoading.has(name)
-              ? " · yükleniyor"
-              : ""
-          }`,
+          text: sample
+            ? this.t("sourceRows", { type: String(src.type), count: sample.rows.length })
+            : this.sourceLoading.has(name)
+            ? this.t("sourceLoading", { type: String(src.type) })
+            : String(src.type),
         }),
       );
       const test = el("button", {
         class: "lcd-btn lcd-icon",
-        text: "Test",
-        attrs: { type: "button", title: "Örnek satır çek" },
+        text: this.t("testSource"),
+        attrs: { type: "button", title: this.t("testSourceTitle") },
       });
       test.addEventListener("click", () => {
         this.sourceSamples.delete(name);
@@ -1224,13 +1256,13 @@ export class DesignerComponent extends Component {
       const edit = el("button", {
         class: "lcd-btn lcd-icon",
         text: "✎",
-        attrs: { type: "button", title: "JSON olarak düzenle" },
+        attrs: { type: "button", title: this.t("editAsJson") },
       });
       edit.addEventListener("click", () => this.editDatasource(name, src, dsBox));
       const del = el("button", {
         class: "lcd-btn lcd-icon",
         text: "✕",
-        attrs: { type: "button", title: "Sil" },
+        attrs: { type: "button", title: this.t("deleteItem") },
       });
       del.addEventListener("click", () => this.setDatasource(name, undefined));
       row.append(test, edit, del);
@@ -1239,14 +1271,14 @@ export class DesignerComponent extends Component {
     // Add form
     const form = el("div", { class: "lcd-form" });
     const nameIn = /** @type {HTMLInputElement} */ (el("input", {
-      attrs: { placeholder: "ad (ör. satislar)", "data-role": "ds-name" },
+      attrs: { placeholder: this.t("sourceNamePlaceholder"), "data-role": "ds-name" },
     }));
     const typeSel =
       /** @type {HTMLSelectElement} */ (el("select", { attrs: { "data-role": "ds-type" } }));
     for (
       const [v, l] of [["rest", "REST"], ["graphql", "GraphQL"], ["websocket", "WebSocket"], [
         "static",
-        "Sabit (JSON)",
+        this.t("staticSource"),
       ]]
     ) {
       typeSel.append(el("option", { text: l, attrs: { value: v } }));
@@ -1255,30 +1287,30 @@ export class DesignerComponent extends Component {
       attrs: { placeholder: "URL", "data-role": "ds-url" },
     }));
     const queryIn = /** @type {HTMLTextAreaElement} */ (el("textarea", {
-      attrs: { placeholder: "GraphQL sorgusu / sabit JSON satırları", "data-role": "ds-body" },
+      attrs: { placeholder: this.t("sourceBodyPlaceholder"), "data-role": "ds-body" },
       style: { "min-height": "48px" },
     }));
     const mappingIn = /** @type {HTMLInputElement} */ (el("input", {
       attrs: {
-        placeholder: "items yolu (ör. data.items) – isteğe bağlı",
+        placeholder: this.t("sourceItemsPlaceholder"),
         "data-role": "ds-items",
       },
     }));
     const add = el("button", {
       class: "lcd-btn",
-      text: "Kaynak ekle",
+      text: this.t("addSource"),
       attrs: { type: "button", "data-action": "add-ds" },
     });
     add.addEventListener("click", () => {
       const name = nameIn.value.trim();
-      if (!name) return this.showPanelError(form, "Kaynak adı gerekli");
+      if (!name) return this.showPanelError(form, this.t("sourceNameRequired"));
       const type = typeSel.value;
       /** @type {Record<string, unknown>} */
       let spec;
       try {
-        if (type === "static") spec = { type: "static", data: rowsFromText(queryIn.value) };
+        if (type === "static") spec = { type: "static", data: rowsFromText(queryIn.value, this.t) };
         else {
-          if (!urlIn.value.trim()) return this.showPanelError(form, "URL gerekli");
+          if (!urlIn.value.trim()) return this.showPanelError(form, this.t("urlRequired"));
           spec = { type, url: urlIn.value.trim() };
           if (type === "graphql") spec.query = queryIn.value.trim();
           if (mappingIn.value.trim()) spec.mapping = { items: mappingIn.value.trim() };
@@ -1295,7 +1327,7 @@ export class DesignerComponent extends Component {
     pane.append(
       el("p", {
         class: "lcd-hint",
-        text: "Kimlik bilgileri JSON'a yazılmaz: auth sağlayıcılarını render seçenekleriyle verin.",
+        text: this.t("credentialsHint"),
       }),
     );
   }
@@ -1311,12 +1343,16 @@ export class DesignerComponent extends Component {
     const ta =
       /** @type {HTMLTextAreaElement} */ (el("textarea", { style: { "min-height": "120px" } }));
     ta.value = JSON.stringify(src, null, 2);
-    const save = el("button", { class: "lcd-btn", text: "Kaydet", attrs: { type: "button" } });
+    const save = el("button", {
+      class: "lcd-btn",
+      text: this.t("save"),
+      attrs: { type: "button" },
+    });
     save.addEventListener("click", () => {
       try {
         const parsed = JSON.parse(ta.value);
         if (!isPlainObject(parsed) || typeof parsed.type !== "string") {
-          throw new Error("type alanı gerekli");
+          throw new Error(this.t("typeRequired"));
         }
         this.setDatasource(name, parsed);
       } catch (err) {
@@ -1330,10 +1366,10 @@ export class DesignerComponent extends Component {
   /** @param {string} text */
   loadSampleText(text) {
     try {
-      const rows = rowsFromText(text);
-      if (!rows.length) throw new Error("Satır bulunamadı");
+      const rows = rowsFromText(text, this.t);
+      if (!rows.length) throw new Error(this.t("noRowsFound"));
       this.loadSample(rows);
-      this.flash(`${rows.length} satır yüklendi`);
+      this.flash(this.t("rowsLoaded", { count: rows.length }));
     } catch (err) {
       this.ctx.reportError(toCodlookVizError(err, ErrorCodes.SCHEMA_INVALID, "sample data"));
       if (this.ui.leftPane) {
@@ -1393,7 +1429,8 @@ export class DesignerComponent extends Component {
     paper.classList.toggle("lcd-root-selected", this.selected === null);
     if (this.kind === "report" && isPlainObject(doc.bands)) {
       paper.classList.add("lcd-has-bands");
-      this.bandEditor?.destroy();
+      const prev = this.bandEditor;
+      prev?.destroy();
       this.bandEditor = new BandEditor(paper, {
         getDoc: () => this.doc,
         getFields: () => this.fieldsFor(null),
@@ -1401,18 +1438,24 @@ export class DesignerComponent extends Component {
           this.commit(next, label, coalesce === undefined ? {} : { coalesce }),
         select: (path) => this.select(path),
         getSelected: () => this.selected,
+        t: this.t,
       });
+      // The canvas is rebuilt on every commit: keep the user's zoom/snap, and attach the paper
+      // before the first render so fit-to-width measures a real width instead of flashing the
+      // default zoom until the ResizeObserver catches up.
+      if (prev) this.bandEditor.inheritView(prev);
+      canvas.append(paper);
       this.bandEditor.render();
       const flow = el("div", {
         class: "lcd-flow-title",
-        text: "Akış bölümleri (bantlardan sonra)",
+        text: this.t("flowSections"),
       });
       flow.addEventListener("click", () => this.select(null));
       paper.append(flow, this.renderChildrenList(doc, [], "column"));
     } else if (this.kind === "report") {
       const head = el("div", { class: "lcd-paper-head", attrs: { "data-role": "root" } });
       head.append(
-        el("h2", { text: String(doc.title ?? "Rapor") }),
+        el("h2", { text: String(doc.title ?? this.t("typeReport")) }),
         el("small", { text: String(doc.subtitle ?? "") }),
       );
       head.addEventListener("click", () => this.select(null));
@@ -1445,9 +1488,7 @@ export class DesignerComponent extends Component {
     if (!items.length) {
       const empty = el("div", {
         class: "lcd-empty",
-        text: path.length
-          ? "Boş kapsayıcı – bileşen bırakın"
-          : "Soldaki kütüphaneden bileşen sürükleyin veya tıklayın.",
+        text: path.length ? this.t("emptyContainer") : this.t("emptyCanvas"),
       });
       empty.addEventListener("click", () => this.select(path.length ? path : null));
       list.append(empty);
@@ -1477,16 +1518,16 @@ export class DesignerComponent extends Component {
       attrs: { "data-path": pathKey(path) },
     });
     const head = el("div", { class: "lcd-block-head" });
-    const grip = el("span", { class: "lcd-grip", text: "⠿", attrs: { title: "Taşı" } });
+    const grip = el("span", { class: "lcd-grip", text: "⠿", attrs: { title: this.t("move") } });
     if (path.length) {
       grip.addEventListener(
         "pointerdown",
-        (ev) => this.startDrag(ev, { kind: "move", path, label: nodeLabel(node) }),
+        (ev) => this.startDrag(ev, { kind: "move", path, label: nodeLabel(node, this.t) }),
       );
     }
     head.append(
       grip,
-      el("span", { class: "lcd-block-label", text: nodeLabel(node) }),
+      el("span", { class: "lcd-block-label", text: nodeLabel(node, this.t) }),
       el("span", { class: "lcd-block-type", text: String(node.type) }),
     );
     const actions = el("span", { class: "lcd-block-actions" });
@@ -1504,10 +1545,10 @@ export class DesignerComponent extends Component {
       actions.append(b);
     };
     if (path.length) {
-      act("↑", "Yukarı taşı", () => this.nudge(path, -1), "up");
-      act("↓", "Aşağı taşı", () => this.nudge(path, 1), "down");
-      act("⧉", "Çoğalt", () => this.duplicateComponent(path), "dup");
-      act("✕", "Kaldır", () => this.removeComponent(path), "del");
+      act("↑", this.t("moveUp"), () => this.nudge(path, -1), "up");
+      act("↓", this.t("moveDown"), () => this.nudge(path, 1), "down");
+      act("⧉", this.t("duplicate"), () => this.duplicateComponent(path), "dup");
+      act("✕", this.t("remove"), () => this.removeComponent(path), "del");
     }
     head.append(actions);
     head.addEventListener("click", () => this.select(path.length ? path : null));
@@ -1580,7 +1621,7 @@ export class DesignerComponent extends Component {
     if (!Array.isArray(spec.data) && !spec.datasource) spec.data = this.rootRows();
     if (isPlainObject(this.doc.datasources)) spec.datasources = this.doc.datasources;
     if (this.doc.theme !== undefined) spec.theme = this.doc.theme;
-    if (typeof this.doc.locale === "string" && !spec.locale) spec.locale = this.doc.locale;
+    spec.locale ??= this.doc.locale ?? this.ctx.locale;
     return spec;
   }
 
@@ -1632,6 +1673,7 @@ export class DesignerComponent extends Component {
       storage: undefined,
       refresh: undefined,
       data: this.rootRows(),
+      locale: this.doc.locale ?? this.ctx.locale,
     };
     if (this.dashPage && Array.isArray(spec.pages)) spec.page = this.dashPage;
     const handle = render(target, spec, {
@@ -1690,7 +1732,7 @@ export class DesignerComponent extends Component {
     if (!changed) return;
     this.commit(
       setNode(this.doc, [...parent, "widgets"], next),
-      e.reason === "resize" ? "Boyutlandırıldı" : "Taşındı",
+      e.reason === "resize" ? this.t("resized") : this.t("moved"),
       { canvas: false },
     );
   }
@@ -1713,7 +1755,8 @@ export class DesignerComponent extends Component {
     clear(canvas);
     const host = el("div", { class: "lcd-preview" });
     canvas.append(host);
-    const spec = { ...this.doc };
+    /** @type {Record<string, any>} */
+    const spec = { ...this.doc, locale: this.doc.locale ?? this.ctx.locale };
     if (!Array.isArray(spec.data)) spec.data = this.rootRows();
     const handle = render(host, spec, {
       ...(isPlainObject(this.spec.renderOptions) ? this.spec.renderOptions : {}),
@@ -1753,27 +1796,31 @@ export class DesignerComponent extends Component {
     const bar = el("div", { class: "lcd-json-bar" });
     const msg = el("span", {
       class: "lcd-json-msg",
-      text: "Değişiklikler 'Uygula' ile belgeye yazılır.",
+      text: this.t("jsonHint"),
     });
     const apply = el("button", {
       class: "lcd-btn",
-      text: "Uygula",
+      text: this.t("apply"),
       attrs: { type: "button", "data-action": "apply-json" },
     });
-    const fmt = el("button", { class: "lcd-btn", text: "Biçimlendir", attrs: { type: "button" } });
+    const fmt = el("button", {
+      class: "lcd-btn",
+      text: this.t("formatJson"),
+      attrs: { type: "button" },
+    });
     apply.addEventListener("click", () => {
-      if (this.applyJson(ta.value, "JSON düzenlendi")) {
-        msg.textContent = "Uygulandı.";
+      if (this.applyJson(ta.value, this.t("jsonEdited"))) {
+        msg.textContent = this.t("applied");
         msg.classList.remove("lcd-bad");
       } else {
-        msg.textContent = this.docError ?? "Geçersiz JSON";
+        msg.textContent = this.docError ?? this.t("invalidJson");
         msg.classList.add("lcd-bad");
       }
     });
     fmt.addEventListener("click", () => {
       try {
         ta.value = JSON.stringify(JSON.parse(ta.value), null, 2);
-        msg.textContent = "Biçimlendirildi.";
+        msg.textContent = this.t("formatted");
         msg.classList.remove("lcd-bad");
       } catch (err) {
         msg.textContent = /** @type {Error} */ (err).message;
@@ -1797,13 +1844,13 @@ export class DesignerComponent extends Component {
    * @param {string} text
    * @param {string} [label]
    */
-  applyJson(text, label = "JSON düzenlendi") {
+  applyJson(text, label = this.t("jsonEdited")) {
     try {
       const parsed = JSON.parse(text);
       if (!isPlainObject(parsed) || typeof parsed.type !== "string") {
         throw new CodlookVizError(
           ErrorCodes.SCHEMA_INVALID,
-          "Belge bir `type` alanı olan nesne olmalı",
+          this.t("documentTypeRequired"),
         );
       }
       const problems = validate(BASE_SCHEMA, parsed);
@@ -1838,21 +1885,24 @@ export class DesignerComponent extends Component {
     const leafErrors = this.leafErrors.size;
     if (this.docError) st.append(el("span", { class: "lcd-bad", text: `⚠ ${this.docError}` }));
     else if (leafErrors) {
-      st.append(el("span", { class: "lcd-bad", text: `⚠ ${leafErrors} bileşen hatalı` }));
-    } else st.append(el("span", { class: "lcd-good", text: "✓ Geçerli spec" }));
+      st.append(
+        el("span", { class: "lcd-bad", text: this.t("componentErrors", { count: leafErrors }) }),
+      );
+    } else st.append(el("span", { class: "lcd-good", text: this.t("validSpec") }));
     const sel = this.selected ? getNode(this.doc, this.selected) : null;
     st.append(
       el("span", {
         text: sel
-          ? `Seçili: ${
-            isBandPath(this.selected) && this.selected
-              ? bandFormFor(this.selected, sel).title
-              : nodeLabel(sel)
-          } ($.${this.selected?.join(".")})`
-          : "Seçili: belge",
+          ? this.t("selectedNode", {
+            label: isBandPath(this.selected) && this.selected
+              ? bandFormFor(this.selected, sel, this.t).title
+              : nodeLabel(sel, this.t),
+            path: `$.${this.selected?.join(".")}`,
+          })
+          : this.t("selectedDocument"),
       }),
     );
-    if (this.restored) st.append(el("span", { text: "Kaydedilmiş taslak yüklendi" }));
+    if (this.restored) st.append(el("span", { text: this.t("draftRestored") }));
   }
 
   /* ----------------------------- properties panel --------------------------------- */
@@ -1865,7 +1915,7 @@ export class DesignerComponent extends Component {
     const path = this.selected ?? [];
     const node = getNode(this.doc, path);
     if (!node) {
-      pane.append(el("p", { class: "lcd-hint", text: "Seçim yok." }));
+      pane.append(el("p", { class: "lcd-hint", text: this.t("noSelection") }));
       return;
     }
     if (isBandPath(path)) {
@@ -1887,16 +1937,16 @@ export class DesignerComponent extends Component {
     // header
     const h = el("h3");
     h.append(
-      el("span", { text: nodeLabel(node) }),
+      el("span", { text: nodeLabel(node, this.t) }),
       el("small", {
-        text: kind === "page" ? "sayfa" : type,
+        text: kind === "page" ? this.t("pageType") : type,
         style: { color: "var(--cv-color-muted)", "font-weight": "400" },
       }),
     );
     pane.append(h);
     const crumbs = el("div", { class: "lcd-crumbs" });
     const rootBtn = el("button", {
-      text: typeLabel(String(this.doc.type)),
+      text: typeLabel(String(this.doc.type), this.t),
       attrs: { type: "button" },
     });
     rootBtn.addEventListener("click", () => this.select(null));
@@ -1905,7 +1955,7 @@ export class DesignerComponent extends Component {
       const p = path.slice(0, i);
       const n = getNode(this.doc, p);
       if (!n) continue;
-      const b = el("button", { text: nodeLabel(n), attrs: { type: "button" } });
+      const b = el("button", { text: nodeLabel(n, this.t), attrs: { type: "button" } });
       b.addEventListener("click", () => this.select(p));
       crumbs.append(el("span", { text: " › " }), b);
     }
@@ -1927,12 +1977,12 @@ export class DesignerComponent extends Component {
       };
       mk("↑", () => this.nudge(path, -1), "up");
       mk("↓", () => this.nudge(path, 1), "down");
-      mk("⧉ Çoğalt", () => this.duplicateComponent(path), "dup");
-      mk("✕ Kaldır", () => this.removeComponent(path), "del");
+      mk(this.t("duplicateButton"), () => this.duplicateComponent(path), "dup");
+      mk(this.t("removeButton"), () => this.removeComponent(path), "del");
       pane.append(bar);
     }
     if (type && !def) {
-      pane.append(el("p", { class: "lcd-hint", text: "Bileşen şeması yükleniyor…" }));
+      pane.append(el("p", { class: "lcd-hint", text: this.t("schemaLoading") }));
       return;
     }
     const parentNode = path.length ? getNode(this.doc, parentPath(parentPath(path))) : null;
@@ -1942,7 +1992,7 @@ export class DesignerComponent extends Component {
       schema: def?.schema,
       parentType: parentNode ? String(parentNode.type) : undefined,
       isRoot: path.length === 0,
-    });
+    }, this.t);
     const fields = this.fieldsFor(path.length ? path : null);
     const compPath = componentPath(this.doc, path);
     for (const g of groups) {
@@ -1973,7 +2023,7 @@ export class DesignerComponent extends Component {
    * @param {Node} node
    */
   renderBandProps(pane, path, node) {
-    const form = bandFormFor(path, node);
+    const form = bandFormFor(path, node, this.t);
     const h = el("h3");
     h.append(
       el("span", { text: form.title }),
@@ -1985,18 +2035,18 @@ export class DesignerComponent extends Component {
     pane.append(h);
     const crumbs = el("div", { class: "lcd-crumbs" });
     const rootBtn = el("button", {
-      text: typeLabel(String(this.doc.type)),
+      text: typeLabel(String(this.doc.type), this.t),
       attrs: { type: "button" },
     });
     rootBtn.addEventListener("click", () => this.select(null));
-    const bandsBtn = el("button", { text: "Bantlar", attrs: { type: "button" } });
+    const bandsBtn = el("button", { text: this.t("bands"), attrs: { type: "button" } });
     bandsBtn.addEventListener("click", () => this.select(["bands"]));
     crumbs.append(rootBtn, el("span", { text: " › " }), bandsBtn);
     const itemsAt = path.indexOf("items");
     if (itemsAt > 0) {
       const bandPath = path.slice(0, itemsAt);
       const b = el("button", {
-        text: bandFormFor(bandPath, getNode(this.doc, bandPath) ?? {}).title,
+        text: bandFormFor(bandPath, getNode(this.doc, bandPath) ?? {}, this.t).title,
         attrs: { type: "button" },
       });
       b.addEventListener("click", () => this.select(bandPath));
@@ -2019,8 +2069,8 @@ export class DesignerComponent extends Component {
         b.addEventListener("click", fn);
         bar.append(b);
       };
-      mk("⧉ Çoğalt", () => editor.duplicateItem(path), "dup");
-      mk("✕ Kaldır", () => editor.removeItem(path), "del");
+      mk(this.t("duplicateButton"), () => editor.duplicateItem(path), "dup");
+      mk(this.t("removeButton"), () => editor.removeItem(path), "del");
       pane.append(bar);
     }
     const fields = this.fieldsFor(null);
@@ -2046,13 +2096,13 @@ export class DesignerComponent extends Component {
     if (this.kind !== "report") return;
     if (isPlainObject(this.doc.bands)) {
       const { bands: _b, ...rest } = this.doc;
-      this.commit(/** @type {Node} */ (rest), "Bant düzeni kaldırıldı");
+      this.commit(/** @type {Node} */ (rest), this.t("bandsRemoved"));
       this.select(null);
       return;
     }
     const g = pageGeometry(isPlainObject(this.doc.page) ? this.doc.page : {});
-    const bands = defaultBands(this.fieldsFor(null), { contentWidth: g.contentWidth });
-    this.commit({ ...this.doc, bands }, "Bant düzeni eklendi");
+    const bands = defaultBands(this.fieldsFor(null), { contentWidth: g.contentWidth, t: this.t });
+    this.commit({ ...this.doc, bands }, this.t("bandsAdded"));
     this.select(["bands"]);
   }
 
@@ -2070,9 +2120,9 @@ export class DesignerComponent extends Component {
     if (d.help) label.append(el("abbr", { text: "?", attrs: { title: d.help } }));
     const commitValue = (/** @type {unknown} */ raw, /** @type {boolean} */ coalesce) => {
       try {
-        const v = coerceInput(d, raw);
+        const v = coerceInput(d, raw, this.t);
         wrap.querySelector(".lcd-err")?.remove();
-        this.setField(nodePath, d.key, v, `${d.label} değişti`, coalesce);
+        this.setField(nodePath, d.key, v, this.t("fieldChanged", { label: d.label }), coalesce);
       } catch (err) {
         wrap.querySelector(".lcd-err")?.remove();
         wrap.append(el("div", { class: "lcd-err", text: /** @type {Error} */ (err).message }));
@@ -2093,14 +2143,18 @@ export class DesignerComponent extends Component {
         const sel = /** @type {HTMLSelectElement} */ (el("select"));
         sel.append(
           el("option", {
-            text: d.control === "field" ? "— alan seçin —" : "—",
+            text: d.control === "field" ? this.t("selectField") : "—",
             attrs: { value: "" },
           }),
         );
         const options = d.control === "field"
           ? fields.map((f) => ({
             value: f.name,
-            label: `${f.name}${f.measure ? " (sayı)" : f.type === "date" ? " (tarih)" : ""}`,
+            label: f.measure
+              ? this.t("measureField", { name: f.name })
+              : f.type === "date"
+              ? this.t("dateFieldOption", { name: f.name })
+              : f.name,
           }))
           : d.options ?? [];
         for (const o of options) {
@@ -2135,7 +2189,7 @@ export class DesignerComponent extends Component {
           "change",
           () => commitValue([...sel.selectedOptions].map((o) => o.value), false),
         );
-        wrap.append(label, sel, el("span", { class: "lcd-hint", text: "Ctrl ile çoklu seçim" }));
+        wrap.append(label, sel, el("span", { class: "lcd-hint", text: this.t("multiSelectHint") }));
         return wrap;
       }
       case "textarea":
@@ -2171,7 +2225,8 @@ export class DesignerComponent extends Component {
         return wrap;
       }
       case "format": {
-        const listId = "lcd-format-options";
+        // One shared list per UI language: designers in different locales can share a page.
+        const listId = `lcd-format-options-${uiLang(this.ctx.locale)}`;
         if (!document.getElementById(listId)) {
           const dl = el("datalist", { attrs: { id: listId } });
           for (const o of d.options ?? []) {
@@ -2234,7 +2289,7 @@ export class DesignerComponent extends Component {
     const { rows, extra } = toFilterRows(readField(node, d.key));
     const box = el("div", { class: "lcd-rows" });
     const write = () =>
-      this.setField(nodePath, d.key, fromFilterRows(rows, extra), "Filtre değişti");
+      this.setField(nodePath, d.key, fromFilterRows(rows, extra), this.t("filterChanged"));
     rows.forEach((r, i) => {
       const row = el("div", { class: "lcd-row lcd-filter-row" });
       if (typeof r.expr === "string") {
@@ -2255,13 +2310,13 @@ export class DesignerComponent extends Component {
         });
         const opSel = /** @type {HTMLSelectElement} */ (el("select"));
         for (const o of FILTER_OPS) {
-          opSel.append(el("option", { text: o.label, attrs: { value: o.value } }));
+          opSel.append(el("option", { text: this.t(o.label), attrs: { value: o.value } }));
         }
         opSel.value = r.op ?? "eq";
         const def = FILTER_OPS.find((o) => o.value === opSel.value);
         const valWrap = el("div", { class: "lcd-inline" });
         const v1 = /** @type {HTMLInputElement} */ (el("input", {
-          attrs: { type: "text", placeholder: "değer" },
+          attrs: { type: "text", placeholder: this.t("filterValue") },
         }));
         v1.value = r.value === undefined || r.value === null ? "" : String(r.value);
         v1.addEventListener("change", () => {
@@ -2271,7 +2326,7 @@ export class DesignerComponent extends Component {
         valWrap.append(v1);
         if (def?.arity === 2) {
           const v2 = /** @type {HTMLInputElement} */ (el("input", {
-            attrs: { type: "text", placeholder: "ve" },
+            attrs: { type: "text", placeholder: this.t("filterAnd") },
           }));
           v2.value = r.value2 === undefined || r.value2 === null ? "" : String(r.value2);
           v2.addEventListener("change", () => {
@@ -2290,7 +2345,7 @@ export class DesignerComponent extends Component {
       const x = el("button", {
         class: "lcd-x",
         text: "✕",
-        attrs: { type: "button", title: "Kaldır" },
+        attrs: { type: "button", title: this.t("remove") },
       });
       x.addEventListener("click", () => {
         rows.splice(i, 1);
@@ -2303,14 +2358,14 @@ export class DesignerComponent extends Component {
       box.append(
         el("div", {
           class: "lcd-hint",
-          text: `${extra.length} karmaşık filtre (or/not) JSON'da korunuyor.`,
+          text: this.t("complexFilters", { count: extra.length }),
         }),
       );
     }
     const addRow = el("div", { class: "lcd-inline" });
     const add = el("button", {
       class: "lcd-add",
-      text: "+ Koşul",
+      text: this.t("addCondition"),
       attrs: { type: "button", "data-action": "add-filter" },
     });
     add.addEventListener("click", () => {
@@ -2318,7 +2373,11 @@ export class DesignerComponent extends Component {
       write();
       if (!fields.length) this.renderProps();
     });
-    const addExpr = el("button", { class: "lcd-add", text: "+ İfade", attrs: { type: "button" } });
+    const addExpr = el("button", {
+      class: "lcd-add",
+      text: this.t("addExpression"),
+      attrs: { type: "button" },
+    });
     addExpr.addEventListener("click", () => {
       rows.push({ expr: "" });
       this.renderPropsWithRows(d, nodePath, rows, extra);
@@ -2341,7 +2400,7 @@ export class DesignerComponent extends Component {
       rows.map((r) => (typeof r.expr === "string" && !r.expr ? { expr: "true" } : r)),
       extra,
     );
-    this.setField(nodePath, d.key, value, "Filtre eklendi");
+    this.setField(nodePath, d.key, value, this.t("filterAdded"));
   }
 
   /**
@@ -2351,7 +2410,7 @@ export class DesignerComponent extends Component {
    */
   fieldSelect(fields, current, onChange) {
     const sel = /** @type {HTMLSelectElement} */ (el("select"));
-    sel.append(el("option", { text: "alan", attrs: { value: "" } }));
+    sel.append(el("option", { text: this.t("fieldPlaceholder"), attrs: { value: "" } }));
     const names = new Set(fields.map((f) => f.name));
     if (current) names.add(current);
     for (const n of names) sel.append(el("option", { text: n, attrs: { value: n } }));
@@ -2369,13 +2428,13 @@ export class DesignerComponent extends Component {
     const node = getNode(this.doc, nodePath) ?? {};
     const rows = toSortRows(readField(node, d.key));
     const box = el("div", { class: "lcd-rows" });
-    const write = () => this.setField(nodePath, d.key, fromSortRows(rows), "Sıralama değişti");
+    const write = () => this.setField(nodePath, d.key, fromSortRows(rows), this.t("sortChanged"));
     rows.forEach((r, i) => {
       const row = el("div", { class: "lcd-row lcd-sort-row" });
       const dir = /** @type {HTMLSelectElement} */ (el("select"));
       dir.append(
-        el("option", { text: "Artan", attrs: { value: "asc" } }),
-        el("option", { text: "Azalan", attrs: { value: "desc" } }),
+        el("option", { text: this.t("ascending"), attrs: { value: "asc" } }),
+        el("option", { text: this.t("descending"), attrs: { value: "desc" } }),
       );
       dir.value = r.dir;
       dir.addEventListener("change", () => {
@@ -2399,7 +2458,7 @@ export class DesignerComponent extends Component {
     });
     const add = el("button", {
       class: "lcd-add",
-      text: "+ Sıralama",
+      text: this.t("addSort"),
       attrs: { type: "button", "data-action": "add-sort" },
     });
     add.addEventListener("click", () => {
@@ -2425,7 +2484,12 @@ export class DesignerComponent extends Component {
       : [];
     const box = el("div", { class: "lcd-rows" });
     const write = () =>
-      this.setField(nodePath, d.key, items.length ? items : undefined, `${d.label} değişti`);
+      this.setField(
+        nodePath,
+        d.key,
+        items.length ? items : undefined,
+        this.t("fieldChanged", { label: d.label }),
+      );
     items.forEach((item, i) => {
       const card = el("div", { class: "lcd-list-item" });
       const head = el("div", { class: "lcd-list-head" });
@@ -2449,17 +2513,17 @@ export class DesignerComponent extends Component {
           [items[i - 1], items[i]] = [items[i], items[i - 1]];
           write();
         }
-      }, "Yukarı");
+      }, this.t("up"));
       mk("↓", () => {
         if (i < items.length - 1) {
           [items[i + 1], items[i]] = [items[i], items[i + 1]];
           write();
         }
-      }, "Aşağı");
+      }, this.t("down"));
       mk("✕", () => {
         items.splice(i, 1);
         write();
-      }, "Kaldır");
+      }, this.t("remove"));
       card.append(head);
       const grid = el("div", { class: "lcd-list-grid" });
       for (const f of d.itemFields ?? []) {
@@ -2468,7 +2532,7 @@ export class DesignerComponent extends Component {
         const cur = displayValue(f, item[f.key]);
         const apply = (/** @type {unknown} */ v) => {
           try {
-            const coerced = coerceInput(f, v);
+            const coerced = coerceInput(f, v, this.t);
             if (coerced === undefined) delete item[f.key];
             else item[f.key] = coerced;
             write();
@@ -2513,7 +2577,7 @@ export class DesignerComponent extends Component {
     const actions = el("div", { class: "lcd-inline" });
     const add = el("button", {
       class: "lcd-add",
-      text: "+ Ekle",
+      text: this.t("addListItem"),
       attrs: { type: "button", "data-action": "add-item" },
     });
     add.addEventListener("click", () => {
@@ -2530,7 +2594,7 @@ export class DesignerComponent extends Component {
     if (d.key === "columns" && fields.length) {
       const auto = el("button", {
         class: "lcd-add",
-        text: "Alanlardan oluştur",
+        text: this.t("columnsFromFields"),
         attrs: { type: "button", "data-action": "auto-columns" },
       });
       auto.addEventListener("click", () => {
@@ -2560,10 +2624,10 @@ export class DesignerComponent extends Component {
     const value = readField(node, d.key);
     const box = el("div", { class: "lcd-rows" });
     const sel = /** @type {HTMLSelectElement} */ (el("select"));
-    sel.append(el("option", { text: "Belge verisi (örnek)", attrs: { value: "" } }));
+    sel.append(el("option", { text: this.t("documentData"), attrs: { value: "" } }));
     const names = Object.keys(isPlainObject(this.doc.datasources) ? this.doc.datasources : {});
     for (const n of names) sel.append(el("option", { text: n, attrs: { value: n } }));
-    sel.append(el("option", { text: "Satır içi tanım (JSON)…", attrs: { value: "__inline" } }));
+    sel.append(el("option", { text: this.t("inlineSource"), attrs: { value: "__inline" } }));
     sel.value = typeof value === "string" ? value : isPlainObject(value) ? "__inline" : "";
     const ta = /** @type {HTMLTextAreaElement} */ (el("textarea", { class: "lcd-code" }));
     ta.hidden = sel.value !== "__inline";
@@ -2579,13 +2643,13 @@ export class DesignerComponent extends Component {
         nodePath,
         d.key,
         sel.value === "" ? undefined : sel.value,
-        "Veri kaynağı değişti",
+        this.t("dataSourceChanged"),
       );
     });
     ta.addEventListener("change", () => {
       try {
         const parsed = JSON.parse(ta.value);
-        this.setField(nodePath, d.key, parsed, "Veri kaynağı değişti");
+        this.setField(nodePath, d.key, parsed, this.t("dataSourceChanged"));
       } catch (err) {
         this.showPanelError(box, /** @type {Error} */ (err).message);
       }
@@ -2648,7 +2712,7 @@ export class DesignerComponent extends Component {
         if (entry) {
           this.bandEditor.dropComponent(
             target,
-            entry.build(this.fieldsFor(null)),
+            entry.build(this.fieldsFor(null), this.t),
             ev.clientX,
             ev.clientY,
           );
@@ -2716,8 +2780,8 @@ export class DesignerComponent extends Component {
     if (d.kind === "move" && d.path) {
       if (samePath(d.path, parent) || isAncestorPath(d.path, parent)) return;
       try {
-        const { doc, path } = moveNode(this.doc, d.path, parent, index);
-        this.commit(doc, "Taşındı");
+        const { doc, path } = moveNode(this.doc, d.path, parent, index, this.t);
+        this.commit(doc, this.t("moved"));
         this.select(path);
       } catch (err) {
         this.ctx.reportError(

@@ -39,10 +39,10 @@ ile seçilir.
   "colors": {
     "primary": "#0f766e",
     "background": "#ffffff",
-    "surface": "#f8fafc",
-    "text": "#0f172a",
-    "muted": "#64748b",
-    "border": "#e2e8f0",
+    "surface": "#fafafa",
+    "text": "#171717",
+    "muted": "#737373",
+    "border": "#e5e5e5",
     "positive": "#15803d",
     "negative": "#b91c1c",
     "warning": "#b45309",
@@ -61,9 +61,9 @@ ile seçilir.
   "chart": {
     "palette": ["#0f766e", "#f59e0b", "#2563eb"],
     "background": "transparent",
-    "textColor": "#0f172a",
-    "axisColor": "#94a3b8",
-    "splitLineColor": "#e2e8f0"
+    "textColor": "#171717",
+    "axisColor": "#a3a3a3",
+    "splitLineColor": "#e5e5e5"
   },
   "table": {
     "headerBackground": "#f1f5f9",
@@ -71,7 +71,7 @@ ile seçilir.
     "hover": "#eff6ff",
     "selected": "#dbeafe"
   },
-  "report": { "pageBackground": "#ffffff", "headerBorder": "#0f172a" }
+  "report": { "pageBackground": "#ffffff", "headerBorder": "#171717" }
 }
 ```
 

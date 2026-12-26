@@ -256,3 +256,27 @@ test.browser("map with no locations shows the empty message; invalid layer fails
   bad.destroy();
   el.remove();
 });
+
+test.browser("map empty state and toolbar follow the render locale", async () => {
+  for (
+    const [locale, empty, png] of [
+      [undefined, "Gösterilecek konum yok", "PNG indir"],
+      ["en-US", "No locations to display", "Download PNG"],
+    ]
+  ) {
+    const el = host();
+    const handle = render(el, {
+      type: "map",
+      height: 200,
+      tiles: "none",
+      data: [],
+      controls: { export: true },
+      layers: [{ type: "markers" }],
+    }, { locale });
+    await handle.ready;
+    assert.equal(el.querySelector(".cv-map-empty")?.textContent, empty);
+    assert.ok(el.querySelector(`.cv-map-toolbar [aria-label="${png}"]`), String(png));
+    handle.destroy();
+    el.remove();
+  }
+});

@@ -3,52 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook VIZ – DataGrid Örnekleri</title>
+    <title data-i18n>Codlook VIZ – DataGrid Örnekleri</title>
     <style>
     body {
       margin: 0;
-      font: 14px/1.5 system-ui, sans-serif;
-      background: #f1f5f9;
-    }
-    header {
-      padding: 12px 24px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      font: 14px/1.5 Inter, system-ui, sans-serif;
+      background: #f5f5f5;
     }
     header h1 {
       font-size: 16px;
       margin: 0;
     }
-    header button {
-      margin-left: auto;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      cursor: pointer;
-    }
     main {
       padding: 24px;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
     }
+    /* Wide grids scroll inside their card; the page itself never scrolls sideways. */
     .card {
+      min-width: 0;
       background: #fff;
+      border: 1px solid #e5e5e5;
       border-radius: 12px;
       padding: 12px 16px 16px;
-      box-shadow: 0 1px 2px rgba(15,23,42,.08);
+      overflow: hidden;
     }
     .card h2 {
       font-size: 13px;
       margin: 0 0 8px;
-      color: #64748b;
+      color: #737373;
       font-weight: 500;
       font-family: ui-monospace, monospace;
       white-space: pre-wrap;
@@ -66,27 +50,46 @@
       white-space: pre-wrap;
     }
     </style>
+    <link rel="stylesheet" href="../docs/assets/fonts.css" />
+    <link rel="stylesheet" href="../docs/assets/nav.css" />
+    <link rel="stylesheet" href="assets/snippets.css" />
   </head>
   <body>
-    <header>
-      <h1>Codlook VIZ DataGrid örnekleri</h1>
-      <span id="count"></span>
-      <button id="toggle">Koyu tema</button>
-    </header>
+    <div data-nav-slot hidden>
+      <span id="count" class="cv-nav-status"></span>
+    </div>
     <main id="gallery"></main>
     <script type="module">
     import { render } from "../src/index.js";
+    import { mountNav } from "../docs/assets/nav.js";
+    import { initLang, localeFor } from "../docs/assets/i18n.js";
+    import { mountSnippets } from "./assets/snippets.js";
+    const { lang, t } = await initLang();
+    const nav = mountNav(null, {
+      active: "examples",
+      lang,
+      title: "DataGrid",
+      right: ["[data-nav-slot]"],
+      theme: { initial: "light", persist: false, onChange: (next) => onTheme(next) },
+    });
 
     const accounts = [
-      "Acme Tekstil",
-      "Beta Lojistik",
-      "Ceta Gıda",
-      "Delta Yazılım",
+      t("Acme Tekstil"),
+      t("Beta Lojistik"),
+      t("Ceta Gıda"),
+      t("Delta Yazılım"),
       "Efe Metal",
-      "Fırat Enerji",
+      t("Fırat Enerji"),
     ];
     const cities = ["İstanbul", "Ankara", "İzmir", "Bursa", "Antalya"];
-    const products = ["Kumaş", "Nakliye", "Un", "Lisans", "Çelik", "Elektrik"];
+    const products = [
+      t("Kumaş"),
+      t("Nakliye"),
+      t("Un"),
+      t("Lisans"),
+      t("Çelik"),
+      t("Elektrik"),
+    ];
     let seed = 7;
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     const pad = (n) => String(n).padStart(2, "0");
@@ -105,7 +108,7 @@
           account: accounts[i % accounts.length],
           city: cities[Math.floor(rnd() * cities.length)],
           doc: `FT-${2026}${pad(d.getMonth() + 1)}-${String(1000 + i)}`,
-          description: `${products[i % products.length]} ${debit ? "satışı" : "tahsilatı"}`,
+          description: `${products[i % products.length]} ${debit ? t("satışı") : t("tahsilatı")}`,
           debit,
           credit,
           balance,
@@ -127,16 +130,19 @@
 
     const examples = [
       {
-        name: "Pivot tablo – cari × ay matrisi, satır ve genel toplamlar, ön filtre",
+        name: t("Pivot tablo – cari × ay matrisi, satır ve genel toplamlar, ön filtre"),
         spec: {
           type: "pivot",
-          title: "Aylık satış pivotu",
-          subtitle: "{{ count }} cari satırı; sütunlar aya göre, değerler toplam borç",
+          title: t("Aylık satış pivotu"),
+          subtitle: t("{{ count }} cari satırı; sütunlar aya göre, değerler toplam borç"),
           data: ledgerRows(240),
           filters: { field: "debit", op: "gt", value: 0 },
-          rows: [{ field: "account", label: "Cari" }, { field: "city", label: "Şehir" }],
-          columns: { field: "date", dateUnit: "month", label: "Ay" },
-          values: [{ field: "debit", fn: "sum", header: "Borç" }],
+          rows: [{ field: "account", label: t("Cari") }, {
+            field: "city",
+            label: t("Şehir"),
+          }],
+          columns: { field: "date", dateUnit: "month", label: t("Ay") },
+          values: [{ field: "debit", fn: "sum", header: t("Borç") }],
           format: { type: "currency", currency: "TRY", maximumFractionDigits: 0 },
           blankZero: true,
           compact: true,
@@ -145,11 +151,11 @@
         },
       },
       {
-        name: "Cari ekstre – finansal kolon tipleri, dondurulmuş kolon, toplamlar, koşullu biçim",
+        name: t("Cari ekstre – finansal kolon tipleri, dondurulmuş kolon, toplamlar, koşullu biçim"),
         spec: {
           type: "table",
-          title: "Cari hesap ekstresi",
-          subtitle: "{{ count }} hareket, bakiye {{ format(last(rows, 'balance'), 'currency') }}",
+          title: t("Cari hesap ekstresi"),
+          subtitle: t("{{ count }} hareket, bakiye {{ format(last(rows, 'balance'), 'currency') }}"),
           data: ledgerRows(120),
           height: 360,
           filterable: true,
@@ -158,15 +164,15 @@
           checkbox: true,
           rowNumbers: true,
           columns: [
-            { field: "date", header: "Tarih", pinned: "left", width: 110 },
-            { field: "doc", header: "Belge", width: 150 },
-            { field: "account", header: "Cari", width: 160 },
-            { field: "description", header: "Açıklama", width: 200 },
-            { field: "debit", header: "Borç", type: "debit" },
-            { field: "credit", header: "Alacak", type: "credit" },
+            { field: "date", header: t("Tarih"), pinned: "left", width: 110 },
+            { field: "doc", header: t("Belge"), width: 150 },
+            { field: "account", header: t("Cari"), width: 160 },
+            { field: "description", header: t("Açıklama"), width: 200 },
+            { field: "debit", header: t("Borç"), type: "debit" },
+            { field: "credit", header: t("Alacak"), type: "credit" },
             {
               field: "balance",
-              header: "Bakiye",
+              header: t("Bakiye"),
               type: "balance",
               pinned: "right",
               format: { type: "currency", currency: "TRY", negative: "parentheses" },
@@ -174,34 +180,34 @@
             },
             {
               field: "dueDays",
-              header: "Vade (gün)",
+              header: t("Vade (gün)"),
               type: "integer",
               styles: [{ when: "value > 60 and not paid", class: "cv-negative", bold: true }],
             },
-            { field: "paid", header: "Ödendi" },
+            { field: "paid", header: t("Ödendi") },
           ],
           rowStyles: [{ when: "dueDays > 80 and not paid", background: "rgba(220,38,38,.08)" }],
         },
       },
       {
-        name: "Gruplama – cari bazında alt toplamlar, genel toplam, sayfalama",
+        name: t("Gruplama – cari bazında alt toplamlar, genel toplam, sayfalama"),
         spec: {
           type: "table",
-          title: "Satışlar – cari bazında",
+          title: t("Satışlar – cari bazında"),
           data: ledgerRows(90),
-          groupBy: [{ field: "account", label: "Cari" }],
+          groupBy: [{ field: "account", label: t("Cari") }],
           sort: "-debit",
           pageSize: 25,
           pageSizes: [10, 25, 50],
           columns: [
-            { field: "date", header: "Tarih" },
-            { field: "city", header: "Şehir" },
-            { field: "description", header: "Açıklama", width: 220 },
-            { field: "debit", header: "Borç", type: "debit" },
-            { field: "credit", header: "Alacak", type: "credit" },
+            { field: "date", header: t("Tarih") },
+            { field: "city", header: t("Şehir") },
+            { field: "description", header: t("Açıklama"), width: 220 },
+            { field: "debit", header: t("Borç"), type: "debit" },
+            { field: "credit", header: t("Alacak"), type: "credit" },
             {
               field: "dueDays",
-              header: "Vade",
+              header: t("Vade"),
               type: "integer",
               aggregate: "avg",
               aggregateFormat: "number:1",
@@ -210,11 +216,12 @@
         },
       },
       {
-        name:
+        name: t(
           "Düzenleme – hücre içi editör, doğrulama, seçim listesi, kopyala/yapıştır (Ctrl+C / Ctrl+V)",
+        ),
         spec: {
           type: "table",
-          title: "Sipariş kalemleri (düzenlenebilir)",
+          title: t("Sipariş kalemleri (düzenlenebilir)"),
           editable: true,
           paste: true,
           selection: "multiple",
@@ -233,37 +240,48 @@
           ),
           computed: [{ field: "total", expr: "qty * price * (1 - discount)" }],
           columns: [
-            { field: "sku", header: "Stok kodu", editable: false, pinned: "left", width: 110 },
-            { field: "product", header: "Ürün", editor: "select", options: products },
-            { field: "city", header: "Şehir", editor: "select", options: cities },
-            { field: "qty", header: "Adet", type: "integer", validate: "value > 0" },
-            { field: "price", header: "Birim fiyat", type: "currency", validate: "value >= 0" },
+            {
+              field: "sku",
+              header: t("Stok kodu"),
+              editable: false,
+              pinned: "left",
+              width: 110,
+            },
+            { field: "product", header: t("Ürün"), editor: "select", options: products },
+            { field: "city", header: t("Şehir"), editor: "select", options: cities },
+            { field: "qty", header: t("Adet"), type: "integer", validate: "value > 0" },
+            {
+              field: "price",
+              header: t("Birim fiyat"),
+              type: "currency",
+              validate: "value >= 0",
+            },
             {
               field: "discount",
-              header: "İskonto",
+              header: t("İskonto"),
               type: "percent",
               validate: "value >= 0 and value <= 0.5",
             },
-            { field: "shipDate", header: "Sevk tarihi", type: "date" },
-            { field: "total", header: "Tutar", type: "amount", editable: false },
+            { field: "shipDate", header: t("Sevk tarihi"), type: "date" },
+            { field: "total", header: t("Tutar"), type: "amount", editable: false },
           ],
         },
         log: ["edit", "paste", "editInvalid"],
       },
       {
-        name: "Master-detail – satır genişletince kalem tablosu ve KPI",
+        name: t("Master-detail – satır genişletince kalem tablosu ve KPI"),
         spec: {
           type: "table",
-          title: "Faturalar",
+          title: t("Faturalar"),
           data: ledgerRows(15),
           maxHeight: 420,
           columnMenu: false,
           columns: [
-            { field: "doc", header: "Belge" },
-            { field: "date", header: "Tarih" },
-            { field: "account", header: "Cari" },
-            { field: "debit", header: "Tutar", type: "amount" },
-            { field: "paid", header: "Ödendi" },
+            { field: "doc", header: t("Belge") },
+            { field: "date", header: t("Tarih") },
+            { field: "account", header: t("Cari") },
+            { field: "debit", header: t("Tutar"), type: "amount" },
+            { field: "paid", header: t("Ödendi") },
           ],
           detail: {
             type: "row",
@@ -271,26 +289,36 @@
             components: [
               {
                 type: "table",
-                title: "Kalemler – {{ parent.doc }}",
+                title: t("Kalemler – {{ parent.doc }}"),
                 span: 3,
                 columnMenu: false,
                 maxHeight: 180,
-                columns: [{ field: "sku", header: "Stok" }, { field: "product", header: "Ürün" }, {
+                columns: [{ field: "sku", header: t("Stok") }, {
+                  field: "product",
+                  header: t("Ürün"),
+                }, {
                   field: "qty",
-                  header: "Adet",
-                }, { field: "price", header: "Fiyat", type: "currency" }],
+                  header: t("Adet"),
+                }, { field: "price", header: t("Fiyat"), type: "currency" }],
               },
-              { type: "stat", label: "Kalem tutarı", expr: "sum(rows, 'price')", format: "currency" },
+              {
+                type: "stat",
+                label: t("Kalem tutarı"),
+                expr: "sum(rows, 'price')",
+                format: "currency",
+              },
             ],
           },
           detailHeight: 260,
         },
       },
       {
-        name: "100.000 satır – sanal kaydırma, arama, çoklu sıralama (Shift + tıklama), kolon menüsü",
+        name: t(
+          "100.000 satır – sanal kaydırma, arama, çoklu sıralama (Shift + tıklama), kolon menüsü",
+        ),
         spec: {
           type: "table",
-          title: "Büyük veri",
+          title: t("Büyük veri"),
           data: ledgerRows(100000),
           height: 420,
           searchable: true,
@@ -299,20 +327,20 @@
           rowNumbers: true,
           columns: [
             { field: "id", header: "#", type: "integer", width: 80, pinned: "left" },
-            { field: "date", header: "Tarih" },
-            { field: "account", header: "Cari" },
-            { field: "city", header: "Şehir" },
-            { field: "description", header: "Açıklama", width: 200 },
-            { field: "debit", header: "Borç", type: "debit" },
-            { field: "credit", header: "Alacak", type: "credit" },
-            { field: "balance", header: "Bakiye", type: "balance", aggregate: "last" },
+            { field: "date", header: t("Tarih") },
+            { field: "account", header: t("Cari") },
+            { field: "city", header: t("Şehir") },
+            { field: "description", header: t("Açıklama"), width: 200 },
+            { field: "debit", header: t("Borç"), type: "debit" },
+            { field: "credit", header: t("Alacak"), type: "credit" },
+            { field: "balance", header: t("Bakiye"), type: "balance", aggregate: "last" },
           ],
         },
       },
     ];
 
     const gallery = document.getElementById("gallery");
-    let theme = "light";
+    let theme = nav.theme;
     const handles = [];
     function build() {
       for (const h of handles) h.destroy();
@@ -324,13 +352,16 @@
         card.className = "card";
         const h2 = document.createElement("h2");
         h2.textContent = ex.name;
+        const code = document.createElement("div");
         const host = document.createElement("div");
-        card.append(h2, host);
+        card.append(h2, code, host);
+        mountSnippets(code, ex.spec, { title: ex.name, minHeight: ex.spec.height ?? 360 });
         const log = document.createElement("div");
         log.className = "log";
         if (ex.log) card.append(log);
         gallery.append(card);
         const handle = render(host, { theme, ...ex.spec }, {
+          locale: localeFor(lang),
           onError: (e) => console.error(ex.name, e),
         });
         for (const ev of ex.log ?? []) {
@@ -342,17 +373,18 @@
         }
         handle.ready.then(() => {
           done++;
-          document.getElementById("count").textContent = `${done} / ${examples.length} tablo çizildi`;
+          document.getElementById("count").textContent = `${done} / ${examples.length} ${
+            t("tablo çizildi")
+          }`;
         }).catch(() => {});
         handles.push(handle);
       }
     }
     build();
-    document.getElementById("toggle").addEventListener("click", (e) => {
-      theme = theme === "light" ? "dark" : "light";
-      e.target.textContent = theme === "light" ? "Koyu tema" : "Açık tema";
+    const onTheme = (next) => {
+      theme = next;
       build();
-    });
+    };
     </script>
   </body>
 </html>

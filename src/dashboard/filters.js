@@ -2,7 +2,10 @@
 // presets, active "chips", and the expression filters injected into widget pipelines so a
 // filter change re-runs every widget through the core `filters` event.
 
+import { DEFAULT_LOCALE } from "../core/format.js";
+import { translate } from "../core/i18n.js";
 import { isPlainObject, safeGet } from "../core/safe.js";
+import { MESSAGES } from "./messages.js";
 
 /**
  * @typedef {Object} FilterDef
@@ -23,17 +26,26 @@ import { isPlainObject, safeGet } from "../core/safe.js";
 
 /** @typedef {{ value: string, label: string }} FilterOption */
 
-export const PRESET_LABELS = /** @type {Record<string, string>} */ ({
-  today: "Bugün",
-  yesterday: "Dün",
-  last7: "Son 7 gün",
-  last30: "Son 30 gün",
-  thisMonth: "Bu ay",
-  lastMonth: "Geçen ay",
-  thisQuarter: "Bu çeyrek",
-  thisYear: "Bu yıl",
-  lastYear: "Geçen yıl",
-});
+export const PRESET_NAMES = [
+  "today",
+  "yesterday",
+  "last7",
+  "last30",
+  "thisMonth",
+  "lastMonth",
+  "thisQuarter",
+  "thisYear",
+  "lastYear",
+];
+
+/**
+ * Display name of a date-range preset; unknown names are returned as given.
+ * @param {string} name
+ * @param {string} [locale]
+ */
+export function presetLabel(name, locale = DEFAULT_LOCALE) {
+  return PRESET_NAMES.includes(name) ? translate(MESSAGES, locale, `preset.${name}`) : name;
+}
 
 /** @param {Date} d */
 const iso = (d) =>

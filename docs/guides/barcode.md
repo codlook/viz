@@ -8,7 +8,7 @@ hatası üretir.
 
 ## Örnek
 
-```json
+```json live
 {
   "type": "barcode",
   "title": "Sevkiyat etiketi",
@@ -51,7 +51,7 @@ Görünüm anahtarları: `width` (1D kodlarda çubuk genişliği px, QR'da modü
 Barkod bir rapor bölümü ya da dashboard widget'ı olabilir. Rapor satırlarından tek bir kaydı
 kodlamak için `field` kullanın; şablonla sipariş numarası ve sayaç birleştirin:
 
-```json
+```json live stack
 {
   "type": "report",
   "title": "İrsaliye",
