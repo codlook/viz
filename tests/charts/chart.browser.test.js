@@ -27,8 +27,8 @@ test.browser("chart renders with ECharts and exports PNG/SVG/option", async () =
     animation: false,
   });
   await handle.ready;
-  assert.ok(el.querySelector(".lc-chart-canvas canvas"), "canvas rendered");
-  assert.equal(el.querySelector(".lc-title")?.textContent, "Satış");
+  assert.ok(el.querySelector(".cc-chart-canvas canvas"), "canvas rendered");
+  assert.equal(el.querySelector(".cc-title")?.textContent, "Satış");
   const png = await handle.export("png");
   assert.ok(png instanceof Blob && png.type === "image/png" && png.size > 100);
   const svg = await handle.export("svg");
@@ -59,9 +59,9 @@ test.browser("chart drill down filters rows and shows breadcrumb", async () => {
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(drills.length, 1);
   assert.deepEqual(chart.lastOption.xAxis.data, ["İzmir", "Aydın"]);
-  assert.equal(/** @type {HTMLElement} */ (el.querySelector(".lc-breadcrumb")).hidden, false);
-  assert.equal(el.querySelectorAll(".lc-breadcrumb button").length, 2);
-  /** @type {HTMLButtonElement} */ (el.querySelector(".lc-breadcrumb button")).click();
+  assert.equal(/** @type {HTMLElement} */ (el.querySelector(".cc-breadcrumb")).hidden, false);
+  assert.equal(el.querySelectorAll(".cc-breadcrumb button").length, 2);
+  /** @type {HTMLButtonElement} */ (el.querySelector(".cc-breadcrumb button")).click();
   await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(chart.lastOption.xAxis.data, ["Ege", "Marmara"]);
   handle.destroy();
@@ -79,7 +79,7 @@ test.browser("chart with no rows shows empty state and dark theme applies", asyn
     emptyText: "Veri yok",
   });
   await handle.ready;
-  assert.equal(el.querySelector(".lc-empty")?.textContent, "Veri yok");
-  assert.equal(el.dataset.lcMode, "dark");
+  assert.equal(el.querySelector(".cc-empty")?.textContent, "Veri yok");
+  assert.equal(el.dataset.ccMode, "dark");
   handle.destroy();
 });

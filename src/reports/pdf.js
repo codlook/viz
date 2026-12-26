@@ -2,7 +2,7 @@
 // into a pdfmake document definition (unit tested under Deno); `renderPdf` loads the vendored
 // pdfmake build + Roboto fonts (Turkish glyphs included) and returns a Blob.
 
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 import { loadVendorScript } from "../core/vendor.js";
 import { distributeWidths, mmToPt, pageGeometry, runningText } from "./model.js";
 
@@ -133,7 +133,7 @@ export function buildPdfDefinition(model) {
       mmToPt(g.margins.right),
       mmToPt(g.margins.bottom),
     ],
-    info: { title: h.title, creator: "LookChart" },
+    info: { title: h.title, creator: "Codlook Chart" },
     defaultStyle: { font: "Roboto", fontSize: base, color: c.text, lineHeight: 1.15 },
     styles: {
       title: { fontSize: base + 8, bold: true },
@@ -269,9 +269,9 @@ function renderTable(t, widthMm, c) {
     }
     const style = r.kind === "subtotal" ? "subtotal" : r.kind === "total" ? "total" : "td";
     body.push(r.cells.map((cell, i) => {
-      const color = cell.classes?.includes("lc-negative")
+      const color = cell.classes?.includes("cc-negative")
         ? c.negative
-        : cell.classes?.includes("lc-positive")
+        : cell.classes?.includes("cc-positive")
         ? c.positive
         : undefined;
       return {
@@ -326,7 +326,7 @@ export function loadPdfMake() {
       await loadVendorScript("pdfmake/pdfmake.min.js");
       await loadVendorScript("pdfmake/vfs_fonts.js");
       const pm = /** @type {any} */ (globalThis).pdfMake;
-      if (!pm) throw new LookChartError(ErrorCodes.EXPORT_FAILED, "pdfmake did not load");
+      if (!pm) throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, "pdfmake did not load");
       return pm;
     })().catch((err) => {
       pdfMakePromise = null;
@@ -346,7 +346,7 @@ export async function renderPdf(definition) {
   const doc = pm.createPdf(definition);
   const blob = await doc.getBlob();
   if (!(blob instanceof Blob)) {
-    throw new LookChartError(ErrorCodes.EXPORT_FAILED, "pdfmake returned no blob");
+    throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, "pdfmake returned no blob");
   }
   return blob;
 }

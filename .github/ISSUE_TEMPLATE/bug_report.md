@@ -18,6 +18,6 @@ JSON tanımını (gizli veri olmadan) ve mümkünse Playground paylaşım bağla
 
 ## Ortam
 
-- LookChart sürümü (`VERSION`):
+- Codlook Chart sürümü (`VERSION`):
 - Tarayıcı ve sürümü:
-- Konsoldaki `LookChartError` kodu ve yolu (`err.code`, `err.path`):
+- Konsoldaki `CodlookChartError` kodu ve yolu (`err.code`, `err.path`):

@@ -1,6 +1,6 @@
 # Geçiş Rehberi
 
-LookChart JSON tanımları sürümlenir (`version` alanı; güncel sürüm **1**). Yeni bir spec sürümü
+Codlook Chart JSON tanımları sürümlenir (`version` alanı; güncel sürüm **1**). Yeni bir spec sürümü
 çıktığında eski tanımlar çalışmaya devam eder: `render()` ve `prepareSpec()` kayıtlı geçişleri
 sırayla uygular. Bu sayfa geçiş mekanizmasını, 0.1.0 öncesi geliştirme fazları arasındaki
 değişiklikleri ve başka araçlardan taşıma ipuçlarını anlatır.
@@ -35,7 +35,7 @@ migrate({ version: 1, type: "chart", chartType: "bar" });
 
 Geçişler saf fonksiyonlardır, zincirleme çalışır (`1 → 2 → 3`) ve yalnızca kök tanıma uygulanır; iç
 içe bileşenler (`components`, `widgets`) kendi `render`/`mountChild` yolunda aynı geçişten geçer.
-Uygulamanız kendi geçişlerini de kaydedebilir, örneğin eski bir iç formatı LookChart'a çevirmek
+Uygulamanız kendi geçişlerini de kaydedebilir, örneğin eski bir iç formatı Codlook Chart'a çevirmek
 için.
 
 ## 0.1.0 öncesi geliştirme fazları

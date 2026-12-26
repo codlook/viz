@@ -73,5 +73,5 @@ GraphQL `errors` dizisi `DATASOURCE_FAILED` olarak raporlanır; ilk hatanın mes
 
 ## Şema
 
-```lc-schema datasource:graphql
+```cc-schema datasource:graphql
 ```

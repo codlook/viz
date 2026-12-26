@@ -50,12 +50,12 @@ const injected = new Set();
  */
 export function ensureStyles(id, css) {
   if (typeof document === "undefined" || injected.has(id)) return;
-  if (document.querySelector(`style[data-lc-style="${id}"]`)) {
+  if (document.querySelector(`style[data-cc-style="${id}"]`)) {
     injected.add(id);
     return;
   }
   const style = document.createElement("style");
-  style.dataset.lcStyle = id;
+  style.dataset.ccStyle = id;
   if (styleNonce) style.setAttribute("nonce", styleNonce);
   style.textContent = css;
   document.head.append(style);

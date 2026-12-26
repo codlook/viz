@@ -21,8 +21,8 @@ test("themes resolve with inheritance and produce CSS variables", () => {
   const d = resolveTheme({ mode: "dark", colors: { primary: "#0f0" } });
   assert.equal(d.colors?.background, getTheme("dark")?.colors?.background);
   const vars = themeToCssVars(resolveTheme("light"));
-  assert.equal(vars["--lc-color-primary"], "#2563eb");
-  assert.equal(vars["--lc-chart-palette-0"], "#2563eb");
-  assert.ok(vars["--lc-font-font-family"].includes("system-ui"));
+  assert.equal(vars["--cc-color-primary"], "#2563eb");
+  assert.equal(vars["--cc-chart-palette-0"], "#2563eb");
+  assert.ok(vars["--cc-font-font-family"].includes("system-ui"));
   assert.throws(() => resolveTheme("nope"), "Unknown theme");
 });

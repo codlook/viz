@@ -107,7 +107,7 @@ test("formatCell formats money, blanks zero, applies sign and style rules", () =
   const c0b = formatCell(cols[0], rows[2]);
   assert.equal(c0b.text, "₺250,50");
   const c1 = formatCell(cols[1], rows[2]);
-  assert.ok(c1.classes.includes("lc-negative"));
+  assert.ok(c1.classes.includes("cc-negative"));
   assert.ok(c1.classes.includes("warn"));
   assert.equal(c1.style.background, "#fee");
   assert.equal(formatCell(cols[1], rows[0]).classes.includes("warn"), false);

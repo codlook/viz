@@ -16,7 +16,7 @@ import {
   pageParams,
   queryFromScope,
 } from "../../src/datasource/paging.js";
-import { LookChartError } from "../../src/core/errors.js";
+import { CodlookChartError } from "../../src/core/errors.js";
 
 /** @param {unknown} body @param {ResponseInit & { url?: string }} [init] */
 const json = (body, init = {}) =>
@@ -140,7 +140,7 @@ test("fetchWithPolicy: retries retryable statuses with back-off, honours Retry-A
       sleep: noSleep,
     })
   );
-  assert.ok(err instanceof LookChartError && err.code === "DATASOURCE_FAILED");
+  assert.ok(err instanceof CodlookChartError && err.code === "DATASOURCE_FAILED");
   assert.equal(/** @type {any} */ (err).details.status, 500);
   assert.equal(fail.calls.length, 2);
 });

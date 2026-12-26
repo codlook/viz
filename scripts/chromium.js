@@ -1,9 +1,9 @@
 // Shared helpers for the scripts that drive a headless Chromium-based browser
 // (browser-test.js, screenshots.js): discovery and the launch flags that make runs repeatable.
-// LOOKCHART_BROWSER=/path/to/chrome overrides discovery.
+// CODLOOK_CHART_BROWSER=/path/to/chrome overrides discovery.
 
 const CANDIDATES = [
-  Deno.env.get("LOOKCHART_BROWSER"),
+  Deno.env.get("CODLOOK_CHART_BROWSER"),
   "google-chrome",
   "google-chrome-stable",
   "chromium",

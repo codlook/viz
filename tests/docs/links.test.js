@@ -2,7 +2,7 @@
 // point at a file that exists. Links in markdown are resolved the way the portal resolves them:
 // relative to the source file (docs/guides/examples.md → ../../examples/charts.html).
 import { assert, test } from "../harness.js";
-import { PAGES } from "../../docs/assets/pages.js";
+import { PAGES, sourceFor } from "../../docs/assets/pages.js";
 
 const ROOT = new URL("../../", import.meta.url);
 const DOCS = new URL("docs/", ROOT);
@@ -17,6 +17,7 @@ const EXTRA = [
   "RELEASE-NOTES.md",
   "CHANGELOG.md",
   "LICENSE-AUDIT.md",
+  "reports/COMPARISON.md",
   "index.html",
   "examples/index.html",
   "benchmarks/index.html",
@@ -50,7 +51,10 @@ test("docs: every relative link in pages, root markdown and entry pages resolves
   const ids = new Set(PAGES.map((p) => p.id));
   /** @type {URL[]} */
   const files = [];
-  for (const p of PAGES) files.push(new URL(p.source, DOCS));
+  for (const p of PAGES) {
+    files.push(new URL(p.source, DOCS));
+    if (p.source.startsWith("guides/")) files.push(new URL(sourceFor(p, "en"), DOCS));
+  }
   for (const f of EXTRA) files.push(new URL(f, ROOT));
   /** @type {string[]} */
   const broken = [];

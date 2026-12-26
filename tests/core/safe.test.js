@@ -7,7 +7,7 @@ import {
   safeGet,
   splitPath,
 } from "../../src/core/safe.js";
-import { LookChartError } from "../../src/core/errors.js";
+import { CodlookChartError } from "../../src/core/errors.js";
 
 test("isSafeKey rejects prototype keys", () => {
   assert.equal(isSafeKey("__proto__"), false);
@@ -19,10 +19,10 @@ test("isSafeKey rejects prototype keys", () => {
 test("assertNoPollution throws with path", () => {
   const err = assert.throws(
     () => assertNoPollution(JSON.parse('{"a":{"__proto__":{"x":1}}}')),
-    LookChartError,
+    CodlookChartError,
   );
-  assert.equal(/** @type {LookChartError} */ (err).code, "UNSAFE_KEY");
-  assert.equal(/** @type {LookChartError} */ (err).path, "$.a.__proto__");
+  assert.equal(/** @type {CodlookChartError} */ (err).code, "UNSAFE_KEY");
+  assert.equal(/** @type {CodlookChartError} */ (err).path, "$.a.__proto__");
   assertNoPollution({ a: [{ b: 1 }], c: "constructor" }); // values are fine, only keys matter
 });
 

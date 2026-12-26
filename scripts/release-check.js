@@ -98,10 +98,10 @@ if (await exists("dist/integrity.json")) {
     if (t) check(await exists(t), `types for "${key}" → ${t}`);
   }
   check(await exists("dist/types/specs.d.ts"), "spec types generated from the JSON schemas");
-  check(await exists("dist/lookchart/esm/index.js"), "dist/lookchart/esm/index.js built");
+  check(await exists("dist/codlook-chart/esm/index.js"), "dist/codlook-chart/esm/index.js built");
   check(
-    await exists("dist/lookchart/bundle/lookchart.min.js"),
-    "dist/lookchart/bundle/lookchart.min.js built",
+    await exists("dist/codlook-chart/bundle/codlook-chart.min.js"),
+    "dist/codlook-chart/bundle/codlook-chart.min.js built",
   );
 } else {
   console.log("note dist/ not built; run `deno task build` to check the distributable too");

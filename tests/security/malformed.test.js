@@ -1,7 +1,7 @@
-// Security: malformed or hostile JSON specs fail with LookChartError, never with a crash or a
+// Security: malformed or hostile JSON specs fail with CodlookChartError, never with a crash or a
 // partially applied spec.
 import { assert, test } from "../harness.js";
-import { ErrorCodes, LookChartError, prepareSpecSync, validate } from "../../src/index.js";
+import { CodlookChartError, ErrorCodes, prepareSpecSync, validate } from "../../src/index.js";
 import { BASE_SCHEMA } from "../../src/index.js";
 
 /** @param {unknown} spec @param {string} what */
@@ -9,7 +9,7 @@ function rejects(spec, what) {
   try {
     prepareSpecSync(/** @type {any} */ (spec));
   } catch (err) {
-    assert.ok(err instanceof LookChartError, `${what}: ${String(err)}`);
+    assert.ok(err instanceof CodlookChartError, `${what}: ${String(err)}`);
     return /** @type {any} */ (err).code;
   }
   throw new Error(`${what}: accepted`);
@@ -77,7 +77,7 @@ test("security: deeply nested JSON does not overflow the validator", () => {
   try {
     prepareSpecSync(spec);
   } catch (err) {
-    assert.ok(err instanceof LookChartError || err instanceof RangeError, String(err));
+    assert.ok(err instanceof CodlookChartError || err instanceof RangeError, String(err));
   }
   assert.ok(performance.now() - start < 3000, "handled in bounded time");
   // Wide specs are fine.

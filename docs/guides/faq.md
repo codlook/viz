@@ -9,7 +9,7 @@ görevleri (test, lint, tip denetimi) içindir ve kütüphaneyi kullananlar içi
 
 ### Lisans nedir? Ticari projede kullanabilir miyim?
 
-LookChart MIT lisanslıdır. Bağımlılıkları da izin verici lisanslıdır: ECharts (Apache-2.0), Leaflet
+Codlook Chart MIT lisanslıdır. Bağımlılıkları da izin verici lisanslıdır: ECharts (Apache-2.0), Leaflet
 (BSD-2-Clause), Leaflet.markercluster, decimal.js, ExcelJS, pdfmake (MIT), Türkiye GeoJSON
 (Apache-2.0). Tam liste [Kurulum](#/installation) sayfasında ve `LICENSE-AUDIT.md` dosyasındadır.
 Ticari lisanslı bağımlılık yoktur.

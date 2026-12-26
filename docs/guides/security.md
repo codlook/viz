@@ -1,10 +1,10 @@
 # Güvenlik
 
-LookChart, güvenilmeyen veri ve kısmen güvenilen JSON tanımlarıyla çalışmak üzere tasarlandı. Bu
+Codlook Chart, güvenilmeyen veri ve kısmen güvenilen JSON tanımlarıyla çalışmak üzere tasarlandı. Bu
 sayfa tehdit modelini, savunmaları ve entegrasyon sırasında sizin sorumluluğunuzda kalan noktaları
 anlatır. Aşağıdaki politika deponun `SECURITY.md` dosyasından doğrudan yüklenir.
 
-```lc-include ../../SECURITY.md
+```cc-include ../../SECURITY.md
 ```
 
 ## Savunmalar ayrıntılı

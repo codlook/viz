@@ -1,7 +1,7 @@
 // Foreign-exchange helpers: conversion, cross rates and exchange-rate differences (kur farkı)
 // on open receivables/payables between booking and settlement.
 
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 import { Decimal, round, toDecimal } from "./decimal.js";
 
 /** @typedef {import("./decimal.js").Dec} Dec */
@@ -14,7 +14,7 @@ import { Decimal, round, toDecimal } from "./decimal.js";
 function positiveRate(v, name) {
   const d = toDecimal(v);
   if (d === null || d.lte(0)) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, `${name} must be a positive rate`, {
+    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `${name} must be a positive rate`, {
       details: { value: v },
     });
   }
@@ -79,7 +79,7 @@ export function convertCross(amount, fromRate, toRate, opts = {}) {
 export function fxDifference(input, opts = {}) {
   const amount = toDecimal(input.amount);
   if (amount === null) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, "fxDifference() needs an amount");
+    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "fxDifference() needs an amount");
   }
   const bookingValue = /** @type {Dec} */ (convert(amount, input.bookingRate, opts));
   const settlementValue = /** @type {Dec} */ (convert(amount, input.settlementRate, opts));

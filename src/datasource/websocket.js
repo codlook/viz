@@ -3,7 +3,7 @@
 // message to rows, merges them (append / replace / upsert), batches updates and reconnects
 // with exponential back-off. The WebSocket class is injectable through render options.
 
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 import { getPath, isPlainObject, safeGet } from "../core/safe.js";
 import { applyMapping } from "./http.js";
 
@@ -46,7 +46,7 @@ export const schema = {
 export function socketUrl(url, base) {
   const raw = String(url ?? "").trim();
   if (/^(javascript|vbscript|file|data|blob):/i.test(raw)) {
-    throw new LookChartError(ErrorCodes.UNSAFE_URL, `URL not allowed: ${raw}`, {
+    throw new CodlookChartError(ErrorCodes.UNSAFE_URL, `URL not allowed: ${raw}`, {
       path: "$.datasource.url",
     });
   }
@@ -58,14 +58,14 @@ export function socketUrl(url, base) {
   try {
     u = new URL(raw, base ?? pageHref);
   } catch {
-    throw new LookChartError(ErrorCodes.DATASOURCE_FAILED, `Invalid websocket URL "${raw}"`, {
+    throw new CodlookChartError(ErrorCodes.DATASOURCE_FAILED, `Invalid websocket URL "${raw}"`, {
       path: "$.datasource.url",
     });
   }
   if (u.protocol === "http:") u.protocol = "ws:";
   else if (u.protocol === "https:") u.protocol = "wss:";
   if (u.protocol !== "ws:" && u.protocol !== "wss:") {
-    throw new LookChartError(ErrorCodes.UNSAFE_URL, `URL not allowed: ${u.href}`, {
+    throw new CodlookChartError(ErrorCodes.UNSAFE_URL, `URL not allowed: ${u.href}`, {
       path: "$.datasource.url",
     });
   }
@@ -115,7 +115,7 @@ export function messageRows(data, spec, scope) {
     try {
       payload = JSON.parse(data);
     } catch {
-      throw new LookChartError(
+      throw new CodlookChartError(
         ErrorCodes.DATASOURCE_FAILED,
         "WebSocket message is not valid JSON",
         {
@@ -166,7 +166,7 @@ export function subscribeWebsocket({ spec, scope, ctx }, onData, onError) {
   const options = ctx?.options ?? {};
   const WS = /** @type {typeof WebSocket|undefined} */ (options.webSocket ?? globalThis.WebSocket);
   if (typeof WS !== "function") {
-    throw new LookChartError(ErrorCodes.DATASOURCE_FAILED, "WebSocket is not available");
+    throw new CodlookChartError(ErrorCodes.DATASOURCE_FAILED, "WebSocket is not available");
   }
   const url = socketUrl(
     String(spec.url),
@@ -238,7 +238,7 @@ export function subscribeWebsocket({ spec, scope, ctx }, onData, onError) {
     });
     ws.addEventListener("error", () => {
       onError(
-        new LookChartError(ErrorCodes.DATASOURCE_FAILED, `WebSocket error: ${url}`, {
+        new CodlookChartError(ErrorCodes.DATASOURCE_FAILED, `WebSocket error: ${url}`, {
           details: { url },
         }),
       );

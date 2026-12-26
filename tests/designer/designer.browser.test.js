@@ -70,11 +70,11 @@ test.browser("designer: report canvas, palette click, property edits, undo/redo,
   await h.ready;
   await tick(80);
   const inst = /** @type {any} */ (h.instance);
-  assert.ok(el.classList.contains("lc-designer"), "designer root");
+  assert.ok(el.classList.contains("cc-designer"), "designer root");
   assert.equal(el.querySelectorAll(".lcd-block").length, 5, "one block per node (nested included)");
   assert.ok(el.querySelectorAll(".lcd-item").length >= 10, "palette has entries");
   assert.ok(
-    el.querySelector('.lcd-block[data-path=\'["components",1,"components",1]\'] .lc-chart'),
+    el.querySelector('.lcd-block[data-path=\'["components",1,"components",1]\'] .cc-chart'),
     "chart leaf rendered through render()",
   );
   // palette click → appended to root
@@ -255,15 +255,15 @@ test.browser("designer: dashboard canvas, layout sync, JSON mode, templates and 
   await h.ready;
   await tick(120);
   const inst = /** @type {any} */ (h.instance);
-  assert.ok(el.querySelector(".lcd-dash-target.lc-dashboard"), "dashboard rendered on canvas");
-  assert.equal(el.querySelectorAll(".lcd-dash-target .lc-widget").length, 2);
+  assert.ok(el.querySelector(".lcd-dash-target.cc-dashboard"), "dashboard rendered on canvas");
+  assert.equal(el.querySelectorAll(".lcd-dash-target .cc-widget").length, 2);
   assert.ok(
-    el.querySelector(".lcd-dash-target .lc-widget-handle:not([hidden])"),
+    el.querySelector(".lcd-dash-target .cc-widget-handle:not([hidden])"),
     "dashboard is in edit mode",
   );
   // selecting a widget through the canvas
   const widgetEl = /** @type {HTMLElement} */ (el.querySelector(
-    '.lcd-dash-target [data-widget="b"] .lc-widget-head',
+    '.lcd-dash-target [data-widget="b"] .cc-widget-head',
   ));
   pointer(widgetEl, "pointerdown", 0, 0);
   await tick();
@@ -288,7 +288,7 @@ test.browser("designer: dashboard canvas, layout sync, JSON mode, templates and 
     "widget component edited via its own path",
   );
   // layout event from the dashboard writes positions back without re-render
-  const target = el.querySelector(".lcd-dash-target.lc-dashboard");
+  const target = el.querySelector(".lcd-dash-target.cc-dashboard");
   inst.dashHandle.ctx.events.emit("layout", {
     layout: [{ id: "a", x: 6, y: 0, w: 3, h: 2 }, { id: "b", x: 0, y: 0, w: 4, h: 3 }],
     reason: "move",
@@ -296,7 +296,7 @@ test.browser("designer: dashboard canvas, layout sync, JSON mode, templates and 
   await tick();
   assert.equal(inst.getDocument().widgets[0].x, 6);
   assert.equal(
-    el.querySelector(".lcd-dash-target.lc-dashboard"),
+    el.querySelector(".lcd-dash-target.cc-dashboard"),
     target,
     "canvas kept across layout sync",
   );
@@ -310,7 +310,7 @@ test.browser("designer: dashboard canvas, layout sync, JSON mode, templates and 
   assert.equal(w.component.type, "table");
   assert.deepEqual([w.w, w.h], [12, 6]);
   assert.equal(w.component.columns.length, 5, "columns generated from sample fields");
-  assert.equal(el.querySelectorAll(".lcd-dash-target .lc-widget").length, 3);
+  assert.equal(el.querySelectorAll(".lcd-dash-target .cc-widget").length, 3);
   // JSON mode
   inst.setMode("json");
   const ta = /** @type {HTMLTextAreaElement} */ (el.querySelector('textarea[data-role="json"]'));
@@ -335,9 +335,9 @@ test.browser("designer: dashboard canvas, layout sync, JSON mode, templates and 
   ta.value = JSON.stringify(parsed);
   inst.setMode("preview");
   await tick(120);
-  assert.ok(el.querySelector(".lcd-preview.lc-dashboard"));
+  assert.ok(el.querySelector(".lcd-preview.cc-dashboard"));
   assert.equal(
-    el.querySelector(".lcd-preview .lc-widget-handle:not([hidden])"),
+    el.querySelector(".lcd-preview .cc-widget-handle:not([hidden])"),
     null,
     "preview is not editable",
   );
@@ -349,13 +349,13 @@ test.browser("designer: dashboard canvas, layout sync, JSON mode, templates and 
   const doc = inst.getDocument();
   assert.equal(doc.widgets.length, 7);
   assert.equal(doc.widgets[0].component.field, "tutar");
-  assert.equal(el.querySelectorAll(".lcd-dash-target .lc-widget").length, 7);
+  assert.equal(el.querySelectorAll(".lcd-dash-target .cc-widget").length, 7);
   h.destroy();
   el.remove();
 });
 
 test.browser("designer: filter builder, column editor, datasource picker, storage persistence", async () => {
-  localStorage.removeItem("lookchart:designer:test-doc");
+  localStorage.removeItem("codlook-chart:designer:test-doc");
   const el = host();
   const h = render(el, {
     type: "designer",
@@ -394,7 +394,7 @@ test.browser("designer: filter builder, column editor, datasource picker, storag
   table = inst.getDocument().components[2];
   assert.deepEqual(table.filters, { field: "tutar", op: "gte", value: 250 });
   const rows =
-    el.querySelectorAll(".lcd-block[data-path='[\"components\",2]'] table.lc-grid tbody tr").length;
+    el.querySelectorAll(".lcd-block[data-path='[\"components\",2]'] table.cc-grid tbody tr").length;
   assert.equal(rows, 3, "canvas table reflects the filter");
   // sort builder
   /** @type {HTMLElement} */ (el.querySelector('.lcd-props [data-action="add-sort"]')).click();
@@ -438,7 +438,7 @@ test.browser("designer: filter builder, column editor, datasource picker, storag
   await tick(80);
   assert.equal(inst.getDocument().data.length, 2);
   // storage: a new designer on the same key restores the draft
-  const saved = JSON.parse(localStorage.getItem("lookchart:designer:test-doc") ?? "{}");
+  const saved = JSON.parse(localStorage.getItem("codlook-chart:designer:test-doc") ?? "{}");
   assert.equal(saved.document.components[2].columns[0].header, "Bölge");
   h.destroy();
   const el2 = host();
@@ -461,8 +461,9 @@ test.browser("designer: filter builder, column editor, datasource picker, storag
     "reset returns to the initial document",
   );
   assert.equal(
-    localStorage.getItem("lookchart:designer:test-doc") === null ||
-      JSON.parse(localStorage.getItem("lookchart:designer:test-doc") ?? "{}").document.components[2]
+    localStorage.getItem("codlook-chart:designer:test-doc") === null ||
+      JSON.parse(localStorage.getItem("codlook-chart:designer:test-doc") ?? "{}").document
+          .components[2]
           .columns.length === 2,
     true,
   );
@@ -481,5 +482,5 @@ test.browser("designer: filter builder, column editor, datasource picker, storag
   h2.destroy();
   el.remove();
   el2.remove();
-  localStorage.removeItem("lookchart:designer:test-doc");
+  localStorage.removeItem("codlook-chart:designer:test-doc");
 });

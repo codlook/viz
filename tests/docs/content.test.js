@@ -1,10 +1,10 @@
 // Content checks for the developer portal: every manifest page exists, every internal link
 // resolves, every JSON example (including nested components) passes the real schemas, every
-// `lc-schema` fence names a real type, and every playground preset renders-validates. This is
+// `cc-schema` fence names a real type, and every playground preset renders-validates. This is
 // what keeps the docs from showing features the library does not have.
 import { assert, test } from "../harness.js";
 import { parseMarkdown } from "../../docs/assets/markdown.js";
-import { pageById, PAGES } from "../../docs/assets/pages.js";
+import { pageById, PAGES, sourceFor } from "../../docs/assets/pages.js";
 import { PRESETS } from "../../docs/assets/presets.js";
 import { GALLERY_SAMPLES, schemaFor, schemaRows } from "../../docs/assets/portal.js";
 import {
@@ -128,7 +128,11 @@ async function validateDeep(spec, where, extraKeys = []) {
 }
 
 test("docs: every manifest page has a source file with a single H1 and no duplicate ids", async () => {
-  assert.equal(PAGES.length, 32, "29 spec pages + playground + release notes + plugins");
+  assert.equal(
+    PAGES.length,
+    33,
+    "29 spec pages + playground + release notes + plugins + frameworks",
+  );
   const ids = new Set(PAGES.map((p) => p.id));
   assert.equal(ids.size, PAGES.length, "unique ids");
   for (const page of PAGES) {
@@ -136,6 +140,33 @@ test("docs: every manifest page has a source file with a single H1 and no duplic
     const { blocks } = parseMarkdown(text);
     const h1 = blocks.filter((b) => b.type === "heading" && b.level === 1);
     assert.equal(h1.length, 1, `${page.id}: exactly one H1 (got ${h1.length})`);
+  }
+});
+
+/** Turkish source plus the English one for every guide page: both must pass the content checks. */
+const SOURCES = PAGES.flatMap((p) =>
+  p.source.startsWith("guides/")
+    ? [{ id: p.id, source: p.source }, { id: `${p.id} (en)`, source: sourceFor(p, "en") }]
+    : [{ id: p.id, source: p.source }]
+);
+
+test("docs: every guide has an English source mirroring the Turkish structure", async () => {
+  const guides = PAGES.filter((p) => p.source.startsWith("guides/"));
+  assert.ok(guides.length >= 28, `${guides.length} guide pages`);
+  for (const page of guides) {
+    const tr = parseMarkdown(await readSource(page.source));
+    const en = parseMarkdown(await readSource(sourceFor(page, "en")));
+    const shape = (/** @type {typeof tr} */ r) =>
+      r.blocks.filter((b) => b.type === "heading" || b.type === "code").map((b) =>
+        b.type === "heading" ? `h${b.level}` : `code:${b.lang} ${b.meta}`.trim()
+      );
+    assert.deepEqual(
+      shape(en),
+      shape(tr),
+      `${page.id}: English headings/code blocks mirror Turkish`,
+    );
+    const h1 = en.headings.find((h) => h.level === 1);
+    assert.ok(h1 && !/[çğışöüÇĞİŞÖÜ]/.test(h1.text), `${page.id}: English H1 (${h1?.text})`);
   }
 });
 
@@ -165,7 +196,7 @@ test("docs: internal links point at known pages and anchors", async () => {
 test("docs: every JSON example validates against the real component schemas", async () => {
   await import("../../src/index.js");
   let checked = 0;
-  for (const page of PAGES) {
+  for (const page of SOURCES) {
     const { blocks } = parseMarkdown(await readSource(page.source));
     for (const b of blocks) {
       if (b.type !== "code" || b.lang !== "json") continue;
@@ -185,19 +216,19 @@ test("docs: every JSON example validates against the real component schemas", as
       checked++;
     }
   }
-  assert.ok(checked >= 40, `validated ${checked} specs`);
+  assert.ok(checked >= 80, `validated ${checked} specs (Turkish and English pages)`);
 });
 
-test("docs: lc-schema fences, presets and gallery samples resolve", async () => {
+test("docs: cc-schema fences, presets and gallery samples resolve", async () => {
   await import("../../src/index.js");
-  for (const page of PAGES) {
+  for (const page of SOURCES) {
     const { blocks } = parseMarkdown(await readSource(page.source));
     for (const b of blocks) {
-      if (b.type === "code" && b.lang === "lc-schema") {
+      if (b.type === "code" && b.lang === "cc-schema") {
         const schema = await schemaFor(b.meta.trim());
         assert.ok(schemaRows(schema).length > 0, `${page.id}: schema ${b.meta} has rows`);
       }
-      if (b.type === "code" && b.lang === "lc-include") {
+      if (b.type === "code" && b.lang === "cc-include") {
         await readSource(new URL(b.meta.trim(), new URL(page.source, DOCS)).href);
       }
     }

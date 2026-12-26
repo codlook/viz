@@ -4,6 +4,36 @@ Bu proje Semantic Versioning kullanır.
 
 ## [Unreleased]
 
+### Changed
+
+- **Proje adı LookChart → Codlook Chart.** npm paketi `codlook-chart`, depo
+  `github.com/codlook/codlook-chart`, dist yolları `dist/codlook-chart/…`, CSS/ID öneki `lc-` →
+  `cc-`, CSS değişkenleri `--cc-*`, `data-cc-*` öznitelikleri, `CodlookChartError`,
+  `CodlookChartSpec`. Yayınlanmış sürüm olmadığı için geçiş adımı yok.
+- Marka: `docs/assets/brand/` altında ikon (raporlama mavisi lacivert → kobalt, büyüme yeşili),
+  açık/koyu logo, sosyal önizleme ve 512 px PNG; favicon'lar ve portal/açılış sayfası markası.
+
+### Added
+
+- Dokümantasyon portalı İngilizce: 28 rehber sayfasının `*.en.md` çevirisi, sağ üstte TR/EN geçişi
+  (tercih hatırlanır, `?lang=en` ile paylaşılabilir), arayüz metinleri ve arama dizini dile göre;
+  İngilizce sürümü olmayan kök belgeler (changelog, yol haritası …) uyarıyla Türkçe gösterilir.
+- `docs/guides/frameworks.md`: React, Vue 3, Svelte 5, Angular, Web Components, Vite/bundler ve SSR
+  (Next.js, Nuxt, SvelteKit) entegrasyon rehberi.
+
+### Fixed
+
+- Görsel regresyon testi `report-basic` rapor tarihini sabitler (`date: "2026-01-15"`); varsayılan
+  "bugün" DOM imzasını her gün değiştiriyor, testi ertesi gün kırıyordu. Baseline'lar yenilendi.
+- Portal kod bloğu, canlı örnek ve not/uyarı (callout) etiketleri seçilen dile göre ("Copy",
+  "Reset", "Open in playground", `> **Note:**`).
+
+### Changed
+
+- README'deki `npm install codlook-chart` satırı: paket henüz npm'de yayınlanmadı; depodan/sürüm
+  arşivinden kurulum anlatılır. Açılış sayfası `dist/integrity.json` bağlantısını `dist/` yoksa
+  gizler.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added
@@ -14,7 +44,7 @@ Bu proje Semantic Versioning kullanır.
   rapor dışa aktarımı hazır. Saf işlem `pivot(rows, spec)` core'dan dışa aktarılır. Designer
   paletinde "Pivot tablo", portal galerisinde örnek, DataGrid rehberinde bölüm.
 - **Şemadan üretilen TypeScript spec tipleri**: `deno task build` artık `dist/types/specs.d.ts`
-  üretir (`ChartSpec`, `TableSpec`, `PivotSpec`, …, `LookChartSpec` birleşimi, `RestDataSourceSpec`
+  üretir (`ChartSpec`, `TableSpec`, `PivotSpec`, …, `CodlookChartSpec` birleşimi, `RestDataSourceSpec`
   …) ve `index.d.ts`'ten dışa aktarır; derleme sırasında tsc ile örnek spec'lere karşı doğrulanır
   (`scripts/types-from-schema.js`).
 - **Eklenti rehberi** (`docs/guides/plugins.md`): özel bileşen, veri kaynağı, ifade fonksiyonu,
@@ -47,8 +77,8 @@ sürümü oluşturur.
 
 ### Added
 
-- PHASE 12: Release – `deno task build` (`dist/lookchart/esm/` minified kod bölmeli ESM,
-  `dist/lookchart/bundle/lookchart.min.js` tek dosya, `dist/vendor/` kopyası, `dist/types/`
+- PHASE 12: Release – `deno task build` (`dist/codlook-chart/esm/` minified kod bölmeli ESM,
+  `dist/codlook-chart/bundle/codlook-chart.min.js` tek dosya, `dist/vendor/` kopyası, `dist/types/`
   JSDoc'tan üretilen TypeScript bildirimleri (tsc, yalnızca derleme zamanı), `dist/integrity.json`
   SRI sha384 + boyutlar); `deno task test:browser` (headless Chromium koşucusu, kendi sunucusunu
   açar, görsel baseline kaydı `--record-visual`); `deno task release:check` (sürüm tutarlılığı,
@@ -99,12 +129,12 @@ sürümü oluşturur.
   `layeredScope` (katmanlı ifade kapsamı), `core/cache.js` (`registerCacheClearer`/`clearCaches`),
   `core/shared.js` (`startShared`/`joinShared`: sinyal başına ayrılan paylaşımlı istek),
   `RenderContext.settle()`.
-- PHASE 10: Documentation – `docs/` geliştirici portalı: derlemesiz, LookChart'ın kendi
+- PHASE 10: Documentation – `docs/` geliştirici portalı: derlemesiz, Codlook Chart'ın kendi
   bileşenleriyle (`el`, `render`, `table`, `stat`, `row`, `html`, `designer`) inşa edilen statik
   site; DOM'suz Markdown ayrıştırıcı ve güvenli DOM üretimi (`innerHTML` yok), hash yönlendirme,
   breadcrumbs, scroll-spy TOC, Türkçe duyarlı arama (Ctrl+K), açık/koyu tema, duyarlı yerleşim, kod
-  kopyalama; canlı JSON örnekleri (`json live`), JSON şemasından anlık API referansı (`lc-schema`),
-  bileşen galerisi (`lc-components`), vendor tablosu, sürüm bilgisi; Playground (ön ayarlar, JSON ⇄
+  kopyalama; canlı JSON örnekleri (`json live`), JSON şemasından anlık API referansı (`cc-schema`),
+  bileşen galerisi (`cc-components`), vendor tablosu, sürüm bilgisi; Playground (ön ayarlar, JSON ⇄
   Designer, paylaşım bağlantısı). 29 sayfa + Playground; Changelog/Roadmap/Katkı/Mimari kök
   dosyalardan yüklenir. İçerik testi her JSON örneğini gerçek şemalara karşı (bilinmeyen anahtarlar
   dâhil) doğrular. Kütüphane: `map` modülü DOM'suz ortamda yüklenebilir, kısayol `format` desteği;

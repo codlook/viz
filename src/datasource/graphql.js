@@ -3,7 +3,7 @@
 // Relay-style connection mapping (edges/node/pageInfo), cursor/offset/page pagination and
 // nested data mapping through the shared mapping spec.
 
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 import { getPath, isPlainObject } from "../core/safe.js";
 import {
   applyMapping,
@@ -111,9 +111,13 @@ function defaultMapping(payload, mapping) {
  */
 export async function fetchGraphql({ spec, scope, signal, ctx }) {
   if (typeof spec.url !== "string" || typeof spec.query !== "string") {
-    throw new LookChartError(ErrorCodes.SCHEMA_INVALID, "graphql datasource needs url and query", {
-      path: "$.datasource",
-    });
+    throw new CodlookChartError(
+      ErrorCodes.SCHEMA_INVALID,
+      "graphql datasource needs url and query",
+      {
+        path: "$.datasource",
+      },
+    );
   }
   const document = spec.query;
   const mutation = isMutation(document);
@@ -181,7 +185,7 @@ export async function fetchGraphql({ spec, scope, signal, ctx }) {
       const msg = errors.map((
         e,
       ) => (isPlainObject(e) && typeof e.message === "string" ? e.message : String(e))).join("; ");
-      throw new LookChartError(ErrorCodes.DATASOURCE_FAILED, `GraphQL error: ${msg}`, {
+      throw new CodlookChartError(ErrorCodes.DATASOURCE_FAILED, `GraphQL error: ${msg}`, {
         details: { errors, url: url.href },
       });
     }

@@ -145,5 +145,5 @@ Designer çıktısında kimlik bilgisi bulunmaz: veri kaynağı formu yalnızca 
 
 ## Şema
 
-```lc-schema designer
+```cc-schema designer
 ```

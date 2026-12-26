@@ -2,12 +2,12 @@
 import { assert, test } from "../harness.js";
 import {
   aggregate,
+  CodlookChartError,
   compute,
   ErrorCodes,
   evalExpression,
   filter,
   group,
-  LookChartError,
   prepareSpecSync,
   runPipeline,
   safeGet,
@@ -44,7 +44,7 @@ test("security: prepareSpecSync rejects forbidden keys at any depth and nothing 
       prepareSpecSync(spec);
     } catch (err) {
       threw = true;
-      assert.ok(err instanceof LookChartError, json);
+      assert.ok(err instanceof CodlookChartError, json);
       assert.ok(
         [ErrorCodes.UNSAFE_KEY, ErrorCodes.SCHEMA_INVALID].includes(/** @type {any} */ (err).code),
         `${json}: ${/** @type {any} */ (err).code}`,

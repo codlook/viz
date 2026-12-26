@@ -3,7 +3,7 @@
 
 import { Emitter } from "./events.js";
 import { joinShared, startShared } from "./shared.js";
-import { ErrorCodes, LookChartError, toLookChartError } from "./errors.js";
+import { CodlookChartError, ErrorCodes, toCodlookChartError } from "./errors.js";
 import { interpolateDeep } from "./expression/evaluator.js";
 import { DEFAULT_LOCALE } from "./format.js";
 import { resolveDataSource } from "./registry.js";
@@ -18,7 +18,7 @@ import { validate } from "./schema.js";
  * @property {string|ThemeSpec} [theme]
  * @property {string} [locale]
  * @property {boolean} [strict] Rethrow component runtime errors instead of only rendering them. Default false.
- * @property {(err: LookChartError) => void} [onError]
+ * @property {(err: CodlookChartError) => void} [onError]
  * @property {import("../datasource/http.js").AuthProvider} [auth] Credentials for rest/graphql sources: a function returning headers, a `{ type: "bearer"|"apiKey"|"basic"|"custom", ... }` object, or a map of named providers (tokens never live in the spec).
  * @property {typeof fetch} [fetch] Custom fetch implementation.
  * @property {typeof WebSocket} [webSocket] Custom WebSocket implementation (tests, custom transports).
@@ -98,7 +98,7 @@ export class RenderContext {
       const name = typeof ds === "string" ? ds : /** @type {string} */ (ds.ref);
       const named = this.namedSources.get(name);
       if (!named) {
-        throw new LookChartError(
+        throw new CodlookChartError(
           ErrorCodes.UNKNOWN_DATASOURCE,
           `Unknown datasource ref "${name}"`,
           {
@@ -109,7 +109,7 @@ export class RenderContext {
       return { name, source: named };
     }
     if (isPlainObject(ds)) return { name: null, source: ds };
-    throw new LookChartError(
+    throw new CodlookChartError(
       ErrorCodes.SCHEMA_INVALID,
       "datasource must be an object or a ref string",
       {
@@ -243,7 +243,7 @@ export class RenderContext {
     if (adapter.schema) {
       const errors = validate(adapter.schema, interpolated);
       if (errors.length) {
-        throw new LookChartError(
+        throw new CodlookChartError(
           ErrorCodes.SCHEMA_INVALID,
           `Invalid ${type} datasource: ${errors[0].path}: ${errors[0].message}`,
           {
@@ -257,7 +257,7 @@ export class RenderContext {
       return await adapter.fetch({ spec: interpolated, scope, signal, ctx: this });
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") throw err; // caller cancelled
-      throw toLookChartError(err, ErrorCodes.DATASOURCE_FAILED, "$.datasource");
+      throw toCodlookChartError(err, ErrorCodes.DATASOURCE_FAILED, "$.datasource");
     }
   }
 
@@ -267,14 +267,14 @@ export class RenderContext {
    * @param {string} [path]
    */
   reportError(err, path) {
-    const lcErr = toLookChartError(err, ErrorCodes.COMPONENT_FAILED, path);
-    this.options.onError?.(lcErr);
-    const handled = this.events.emit("error", lcErr);
+    const ccErr = toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, path);
+    this.options.onError?.(ccErr);
+    const handled = this.events.emit("error", ccErr);
     if (this.options.strict || (!handled && !this.options.onError)) {
-      if (this.options.strict) throw lcErr;
-      console.error(lcErr);
+      if (this.options.strict) throw ccErr;
+      console.error(ccErr);
     }
-    return lcErr;
+    return ccErr;
   }
 
   destroy() {

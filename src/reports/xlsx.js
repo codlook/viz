@@ -2,7 +2,7 @@
 // (sheets, typed cells, number formats, outline levels, SUBTOTAL formulas) that is unit tested
 // under Deno; `renderXlsx` writes it with the vendored ExcelJS build.
 
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 import { isDecimalLike, toDate } from "../core/format.js";
 import { loadVendorScript } from "../core/vendor.js";
 import { collectTables } from "./model.js";
@@ -186,8 +186,8 @@ function buildSheet(t, name, model) {
           const colLetter = columnLetter(ci + 1);
           out.formula = `SUBTOTAL(9,${colLetter}${start}:${colLetter}${excelRow - 1})`;
         }
-        if (cell.classes?.includes("lc-negative")) out.color = "B91C1C";
-        else if (cell.classes?.includes("lc-positive")) out.color = "15803D";
+        if (cell.classes?.includes("cc-negative")) out.color = "B91C1C";
+        else if (cell.classes?.includes("cc-positive")) out.color = "15803D";
         return out;
       }),
     });
@@ -213,7 +213,7 @@ export function loadExcelJS() {
   if (!excelPromise) {
     excelPromise = loadVendorScript("exceljs/exceljs.min.js").then(() => {
       const x = /** @type {any} */ (globalThis).ExcelJS;
-      if (!x) throw new LookChartError(ErrorCodes.EXPORT_FAILED, "ExcelJS did not load");
+      if (!x) throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, "ExcelJS did not load");
       return x;
     }).catch((err) => {
       excelPromise = null;
@@ -231,7 +231,7 @@ export function loadExcelJS() {
 export async function renderXlsx(wb) {
   const ExcelJS = await loadExcelJS();
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "LookChart";
+  workbook.creator = "Codlook Chart";
   workbook.created = new Date();
   for (const sheet of wb.sheets) {
     const ws = workbook.addWorksheet(sheet.name, {

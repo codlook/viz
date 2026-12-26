@@ -1,8 +1,8 @@
 # Eklentiler
 
-LookChart'ın her genişleme noktası bir kayıt (register) fonksiyonudur; çekirdek bileşenler, veri
+Codlook Chart'ın her genişleme noktası bir kayıt (register) fonksiyonudur; çekirdek bileşenler, veri
 kaynakları ve finans fonksiyonları da aynı kapılardan geçer. Eklenti ayrı bir paket olabilir:
-`lookchart`'ı içe aktarır, kayıt fonksiyonlarını çağırır, başka hiçbir şeye dokunmaz. Spec'ler
+`codlook-chart`'ı içe aktarır, kayıt fonksiyonlarını çağırır, başka hiçbir şeye dokunmaz. Spec'ler
 yalnızca ad taşır; kod asla JSON içinde yer almaz.
 
 | Nokta            | Fonksiyon                             | Ne eklenir                                                 |
@@ -16,7 +16,7 @@ yalnızca ad taşır; kod asla JSON içinde yer almaz.
 | Geçiş            | `registerMigration(fromVersion, fn)`  | Spec sürümü yükseltme adımı                                |
 | Önbellek         | `registerCacheClearer(fn)`            | `clearCaches()` çağrısında temizlenecek kendi önbelleğiniz |
 
-Tüm fonksiyonlar `lookchart` giriş noktasından (`src/index.js`) dışa aktarılır.
+Tüm fonksiyonlar `codlook-chart` giriş noktasından (`src/index.js`) dışa aktarılır.
 
 ## Özel bileşen
 
@@ -25,7 +25,7 @@ taban sınıfta çalışır; alt sınıf `renderContent(result)` içinde `this.b
 `exportModel()` döndürürseniz bileşen raporlarda PDF/Excel/HTML'e de aktarılır.
 
 ```js
-import { Component, el, registerComponent } from "./lookchart/src/index.js";
+import { Component, el, registerComponent } from "./codlook-chart/src/index.js";
 
 class ProgressComponent extends Component {
   static type = "progress";
@@ -36,10 +36,10 @@ class ProgressComponent extends Component {
     const pct = Math.max(0, Math.min(100, (value / max) * 100));
     this.body?.append(
       el("div", {
-        class: "lc-progress",
+        class: "cc-progress",
         attrs: { role: "progressbar", "aria-valuenow": String(pct) },
         children: [
-          el("div", { class: "lc-progress-bar", style: { width: `${pct}%` } }),
+          el("div", { class: "cc-progress-bar", style: { width: `${pct}%` } }),
           el("span", { text: `${pct.toFixed(0)} %` }),
         ],
       }),
@@ -69,7 +69,7 @@ olarak görünür. Bileşen `this.ctx.scope` (filtreler, parametreler), `this.ct
 ## Özel veri kaynağı
 
 ```js
-import { registerDataSource } from "./lookchart/src/index.js";
+import { registerDataSource } from "./codlook-chart/src/index.js";
 
 registerDataSource("indexeddb", {
   schema: { type: "object", required: ["store"], properties: { store: { type: "string" } } },
@@ -92,7 +92,7 @@ seçeneklerinde taşınır; adaptör bunlara `ctx.options` üzerinden ulaşır.
 ## İfade fonksiyonu ve toplayıcı
 
 ```js
-import { registerAggregator, registerFunction } from "./lookchart/src/index.js";
+import { registerAggregator, registerFunction } from "./codlook-chart/src/index.js";
 
 registerFunction("kdvli", (tutar, oran = 20) => (Number(tutar) * (100 + Number(oran))) / 100);
 registerAggregator("medyan", (values) => {
@@ -110,7 +110,7 @@ argümanlarını görür, `this`, `globalThis` ve prototip zinciri erişilemez.
 ## Tema ve geçiş
 
 ```js
-import { lightTheme, registerMigration, registerTheme } from "./lookchart/src/index.js";
+import { lightTheme, registerMigration, registerTheme } from "./codlook-chart/src/index.js";
 
 registerTheme("kurumsal", { ...lightTheme, colors: { ...lightTheme.colors, primary: "#0e7490" } });
 registerMigration(1, (spec) => ({ ...spec, version: 2 })); // spec sürüm 1 → 2 (gelecek sürümler için)
@@ -120,7 +120,7 @@ registerMigration(1, (spec) => ({ ...spec, version: 2 })); // spec sürüm 1 →
 
 - Eklenti kodu `src/` içindeki iç modülleri değil, giriş noktasını içe aktarır; iç yollar sürümler
   arasında değişebilir.
-- Üçüncü parti kütüphaneyi eklenti kendi yükler (`import()`), LookChart'ın `vendor/` dizinine
+- Üçüncü parti kütüphaneyi eklenti kendi yükler (`import()`), Codlook Chart'ın `vendor/` dizinine
   dokunmaz.
 - Güvenlik modeli korunur: HTML üretiyorsanız `sanitizeHtml` ile temizleyin, URL kullanıyorsanız
   `assertRequestUrl` ile şemayı denetleyin.

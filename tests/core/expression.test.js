@@ -9,7 +9,7 @@ import {
   registerFunction,
   tokenize,
 } from "../../src/core/expression/index.js";
-import { LookChartError } from "../../src/core/errors.js";
+import { CodlookChartError } from "../../src/core/errors.js";
 
 test("tokenize handles numbers, strings, identifiers, operators", () => {
   const types = tokenize('a.b >= 1.5e2 && "x\\"y" != null ?? [1]').map((t) => t.type);
@@ -48,11 +48,11 @@ test("parse respects precedence and produces AST", () => {
 });
 
 test("parse rejects unsafe constructs", () => {
-  assert.throws(() => parse("this.x"), LookChartError);
+  assert.throws(() => parse("this.x"), CodlookChartError);
   assert.throws(() => parse("new Foo()"), "Reserved");
   assert.throws(() => parse("a = 1"), "Unexpected");
   assert.throws(() => parse("a +"), "Unexpected end");
-  assert.throws(() => parse("f(1,"), LookChartError);
+  assert.throws(() => parse("f(1,"), CodlookChartError);
 });
 
 test("evaluate reads scope with safe member access", () => {

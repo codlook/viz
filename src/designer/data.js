@@ -3,7 +3,7 @@
 
 import { parseCsv } from "../core/data/csv.js";
 import { isPlainObject, isSafeKey } from "../core/safe.js";
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 
 /** @typedef {"number"|"string"|"date"|"boolean"|"object"} FieldType */
 /** @typedef {{ name: string, type: FieldType, measure: boolean, samples: unknown[] }} FieldInfo */
@@ -90,14 +90,14 @@ export function rowsFromText(text) {
     try {
       parsed = JSON.parse(src);
     } catch (err) {
-      throw new LookChartError(
+      throw new CodlookChartError(
         ErrorCodes.SCHEMA_INVALID,
         `Geçersiz JSON: ${/** @type {Error} */ (err).message}`,
       );
     }
     const rows = Array.isArray(parsed) ? parsed : unwrapRows(parsed);
     if (!rows) {
-      throw new LookChartError(ErrorCodes.SCHEMA_INVALID, "JSON bir satır dizisi içermiyor");
+      throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "JSON bir satır dizisi içermiyor");
     }
     return rows.filter(isPlainObject);
   }

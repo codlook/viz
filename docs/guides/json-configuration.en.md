@@ -1,0 +1,161 @@
+# JSON Configuration
+
+In Codlook Chart everything is a JSON definition. This page explains the **base schema** shared by all
+components, the data pipeline keys, expression templates and validation rules. Component-specific
+keys are listed on the related engine pages and in the [API Reference](#/api-reference).
+
+## Base schema
+
+```cc-schema base
+```
+
+`type` is required and must be a registered component name. If `version` is not given, the current
+spec version is assumed; older versions are upgraded automatically with `migrate()`.
+
+## Data
+
+There are three sources, in order of precedence:
+
+1. `data` – an array of rows.
+2. `datasource` – a single source object (`{ "type": "rest", ... }`) or the name of a source in
+   `datasources`.
+3. The `render(..., { data })` option.
+
+```json fragment
+{
+  "datasources": {
+    "satislar": { "type": "rest", "url": "/api/sales", "mapping": { "items": "data.items" } },
+    "ozet": {
+      "type": "graphql",
+      "url": "/graphql",
+      "query": "{ summary { region total } }",
+      "mapping": { "items": "summary" }
+    }
+  },
+  "datasource": "satislar"
+}
+```
+
+Containers (`row`, `column`, `report`, `dashboard`) share data with their child components; if a
+child component provides its own `data`/`datasource`, it uses that.
+
+## Data pipeline keys
+
+| Key          | Form                                                                                                      | Example                                                |
+| ------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `filters`    | `{ field, op, value }`, `{ and: [...] }`, `{ or: [...] }`, `{ not: {...} }`, `{ expr }` or an array (AND) | `{ "field": "amount", "op": "gte", "value": 1000 }`    |
+| `search`     | `string` or `{ query, fields }`                                                                           | `{ "query": "acme", "fields": ["customer"] }`          |
+| `computed`   | `[{ field, expr }]`                                                                                       | `[{ "field": "net", "expr": "amount - discount" }]`    |
+| `groupBy`    | field name, array of fields or `{ field, as }`                                                            | `["region", "month"]`                                  |
+| `aggregates` | `[{ field, fn, as }]`                                                                                     | `[{ "field": "amount", "fn": "sum", "as": "amount" }]` |
+| `totals`     | `boolean` – compute the `totals.*` scope                                                                  | `true`                                                 |
+| `sort`       | `"field"`, `"-field"`, `"field:desc"`, `{ field, dir }` or an array                                       | `["region", "-amount"]`                                |
+| `page`       | `{ size, index }`                                                                                         | `{ "size": 50, "index": 0 }`                           |
+
+```json live
+{
+  "type": "table",
+  "data": [
+    { "region": "Ege", "customer": "Acme", "amount": 1200, "discount": 100 },
+    { "region": "Ege", "customer": "Beta", "amount": 800, "discount": 0 },
+    { "region": "Marmara", "customer": "Gama", "amount": 2600, "discount": 300 },
+    { "region": "Marmara", "customer": "Delta", "amount": 400, "discount": 50 }
+  ],
+  "filters": {
+    "and": [{ "field": "amount", "op": "gt", "value": 500 }, { "expr": "discount < amount * 0.5" }]
+  },
+  "computed": [{ "field": "net", "expr": "amount - discount" }],
+  "groupBy": "region",
+  "aggregates": [
+    { "field": "net", "fn": "sum", "as": "net" },
+    { "field": "customer", "fn": "countDistinct", "as": "customers" }
+  ],
+  "sort": "-net",
+  "columns": [
+    { "field": "region", "header": "Region" },
+    { "field": "customers", "header": "Customers", "type": "number" },
+    { "field": "net", "header": "Net", "type": "number", "format": "currency" }
+  ]
+}
+```
+
+## Templates and expressions
+
+Text fields support `{{ ifade }}` (expression) templates; fields such as `expr`, `validate`,
+`rowClass` and `visible` take an expression directly.
+
+```json live
+{
+  "type": "text",
+  "data": [{ "amount": 1250.5 }, { "amount": 980 }],
+  "text": "{{ count }} records · total {{ format(sum(rows, 'amount'), 'currency') }} · average {{ format(avg(rows, 'amount'), { 'type': 'number', 'maximumFractionDigits': 1 }) }} · {{ formatDate(today(), 'dd.MM.yyyy') }}"
+}
+```
+
+## Format definitions
+
+`format` can be a short name (`"currency"`, `"percent"`, `"number"`, `"integer"`, `"date"`,
+`"datetime"`, `"time"`, `"text"`, `"boolean"`, `"bytes"`) or an object:
+
+```json fragment
+{
+  "type": "currency",
+  "currency": "TRY",
+  "minimumFractionDigits": 2,
+  "negative": "parentheses",
+  "nullText": "–"
+}
+```
+
+Numeric fields: `precision`, `minimumFractionDigits`/`maximumFractionDigits`, `useGrouping`, `sign`
+(`auto`/`always`/`never`), `negative` (`minus`/`parentheses`), `prefix`/`suffix` and `notation`:
+`"compact"` abbreviates 2,500,000 as "2.5M" in en-US ("2,5 Mn" in tr-TR). Chart value axes show
+compact notation by default; tooltips and labels keep the full format (turn it off with
+`yAxis.format.notation: "standard"`). For dates, use `{ "type": "date", "pattern": "dd.MM.yyyy" }`
+or `dateStyle`/`timeStyle`. The locale is determined by the `render` option `locale` or by `locale`
+in the spec.
+
+## Visibility and style
+
+`visible` can be a boolean or an expression (`"visible": "count > 0"`). `class` adds a class to the
+root element; the `style` object applies CSS properties inline. `title`/`subtitle` are common to all
+components.
+
+## Theme
+
+`theme` can be a theme name (`"light"`, `"dark"` or one added with `registerTheme`) or a partial
+object carrying `extends`:
+
+```json fragment
+{
+  "theme": {
+    "extends": "light",
+    "colors": { "primary": "#0f766e" },
+    "chart": { "palette": ["#0f766e", "#f59e0b"] }
+  }
+}
+```
+
+## Validation and security
+
+- The definition must be a plain object; the keys `__proto__`, `constructor` and `prototype` are
+  rejected at every level (`UNSAFE_KEY`).
+- The base schema and the component schema are validated with a JSON Schema subset: `type`, `enum`,
+  `const`, `required`, `minimum`, `minLength`, `items`, `properties`, `anyOf`. Errors are reported
+  with `$.yol` (path) notation.
+- Unknown keys are not rejected by the schema (for forward compatibility); if you want to catch
+  typos, compare the keys against the schema's `properties` list after `validate`. The content test
+  of this portal does exactly that.
+- Defaults are applied from the schema; only the keys you wrote remain in the exported JSON.
+
+```js
+import { BASE_SCHEMA, prepareSpecSync, validate } from "./src/index.js";
+const problems = validate(BASE_SCHEMA, spec); // [{ path: "$.sort", message: "..." }]
+const prepared = prepareSpecSync(spec); // throws: SCHEMA_INVALID / UNSAFE_KEY
+```
+
+## Version
+
+The `version` field is the spec version (currently `1`). When a new version is released, the
+migrations registered with `registerMigration(from, fn)` are applied in a chain; old definitions
+keep working. Details: [Migration Guide](#/migration-guide).

@@ -6,7 +6,7 @@
 //   --record-visual runs the suite in recording mode and writes tests/visual/baselines.headless.js
 //   --visual-soft   reports visual-regression mismatches as warnings instead of failures (for a
 //                   machine whose fonts/rasterizer differ from the recorded baselines, e.g. CI)
-//   LOOKCHART_BROWSER=/path/to/chrome overrides browser discovery.
+//   CODLOOK_CHART_BROWSER=/path/to/chrome overrides browser discovery.
 
 import { serve } from "./serve.js";
 import { findBrowser, headlessArgs, parseArgs } from "./chromium.js";
@@ -66,14 +66,14 @@ function textOf(html) {
 
 const browser = await findBrowser();
 if (!browser) {
-  console.error("No Chromium-based browser found. Set LOOKCHART_BROWSER=/path/to/chrome.");
+  console.error("No Chromium-based browser found. Set CODLOOK_CHART_BROWSER=/path/to/chrome.");
   Deno.exit(2);
 }
 const server = serve(0);
 const url = `http://127.0.0.1:${server.addr.port}${path}${
   path.includes("?") ? "&" : "?"
 }r=${Date.now()}`;
-const profile = await Deno.makeTempDir({ prefix: "lookchart-browser-" });
+const profile = await Deno.makeTempDir({ prefix: "codlook-chart-browser-" });
 console.log(`browser: ${browser}\nurl: ${url}\nvirtual time budget: ${budget} ms`);
 const started = performance.now();
 const run = await new Deno.Command(browser, {
@@ -90,12 +90,12 @@ await server.shutdown();
 if (!args.keep) await Deno.remove(profile, { recursive: true }).catch(() => {});
 const html = new TextDecoder().decode(run.stdout);
 if (record) {
-  const warn = html.match(/<pre id="lc-visual-warnings"[^>]*>([\s\S]*?)<\/pre>/);
+  const warn = html.match(/<pre id="cc-visual-warnings"[^>]*>([\s\S]*?)<\/pre>/);
   if (warn) {
     const list = JSON.parse(textOf(warn[1]));
     for (const w of list) console.log(`⚠ visual (soft): ${w}`);
   }
-  const m = html.match(/<pre id="lc-visual-signatures"[^>]*>([\s\S]*?)<\/pre>/);
+  const m = html.match(/<pre id="cc-visual-signatures"[^>]*>([\s\S]*?)<\/pre>/);
   if (!m) {
     console.error("recording requested but no signatures found in the page");
     Deno.exit(1);

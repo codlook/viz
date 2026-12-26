@@ -1,6 +1,6 @@
 // Interest, late-payment charges (vade farkı), average due date and installment plans.
 
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 import { toDate } from "../core/format.js";
 import { Decimal, round, toDecimal } from "./decimal.js";
 
@@ -16,7 +16,7 @@ const DAY = 86_400_000;
  */
 function required(v, name) {
   const d = toDecimal(v);
-  if (d === null) throw new LookChartError(ErrorCodes.INVALID_AMOUNT, `${name} is required`);
+  if (d === null) throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `${name} is required`);
   return d;
 }
 
@@ -28,7 +28,7 @@ function required(v, name) {
 export function daysBetween(a, b) {
   const da = toDate(a);
   const db = toDate(b);
-  if (!da || !db) throw new LookChartError(ErrorCodes.INVALID_AMOUNT, "Invalid date");
+  if (!da || !db) throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "Invalid date");
   return Math.round(
     (Date.UTC(db.getFullYear(), db.getMonth(), db.getDate()) -
       Date.UTC(da.getFullYear(), da.getMonth(), da.getDate())) / DAY,
@@ -45,7 +45,7 @@ export function simpleInterest(input, opts = {}) {
   const p = required(input.principal, "principal");
   const r = required(input.annualRate, "annualRate");
   if (!Number.isFinite(input.days) || input.days < 0) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, `Invalid days ${input.days}`);
+    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Invalid days ${input.days}`);
   }
   const basis = input.basis ?? 365;
   return /** @type {Dec} */ (round(p.times(r).div(100).times(input.days).div(basis), opts));
@@ -61,11 +61,11 @@ export function compoundInterest(input, opts = {}) {
   const r = required(input.annualRate, "annualRate");
   const n = input.periodsPerYear ?? 1;
   if (!Number.isFinite(input.years) || input.years < 0 || !Number.isInteger(n) || n < 1) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, "Invalid compounding parameters");
+    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "Invalid compounding parameters");
   }
   const periods = input.years * n;
   if (!Number.isInteger(periods)) {
-    throw new LookChartError(
+    throw new CodlookChartError(
       ErrorCodes.INVALID_AMOUNT,
       "years × periodsPerYear must be an integer",
     );
@@ -85,7 +85,7 @@ export function compoundInterest(input, opts = {}) {
 export function dueDateDifference(input, opts = {}) {
   const a = required(input.amount, "amount");
   if (!Number.isFinite(input.days)) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, `Invalid days ${input.days}`);
+    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Invalid days ${input.days}`);
   }
   const days = Math.max(0, input.days);
   if (input.monthlyRate !== undefined && input.monthlyRate !== null) {
@@ -115,7 +115,7 @@ export function averageDueDate(items) {
   if (!items.length) return null;
   const dates = items.map((it) => {
     const d = toDate(it.dueDate);
-    if (!d) throw new LookChartError(ErrorCodes.INVALID_AMOUNT, "Invalid dueDate");
+    if (!d) throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "Invalid dueDate");
     return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
   });
   const origin = Math.min(...dates);
@@ -143,7 +143,7 @@ export function installments(input, opts = {}) {
   const principal = required(input.amount, "amount");
   const n = input.count;
   if (!Number.isInteger(n) || n < 1) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, `Invalid installment count ${n}`);
+    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Invalid installment count ${n}`);
   }
   const rate = (toDecimal(input.monthlyRate) ?? new Decimal(0)).div(100);
   let payment;

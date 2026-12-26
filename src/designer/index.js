@@ -1,4 +1,4 @@
-// Designer module entry: visual editor whose output is a LookChart spec.
+// Designer module entry: visual editor whose output is a Codlook Chart spec.
 
 import { schema } from "./schema.js";
 import { DesignerComponent } from "./component.js";

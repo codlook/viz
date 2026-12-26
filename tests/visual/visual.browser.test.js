@@ -17,15 +17,15 @@ const W = 32, H = 18;
 const g = /** @type {any} */ (globalThis);
 g.__visualSignatures = g.__visualSignatures ?? {};
 const soft = () => typeof location !== "undefined" && /[?&]visual=soft/.test(location.search);
-/** In soft mode a mismatch is recorded here (and in #lc-visual-warnings) instead of failing. */
+/** In soft mode a mismatch is recorded here (and in #cc-visual-warnings) instead of failing. */
 const warnings = /** @type {string[]} */ ([]);
 /** @param {string} msg */
 function warn(msg) {
   warnings.push(msg);
-  let pre = document.getElementById("lc-visual-warnings");
+  let pre = document.getElementById("cc-visual-warnings");
   if (!pre) {
     pre = document.createElement("pre");
-    pre.id = "lc-visual-warnings";
+    pre.id = "cc-visual-warnings";
     pre.hidden = true;
     document.body.append(pre);
   }
@@ -95,7 +95,7 @@ function snapshot(root) {
     const classes = [...el.classList].filter((c) => !/\d/.test(c)).sort().join(".");
     const attrs = [...el.attributes]
       .filter((a) =>
-        a.name.startsWith("data-") && !/id$/.test(a.name) && !/^data-lc-(uid|key)/.test(a.name)
+        a.name.startsWith("data-") && !/id$/.test(a.name) && !/^data-cc-(uid|key)/.test(a.name)
       )
       .map((a) => `${a.name}=${a.value}`)
       .sort()
@@ -137,10 +137,10 @@ function compare(name, actual) {
   if (actual.kind === "dom") g.__visualSnapshots[name] = actual.lines;
   if (recording()) {
     // Expose the signatures in the DOM too, so a headless runner (--dump-dom) can collect them.
-    let pre = document.getElementById("lc-visual-signatures");
+    let pre = document.getElementById("cc-visual-signatures");
     if (!pre) {
       pre = document.createElement("pre");
-      pre.id = "lc-visual-signatures";
+      pre.id = "cc-visual-signatures";
       pre.hidden = true;
       document.body.append(pre);
     }
@@ -160,6 +160,14 @@ function compare(name, actual) {
     if (!ok && soft()) warn(msg);
     else assert.ok(ok, msg);
   } else if (actual.kind === "dom" && stored?.kind === "dom") {
+    if (actual.nodes !== stored.nodes || actual.hash !== stored.hash) {
+      // Keep the signature lines in the DOM so a headless runner (--dump-dom) can show them.
+      const pre = document.createElement("pre");
+      pre.id = `cc-visual-dom-${name}`;
+      pre.hidden = true;
+      pre.textContent = actual.lines.join("\n");
+      document.body.append(pre);
+    }
     assert.equal(actual.nodes, stored.nodes, `${name}: node count changed`);
     assert.equal(
       actual.hash,
@@ -264,8 +272,9 @@ test.browser("visual: table, dashboard and report DOM structures match their bas
       type: "report",
       title: "Görsel Test",
       subtitle: "Alt başlık",
-      company: { name: "LookChart" },
+      company: { name: "Codlook Chart" },
       period: { label: "2026" },
+      date: "2026-01-15", // pinned: the default (today) would change the DOM signature daily
       showToolbar: false,
       data: rows,
       components: [{ type: "text", text: "Toplam {{ count }} kayıt", sectionTitle: "Özet" }, {

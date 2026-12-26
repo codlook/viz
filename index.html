@@ -3,11 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LookChart – JSON ile çalışan, tarayıcı-native raporlama ve BI motoru</title>
+    <title>Codlook Chart – JSON ile çalışan, tarayıcı-native raporlama ve BI motoru</title>
     <meta name="description"
       content="Açık kaynak (MIT) raporlama, iş zekâsı ve görselleştirme motoru: grafik, tablo, harita, finans, rapor ve dashboard bileşenlerini JSON ile tanımlayın; derleme adımı yok." />
-    <link rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%232563eb%27/%3E%3Cpath d=%27M3 11l3-4 3 2 4-5%27 stroke=%27%23fff%27 stroke-width=%271.6%27 fill=%27none%27/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="docs/assets/brand/icon.svg" />
+    <meta property="og:title" content="Codlook Chart" />
+    <meta property="og:description" content="JSON in, dashboards out. Open-source, browser-native reporting & BI engine." />
+    <meta property="og:image" content="docs/assets/brand/social.png" />
     <style>
     :root {
       color-scheme: light;
@@ -51,12 +53,10 @@
       gap: .5rem;
       margin-right: auto;
     }
-    nav .brand span {
-      background: var(--brand);
-      color: #fff;
-      border-radius: .4rem;
-      padding: 0 .4rem;
-      font-size: .85rem;
+    nav .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: .45rem;
     }
     nav a:not(.brand) {
       color: var(--muted);
@@ -103,7 +103,7 @@
       padding: 1rem;
       box-shadow: 0 10px 30px -20px rgba(15,23,42,.4);
     }
-    .demo .lc-root {
+    .demo .cc-root {
       min-height: 280px;
     }
     pre {
@@ -185,7 +185,7 @@
     <header>
       <div class="wrap">
         <nav>
-          <a class="brand" href="./"><span>LC</span> LookChart</a>
+          <a class="brand" href="./"><img src="docs/assets/brand/icon.svg" alt="" width="28" height="28" /> Codlook Chart</a>
           <a href="docs/">Belgeler</a>
           <a href="docs/#/quick-start">Hızlı başlangıç</a>
           <a href="examples/">Örnekler</a>
@@ -199,7 +199,7 @@
       <section class="hero">
         <div>
           <h1>JSON yazın, raporunuz tarayıcıda çizilsin.</h1>
-          <p>LookChart; grafik, veri tablosu, harita, finansal hesaplama, basılabilir rapor ve dashboard
+          <p>Codlook Chart; grafik, veri tablosu, harita, finansal hesaplama, basılabilir rapor ve dashboard
             bileşenlerini tek bir JSON tanımıyla çizen açık kaynak (MIT) bir raporlama ve iş zekâsı
             motorudur. Derleme adımı yok, Node.js yok: ES modülleri doğrudan tarayıcıda çalışır.</p>
           <div class="cta">
@@ -242,10 +242,10 @@
 
       <h2>Depoyla gelen sayfalar</h2>
       <ul>
-        <li><a href="docs/">Dokümantasyon portalı</a> – LookChart'ın kendi bileşenleriyle inşa edilir; rehberler, API, şema, playground</li>
+        <li><a href="docs/">Dokümantasyon portalı</a> – Codlook Chart'ın kendi bileşenleriyle inşa edilir; rehberler, API, şema, playground</li>
         <li><a href="tests/">Tarayıcı testleri</a> – birim, entegrasyon, e2e, güvenlik, görsel regresyon</li>
         <li><a href="benchmarks/">Benchmark'lar</a> – ölçümler tarayıcıda koşar, sonuçlar JSON olarak indirilir</li>
-        <li><a href="dist/integrity.json">dist/integrity.json</a> – <code>deno task build</code> çıktısının SRI özetleri (yalnızca derlenmiş sitede)</li>
+        <li id="integrity-item"><a href="dist/integrity.json">dist/integrity.json</a> – <code>deno task build</code> çıktısının SRI özetleri (yalnızca derlenmiş sitede)</li>
       </ul>
     </main>
 
@@ -256,6 +256,10 @@
 
     <script type="module">
     import { render } from "./src/index.js";
+    // dist/ exists only on a built site (GitHub Pages, release archive): hide a link that would 404.
+    fetch("./dist/integrity.json", { method: "HEAD" }).then((r) => {
+      if (!r.ok) document.getElementById("integrity-item")?.remove();
+    }).catch(() => document.getElementById("integrity-item")?.remove());
     const spec = {
       type: "chart",
       chart: "column",

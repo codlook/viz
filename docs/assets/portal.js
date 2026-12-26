@@ -1,4 +1,4 @@
-// LookChart developer portal: hash router, markdown pages, live examples, search, theme. The
+// Codlook Chart developer portal: hash router, markdown pages, live examples, search, theme. The
 // shell (header, sidebar, breadcrumbs, TOC) is plain DOM built with the core `el()` helper; every
 // example, schema table, gallery card and KPI on the pages is rendered by the library itself.
 import {
@@ -15,7 +15,17 @@ import {
 import { el } from "../../src/core/dom.js";
 import { parseMarkdown } from "./markdown.js";
 import { renderBlocks } from "./md-dom.js";
-import { GROUPS, HOME_PAGE, neighbours, pageById, pageForSource, PAGES } from "./pages.js";
+import {
+  GROUPS,
+  hasLanguage,
+  HOME_PAGE,
+  neighbours,
+  pageById,
+  pageForSource,
+  PAGES,
+  pageTitle,
+  sourceFor,
+} from "./pages.js";
 import { buildIndex, search } from "./search.js";
 import { createLive, destroyLiveIn, liveBlocks } from "./live.js";
 import { presetById, PRESETS } from "./presets.js";
@@ -81,14 +91,112 @@ export function decodeSpec(encoded) {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
-const THEME_KEY = "lookchart:docs:theme";
-const HANDOFF_KEY = "lookchart:docs:playground";
+const THEME_KEY = "codlook-chart:docs:theme";
+const LANG_KEY = "codlook-chart:docs:lang";
+
+/** UI strings of the portal shell per language; page content comes from the markdown sources. */
+const UI = {
+  tr: {
+    menu: "Menü",
+    version: "Kütüphane sürümü",
+    search: "Ara…",
+    examples: "Örnekler",
+    theme: "Tema",
+    lightTheme: "Açık tema",
+    darkTheme: "Koyu tema",
+    location: "Konum",
+    pages: "Sayfalar",
+    footer:
+      "Bu site Codlook Chart'ın kendi bileşenleriyle çizilir: her örnek, tablo ve KPI gerçek render() çağrısıdır.",
+    searchPlaceholder: "Belgelerde ara (ör. candlestick, pagination, KDV)",
+    searchHint: "Yazmaya başlayın; ↑ ↓ ile gezin, Enter ile açın, Esc ile kapatın.",
+    docs: "Belgeler",
+    loading: "Yükleniyor…",
+    loadFailed: "Sayfa yüklenemedi",
+    notFound: "Sayfa bulunamadı",
+    noSuchDoc: "” adında bir belge yok. ",
+    backHome: "Girişe dön",
+    prev: "Önceki",
+    next: "Sonraki",
+    onThisPage: "Bu sayfada",
+    indexFailed: "Dizin oluşturulamadı",
+    noResults: (/** @type {string} */ q) => `“${q}” için sonuç yok.`,
+    property: "Özellik",
+    kind: "Tür",
+    defaultValue: "Varsayılan",
+    values: "Değerler",
+    description: "Açıklama",
+    noProperties: "Bu şemanın tanımlı özelliği yok.",
+    pkg: "Paket",
+    pkgVersion: "Sürüm",
+    license: "Lisans",
+    usedBy: "Kullanan modül",
+    libVersion: "Kütüphane sürümü",
+    specVersion: "JSON spec sürümü",
+    componentTypes: "Kayıtlı bileşen türü",
+    themes: "Yerleşik tema",
+    preset: "Hazır örnek",
+    choosePreset: "Hazır örnek seç…",
+    copyLink: "Bağlantıyı kopyala",
+    linkCopied: "Bağlantı kopyalandı",
+    untranslated: "Bu sayfanın İngilizce sürümü yok; Türkçe sürüm gösteriliyor.",
+    switchLang: "English",
+  },
+  en: {
+    menu: "Menu",
+    version: "Library version",
+    search: "Search…",
+    examples: "Examples",
+    theme: "Theme",
+    lightTheme: "Light theme",
+    darkTheme: "Dark theme",
+    location: "Location",
+    pages: "Pages",
+    footer:
+      "This site is drawn with Codlook Chart's own components: every example, table and KPI is a real render() call.",
+    searchPlaceholder: "Search the docs (e.g. candlestick, pagination, VAT)",
+    searchHint: "Start typing; ↑ ↓ to move, Enter to open, Esc to close.",
+    docs: "Docs",
+    loading: "Loading…",
+    loadFailed: "Page failed to load",
+    notFound: "Page not found",
+    noSuchDoc: "” is not a known document. ",
+    backHome: "Back to the introduction",
+    prev: "Previous",
+    next: "Next",
+    onThisPage: "On this page",
+    indexFailed: "Could not build the index",
+    noResults: (/** @type {string} */ q) => `No results for “${q}”.`,
+    property: "Property",
+    kind: "Type",
+    defaultValue: "Default",
+    values: "Values",
+    description: "Description",
+    noProperties: "This schema has no declared properties.",
+    pkg: "Package",
+    pkgVersion: "Version",
+    license: "License",
+    usedBy: "Used by",
+    libVersion: "Library version",
+    specVersion: "JSON spec version",
+    componentTypes: "Registered component types",
+    themes: "Built-in themes",
+    preset: "Preset",
+    choosePreset: "Choose a preset…",
+    copyLink: "Copy link",
+    linkCopied: "Link copied",
+    untranslated: "This page has no English version yet; the Turkish one is shown.",
+    switchLang: "Türkçe",
+  },
+};
+const HANDOFF_KEY = "codlook-chart:docs:playground";
 
 /**
  * @typedef {{
  *   baseUrl: string,
  *   router?: Router,
  *   theme?: string,
+ *   lang?: import("./pages.js").Lang,
  *   setTitle?: boolean,
  *   fetch?: typeof fetch,
  * }} PortalOptions
@@ -117,11 +225,14 @@ export class Portal {
     this.spy = null;
     this.loadToken = 0;
     this.theme = opts.theme ?? this.storedTheme();
+    /** @type {import("./pages.js").Lang} */
+    this.lang = opts.lang ?? this.storedLang();
+    if (opts.setTitle !== false) this.root.ownerDocument.documentElement.lang = this.lang;
     const r = this.root;
     r.classList.add("dp");
     this.menuBtn = el("button", {
       class: "dp-menu",
-      attrs: { type: "button", "aria-label": "Menü" },
+      attrs: { type: "button", "aria-label": this.t("menu") },
       text: "☰",
     });
     this.menuBtn.addEventListener("click", () => r.classList.toggle("dp-side-open"));
@@ -129,11 +240,19 @@ export class Portal {
       class: "dp-brand",
       attrs: { href: `#/${HOME_PAGE}` },
       children: [
-        el("span", { class: "dp-logo", text: "LC" }),
-        el("span", { text: "LookChart" }),
+        el("img", {
+          class: "dp-logo",
+          attrs: {
+            src: new URL("assets/brand/icon.svg", this.baseUrl).href,
+            alt: "",
+            width: "28",
+            height: "28",
+          },
+        }),
+        el("span", { text: "Codlook Chart" }),
         el("span", {
           class: "dp-version",
-          attrs: { title: "Kütüphane sürümü" },
+          attrs: { title: this.t("version") },
           text: `v${VERSION}`,
         }),
       ],
@@ -141,58 +260,62 @@ export class Portal {
     this.searchBtn = el("button", {
       class: "dp-search-btn",
       attrs: { type: "button" },
-      children: [el("span", { text: "Ara…" }), el("kbd", { text: "Ctrl K" })],
+      children: [el("span", { text: this.t("search") }), el("kbd", { text: "Ctrl K" })],
     });
     this.searchBtn.addEventListener("click", () => this.openSearch());
     const links = el("nav", {
       class: "dp-links",
       children: [
         el("a", { attrs: { href: "#/playground" }, text: "Playground" }),
-        el("a", { attrs: { href: "#/examples" }, text: "Örnekler" }),
+        el("a", { attrs: { href: "#/examples" }, text: this.t("examples") }),
         el("a", { attrs: { href: "#/api-reference" }, text: "API" }),
       ],
     });
     this.themeBtn = el("button", {
       class: "dp-theme",
-      attrs: { type: "button", "aria-label": "Tema" },
+      attrs: { type: "button", "aria-label": this.t("theme") },
     });
+    this.langBtn = el("button", {
+      class: "dp-lang",
+      attrs: { type: "button", lang: this.lang === "tr" ? "en" : "tr" },
+      text: this.t("switchLang"),
+    });
+    this.langBtn.addEventListener("click", () => this.setLang(this.lang === "tr" ? "en" : "tr"));
     this.themeBtn.addEventListener(
       "click",
       () => this.applyTheme(this.theme === "dark" ? "light" : "dark", true),
     );
     const header = el("header", {
       class: "dp-header",
-      children: [this.menuBtn, brand, this.searchBtn, links, this.themeBtn],
+      children: [this.menuBtn, brand, this.searchBtn, links, this.langBtn, this.themeBtn],
     });
 
     this.side = el("aside", { class: "dp-side", children: [this.buildNav()] });
-    this.crumbs = el("nav", { class: "dp-crumbs", attrs: { "aria-label": "Konum" } });
+    this.crumbs = el("nav", { class: "dp-crumbs", attrs: { "aria-label": this.t("location") } });
     this.article = el("article", { class: "dp-article" });
-    this.pager = el("nav", { class: "dp-pager", attrs: { "aria-label": "Sayfalar" } });
+    this.pager = el("nav", { class: "dp-pager", attrs: { "aria-label": this.t("pages") } });
     this.main = el("main", { class: "dp-main", children: [this.crumbs, this.article, this.pager] });
     this.toc = el("aside", { class: "dp-toc" });
     const layout = el("div", { class: "dp-layout", children: [this.side, this.main, this.toc] });
+    this.footerNote = el("span", { text: this.t("footer") });
     const footer = el("footer", {
       class: "dp-footer",
       children: [
-        el("span", { text: `LookChart v${VERSION} · Spec v${CURRENT_SPEC_VERSION} · MIT` }),
-        el("span", {
-          text:
-            "Bu site LookChart'ın kendi bileşenleriyle çizilir: her örnek, tablo ve KPI gerçek render() çağrısıdır.",
-        }),
+        el("span", { text: `Codlook Chart v${VERSION} · Spec v${CURRENT_SPEC_VERSION} · MIT` }),
+        this.footerNote,
       ],
     });
     this.searchInput = /** @type {HTMLInputElement} */ (el("input", {
       attrs: {
         type: "search",
-        placeholder: "Belgelerde ara (ör. candlestick, pagination, KDV)",
-        "aria-label": "Ara",
+        placeholder: this.t("searchPlaceholder"),
+        "aria-label": this.t("search"),
       },
     }));
     this.searchResults = el("ul", { class: "dp-results" });
     this.searchHint = el("div", {
       class: "dp-search-hint",
-      text: "Yazmaya başlayın; ↑ ↓ ile gezin, Enter ile açın, Esc ile kapatın.",
+      text: this.t("searchHint"),
     });
     this.dialog = this.buildSearchDialog();
     r.append(header, layout, footer, this.dialog);
@@ -232,21 +355,87 @@ export class Portal {
     return matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
 
+  // ---------------------------------------------------------------- language
+
+  /**
+   * UI string in the current language.
+   * @param {keyof typeof UI.tr} key
+   * @returns {string}
+   */
+  t(key) {
+    const v = UI[this.lang][key];
+    return typeof v === "string" ? v : "";
+  }
+
+  /** Stored preference, else `?lang=` of the page URL, else Turkish. */
+  storedLang() {
+    try {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q === "en" || q === "tr") return q;
+      const stored = localStorage.getItem(LANG_KEY);
+      if (stored === "en" || stored === "tr") return stored;
+    } catch { /* storage unavailable */ }
+    return "tr";
+  }
+
+  /**
+   * Switches the portal language: shell strings, sidebar titles, search index and the current
+   * page are rebuilt; the choice is remembered.
+   * @param {import("./pages.js").Lang} lang
+   */
+  setLang(lang) {
+    if (lang === this.lang) return;
+    this.lang = lang;
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch { /* ignore */ }
+    if (this.opts.setTitle !== false) this.root.ownerDocument.documentElement.lang = lang;
+    this.index = null;
+    this.langBtn.textContent = this.t("switchLang");
+    this.langBtn.setAttribute("lang", lang === "tr" ? "en" : "tr");
+    this.menuBtn.setAttribute("aria-label", this.t("menu"));
+    this.searchBtn.firstElementChild &&
+      (this.searchBtn.firstElementChild.textContent = this.t("search"));
+    this.footerNote.textContent = this.t("footer");
+    this.searchInput.placeholder = this.t("searchPlaceholder");
+    this.searchInput.setAttribute("aria-label", this.t("search"));
+    this.searchHint.textContent = this.t("searchHint");
+    this.crumbs.setAttribute("aria-label", this.t("location"));
+    this.pager.setAttribute("aria-label", this.t("pages"));
+    this.themeBtn.title = this.theme === "dark" ? this.t("lightTheme") : this.t("darkTheme");
+    for (const a of this.root.querySelectorAll(".dp-links a[href='#/examples']")) {
+      a.textContent = this.t("examples");
+    }
+    this.side.replaceChildren(this.buildNav());
+    this.markActive(this.currentPage);
+    this.currentPage = undefined; // force a reload of the page in the new language
+    this.navigate().catch(() => {});
+  }
+
   // ---------------------------------------------------------------- shell
 
   buildNav() {
-    const nav = el("nav", { attrs: { "aria-label": "Belgeler" } });
+    const nav = el("nav", { attrs: { "aria-label": this.t("docs") } });
+    const en = this.lang === "en";
     for (const g of GROUPS) {
       const list = el("ul");
       for (const p of g.pages) {
         list.append(
           el("li", {
-            children: [el("a", { attrs: { href: `#/${p.id}`, "data-page": p.id }, text: p.title })],
+            children: [
+              el("a", {
+                attrs: { href: `#/${p.id}`, "data-page": p.id },
+                text: en ? p.en : p.title,
+              }),
+            ],
           }),
         );
       }
       nav.append(
-        el("section", { class: "dp-group", children: [el("h3", { text: g.title }), list] }),
+        el("section", {
+          class: "dp-group",
+          children: [el("h3", { text: en ? g.en : g.title }), list],
+        }),
       );
     }
     return nav;
@@ -295,7 +484,7 @@ export class Portal {
     applyTheme(this.root, theme);
     this.root.dataset.theme = theme;
     this.themeBtn.textContent = theme === "dark" ? "☀" : "☾";
-    this.themeBtn.title = theme === "dark" ? "Açık tema" : "Koyu tema";
+    this.themeBtn.title = theme === "dark" ? this.t("lightTheme") : this.t("darkTheme");
     if (persist) {
       try {
         localStorage.setItem(THEME_KEY, theme);
@@ -342,15 +531,22 @@ export class Portal {
       this.markActive(page);
       this.renderCrumbs(page);
       this.renderPager(page);
-      if (this.opts.setTitle !== false) document.title = `${page.title} · LookChart Docs`;
-      this.article.replaceChildren(el("p", { class: "dp-loading", text: "Yükleniyor…" }));
+      if (this.opts.setTitle !== false) {
+        document.title = `${pageTitle(page, this.lang)} · Codlook Chart Docs`;
+      }
+      this.article.replaceChildren(el("p", { class: "dp-loading", text: this.t("loading") }));
       try {
-        const markdown = await this.loadSource(page.source);
+        const { markdown, fallback } = await this.loadPage(page);
         if (token !== this.loadToken) return;
         this.clearPage();
         const { blocks, headings } = parseMarkdown(markdown);
         const frag = renderBlocks(blocks, this.renderOptions(page));
         this.article.replaceChildren(frag);
+        if (fallback) {
+          this.article.prepend(
+            el("p", { class: "dp-notice", attrs: { role: "note" }, text: this.t("untranslated") }),
+          );
+        }
         if (page.kind === "playground") this.article.append(this.buildPlayground(route.query));
         this.renderToc(headings);
       } catch (err) {
@@ -359,7 +555,7 @@ export class Portal {
           el("div", {
             class: "dp-error",
             children: [
-              el("h1", { text: "Sayfa yüklenemedi" }),
+              el("h1", { text: this.t("loadFailed") }),
               el("p", { text: String(/** @type {Error} */ (err).message) }),
             ],
           }),
@@ -367,6 +563,25 @@ export class Portal {
       }
     }
     this.scrollTo(route.anchor);
+  }
+
+  /**
+   * Markdown of a page in the current language; pages without a version in that language (root
+   * files, or a guide whose translation is missing) fall back to the Turkish source.
+   * @param {Page} page
+   * @returns {Promise<{ markdown: string, fallback: boolean }>}
+   */
+  async loadPage(page) {
+    if (hasLanguage(page, this.lang)) {
+      try {
+        return { markdown: await this.loadSource(sourceFor(page, this.lang)), fallback: false };
+      } catch (err) {
+        if (this.lang === "tr" || !/^404 /.test(String(/** @type {Error} */ (err).message))) {
+          throw err;
+        }
+      }
+    }
+    return { markdown: await this.loadSource(page.source), fallback: this.lang !== "tr" };
   }
 
   clearPage() {
@@ -396,13 +611,13 @@ export class Portal {
       el("div", {
         class: "dp-notfound",
         children: [
-          el("h1", { text: "Sayfa bulunamadı" }),
+          el("h1", { text: this.t("notFound") }),
           el("p", {
             children: [
               "“",
               el("code", { text: id }),
-              "” adında bir belge yok. ",
-              el("a", { attrs: { href: `#/${HOME_PAGE}` }, text: "Girişe dön" }),
+              this.t("noSuchDoc"),
+              el("a", { attrs: { href: `#/${HOME_PAGE}` }, text: this.t("backHome") }),
             ],
           }),
         ],
@@ -423,11 +638,15 @@ export class Portal {
   /** @param {Page} page */
   renderCrumbs(page) {
     this.crumbs.replaceChildren(
-      el("a", { attrs: { href: `#/${HOME_PAGE}` }, text: "Belgeler" }),
+      el("a", { attrs: { href: `#/${HOME_PAGE}` }, text: this.t("docs") }),
       el("span", { class: "dp-sep", text: "›" }),
-      el("span", { text: page.group }),
+      el("span", { text: this.lang === "en" ? page.groupEn : page.group }),
       el("span", { class: "dp-sep", text: "›" }),
-      el("span", { class: "dp-current", attrs: { "aria-current": "page" }, text: page.title }),
+      el("span", {
+        class: "dp-current",
+        attrs: { "aria-current": "page" },
+        text: pageTitle(page, this.lang),
+      }),
     );
   }
 
@@ -439,14 +658,20 @@ export class Portal {
         ? el("a", {
           class: "dp-prev",
           attrs: { href: `#/${prev.id}` },
-          children: [el("small", { text: "Önceki" }), el("span", { text: prev.title })],
+          children: [
+            el("small", { text: this.t("prev") }),
+            el("span", { text: pageTitle(prev, this.lang) }),
+          ],
         })
         : el("span"),
       next
         ? el("a", {
           class: "dp-next",
           attrs: { href: `#/${next.id}` },
-          children: [el("small", { text: "Sonraki" }), el("span", { text: next.title })],
+          children: [
+            el("small", { text: this.t("next") }),
+            el("span", { text: pageTitle(next, this.lang) }),
+          ],
         })
         : el("span"),
     );
@@ -471,7 +696,7 @@ export class Portal {
         }),
       );
     }
-    this.toc.append(el("h4", { text: "Bu sayfada" }), list);
+    this.toc.append(el("h4", { text: this.t("onThisPage") }), list);
     if (typeof IntersectionObserver === "undefined") return;
     const links = new Map(
       [...list.querySelectorAll("a")].map((a) => [a.getAttribute("data-anchor"), a]),
@@ -500,6 +725,7 @@ export class Portal {
     return {
       resolveLink: (href) => this.resolveLink(href, page, sourceUrl),
       codeBlock: (lang, meta, text) => this.customBlock(lang, meta, text, page, sourceUrl),
+      lang: this.lang,
     };
   }
 
@@ -522,8 +748,8 @@ export class Portal {
   }
 
   /**
-   * Custom fences: `json live`, `lc-schema`, `lc-include`, `lc-components`, `lc-vendors`,
-   * `lc-gallery`, `lc-version`. Anything else falls back to a plain code block.
+   * Custom fences: `json live`, `cc-schema`, `cc-include`, `cc-components`, `cc-vendors`,
+   * `cc-gallery`, `cc-version`. Anything else falls back to a plain code block.
    * @param {string} lang
    * @param {string} meta
    * @param {string} text
@@ -539,22 +765,23 @@ export class Portal {
       createLive(container, {
         spec: text,
         theme: this.theme,
+        lang: this.lang,
         height,
         layout: flags.includes("stack") ? "stack" : "split",
         onOpenPlayground: (specText) => this.openPlayground(specText),
       });
       return container;
     }
-    if (lang === "lc-schema") {
+    if (lang === "cc-schema") {
       return this.deferred((box) => this.renderSchemaTable(box, meta.trim()));
     }
-    if (lang === "lc-include") {
+    if (lang === "cc-include") {
       return this.deferred((box) => this.renderInclude(box, meta.trim(), page, sourceUrl));
     }
-    if (lang === "lc-components") return this.deferred((box) => this.renderComponentGallery(box));
-    if (lang === "lc-vendors") return this.deferred((box) => this.renderVendors(box));
-    if (lang === "lc-gallery") return this.renderGallery(text, sourceUrl);
-    if (lang === "lc-version") return this.renderVersionBlock();
+    if (lang === "cc-components") return this.deferred((box) => this.renderComponentGallery(box));
+    if (lang === "cc-vendors") return this.deferred((box) => this.renderVendors(box));
+    if (lang === "cc-gallery") return this.renderGallery(text, sourceUrl);
+    if (lang === "cc-version") return this.renderVersionBlock();
     return null;
   }
 
@@ -570,7 +797,7 @@ export class Portal {
     fill(box).catch((err) => {
       box.replaceChildren(
         el("div", {
-          class: "lc-error",
+          class: "cc-error",
           text: `Blok yüklenemedi: ${/** @type {Error} */ (err).message}`,
         }),
       );
@@ -603,17 +830,17 @@ export class Portal {
       type: "table",
       data: rows,
       columns: [
-        { field: "key", header: "Özellik", width: 220, pinned: "left" },
-        { field: "type", header: "Tür", width: 150 },
-        { field: "default", header: "Varsayılan", width: 130 },
-        { field: "enum", header: "Değerler", width: 220, wrap: true },
-        { field: "description", header: "Açıklama", wrap: true },
+        { field: "key", header: this.t("property"), width: 220, pinned: "left" },
+        { field: "type", header: this.t("kind"), width: 150 },
+        { field: "default", header: this.t("defaultValue"), width: 130 },
+        { field: "enum", header: this.t("values"), width: 220, wrap: true },
+        { field: "description", header: this.t("description"), wrap: true },
       ],
       searchable: true,
       compact: true,
       pagination: false,
       sortable: true,
-      emptyText: "Bu şemanın tanımlı özelliği yok.",
+      emptyText: this.t("noProperties"),
       virtual: rows.length > 60,
       height: rows.length > 60 ? 520 : undefined,
     });
@@ -687,10 +914,10 @@ export class Portal {
       type: "table",
       data: rows,
       columns: [
-        { field: "name", header: "Paket" },
-        { field: "version", header: "Sürüm", width: 140 },
-        { field: "license", header: "Lisans", width: 140 },
-        { field: "usedBy", header: "Kullanan modül" },
+        { field: "name", header: this.t("pkg") },
+        { field: "version", header: this.t("pkgVersion"), width: 140 },
+        { field: "license", header: this.t("license"), width: 140 },
+        { field: "usedBy", header: this.t("usedBy") },
       ],
       compact: true,
       pagination: false,
@@ -711,7 +938,7 @@ export class Portal {
     } catch (err) {
       box.append(
         el("div", {
-          class: "lc-error",
+          class: "cc-error",
           text: `Galeri JSON hatası: ${/** @type {Error} */ (err).message}`,
         }),
       );
@@ -743,10 +970,10 @@ export class Portal {
     this.mount(box, {
       type: "row",
       components: [
-        { type: "stat", label: "Kütüphane sürümü", value: VERSION, format: "text" },
-        { type: "stat", label: "JSON spec sürümü", value: CURRENT_SPEC_VERSION },
-        { type: "stat", label: "Kayıtlı bileşen türü", value: listComponents().length },
-        { type: "stat", label: "Yerleşik tema", value: listThemes().length },
+        { type: "stat", label: this.t("libVersion"), value: VERSION, format: "text" },
+        { type: "stat", label: this.t("specVersion"), value: CURRENT_SPEC_VERSION },
+        { type: "stat", label: this.t("componentTypes"), value: listComponents().length },
+        { type: "stat", label: this.t("themes"), value: listThemes().length },
       ],
     });
     return box;
@@ -785,9 +1012,9 @@ export class Portal {
 
     const select = /** @type {HTMLSelectElement} */ (el("select", {
       class: "dp-select",
-      attrs: { "aria-label": "Hazır örnek" },
+      attrs: { "aria-label": this.t("preset") },
     }));
-    select.append(el("option", { attrs: { value: "" }, text: "Hazır örnek seç…" }));
+    select.append(el("option", { attrs: { value: "" }, text: this.t("choosePreset") }));
     for (const p of PRESETS) select.append(el("option", { attrs: { value: p.id }, text: p.title }));
     const modeJson = el("button", {
       class: "dp-seg active",
@@ -802,7 +1029,7 @@ export class Portal {
     const share = el("button", {
       class: "lv-btn",
       attrs: { type: "button" },
-      text: "Bağlantıyı kopyala",
+      text: this.t("copyLink"),
     });
     const status = el("span", { class: "dp-pg-status" });
     const toolbar = el("div", {
@@ -823,6 +1050,7 @@ export class Portal {
     const live = createLive(liveBox, {
       spec: initial,
       theme: this.theme,
+      lang: this.lang,
       height: 420,
       debounceMs: 250,
     });
@@ -845,7 +1073,7 @@ export class Portal {
       url.hash = `#/playground?spec=${encodeSpec(text)}`;
       try {
         await navigator.clipboard.writeText(url.href);
-        status.textContent = "Bağlantı kopyalandı";
+        status.textContent = this.t("linkCopied");
       } catch {
         status.textContent = url.href;
       }
@@ -897,9 +1125,9 @@ export class Portal {
     const docs = await Promise.all(
       PAGES.map(async (p) => ({
         id: p.id,
-        title: p.title,
-        group: p.group,
-        markdown: await this.loadSource(p.source).catch(() => ""),
+        title: pageTitle(p, this.lang),
+        group: this.lang === "en" ? p.groupEn : p.group,
+        markdown: await this.loadPage(p).then((r) => r.markdown).catch(() => ""),
       })),
     );
     this.index = buildIndex(docs);
@@ -913,7 +1141,9 @@ export class Portal {
     this.searchHint.hidden = false;
     this.searchInput.focus();
     this.ensureIndex().catch((err) => {
-      this.searchHint.textContent = `Dizin oluşturulamadı: ${/** @type {Error} */ (err).message}`;
+      this.searchHint.textContent = `${this.t("indexFailed")}: ${
+        /** @type {Error} */ (err).message
+      }`;
     });
   }
 
@@ -925,7 +1155,9 @@ export class Portal {
     this.searchResults.replaceChildren();
     this.searchHint.hidden = Boolean(q);
     if (q && !results.length) {
-      this.searchResults.append(el("li", { class: "dp-noresult", text: `“${q}” için sonuç yok.` }));
+      this.searchResults.append(
+        el("li", { class: "dp-noresult", text: UI[this.lang].noResults(q) }),
+      );
       return;
     }
     results.forEach((r, i) => {

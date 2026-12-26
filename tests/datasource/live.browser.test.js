@@ -196,7 +196,7 @@ test.browser("websocket: live ticks stream into a table and stop on destroy", as
   const rows = /** @type {any} */ (h.instance).rows;
   assert.ok(rows.length >= 1 && rows.length <= 2, `only subscribed symbols (${rows.length})`);
   assert.ok(live.some((e) => e.live), "live data events emitted");
-  assert.ok(target.querySelectorAll("table.lc-grid tbody tr").length >= 1);
+  assert.ok(target.querySelectorAll("table.cc-grid tbody tr").length >= 1);
   h.destroy();
   const count = live.length;
   await tick(800);

@@ -218,7 +218,7 @@ export async function runInBrowser(root) {
   const ms = Math.round(performance.now() - start);
   const summary =
     `${results.passed} passed, ${results.failed} failed, ${results.total} total (${ms} ms)`;
-  console.log(`LookChart tests: ${summary}`);
+  console.log(`Codlook Chart tests: ${summary}`);
   if (root) {
     const h = document.createElement("h2");
     h.id = "summary";
@@ -226,6 +226,6 @@ export async function runInBrowser(root) {
     h.textContent = summary;
     root.prepend(h);
   }
-  /** @type {any} */ (globalThis).__lookchartTestResults = results;
+  /** @type {any} */ (globalThis).__codlookChartTestResults = results;
   return results;
 }

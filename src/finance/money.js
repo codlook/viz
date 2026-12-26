@@ -2,7 +2,7 @@
 // null and returns a Decimal (or null). Rounding is never applied implicitly: callers decide when
 // a result becomes a stored amount with `round()`.
 
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 import { Decimal, getConfig, round, roundingCode, toDecimal } from "./decimal.js";
 
 /** @typedef {import("./decimal.js").Dec} Dec */
@@ -104,12 +104,12 @@ export function percentChange(previous, current) {
 export function allocate(amount, weights, opts = {}) {
   const total = round(amount, opts);
   if (total === null) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, "allocate() needs an amount");
+    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "allocate() needs an amount");
   }
   if (!weights.length) return [];
   let ws = weights.map((w) => toDecimal(w) ?? new Decimal(0));
   if (ws.some((w) => w.isNeg())) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, "allocate() weights must be >= 0");
+    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "allocate() weights must be >= 0");
   }
   let sumW = ws.reduce((a, b) => a.plus(b), new Decimal(0));
   if (sumW.isZero()) {
@@ -144,7 +144,10 @@ export function allocate(amount, weights, opts = {}) {
  */
 export function split(amount, count, opts = {}) {
   if (!Number.isInteger(count) || count < 1) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, `split() count must be >= 1, got ${count}`);
+    throw new CodlookChartError(
+      ErrorCodes.INVALID_AMOUNT,
+      `split() count must be >= 1, got ${count}`,
+    );
   }
   return allocate(amount, new Array(count).fill(1), opts);
 }
@@ -191,7 +194,7 @@ export function average(values) {
  */
 export function weightedAverage(values, weights) {
   if (values.length !== weights.length) {
-    throw new LookChartError(ErrorCodes.INVALID_AMOUNT, "weightedAverage() length mismatch");
+    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "weightedAverage() length mismatch");
   }
   let num = new Decimal(0);
   let den = new Decimal(0);

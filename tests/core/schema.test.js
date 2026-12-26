@@ -82,7 +82,7 @@ test("validate flags forbidden keys", () => {
   assert.equal(errors[0].keyword, "unsafeKey");
 });
 
-test("assertValid throws LookChartError with details", () => {
+test("assertValid throws CodlookChartError with details", () => {
   const err = assert.throws(
     () => assertValid(schema, { type: "stat" }, "stat spec"),
     "SCHEMA_INVALID",

@@ -1,6 +1,6 @@
-// LookChart Core Engine public API.
+// Codlook Chart Core Engine public API.
 
-export { ErrorCodes, LookChartError, toLookChartError } from "./errors.js";
+export { CodlookChartError, ErrorCodes, toCodlookChartError } from "./errors.js";
 export {
   assertNoPollution,
   cloneJson,

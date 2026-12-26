@@ -173,5 +173,5 @@ yazdırmadan önce `animation: false` ile sabitlenir.
 
 ## Şema
 
-```lc-schema report
+```cc-schema report
 ```

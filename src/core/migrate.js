@@ -1,7 +1,7 @@
 // Spec versioning. Adding fields never bumps the version; removing or re-interpreting a field
 // does, and a migration step is added here so old JSON keeps working.
 
-import { ErrorCodes, LookChartError } from "./errors.js";
+import { CodlookChartError, ErrorCodes } from "./errors.js";
 
 export const CURRENT_SPEC_VERSION = 1;
 
@@ -24,7 +24,7 @@ export function registerMigration(fromVersion, fn) {
  */
 export function migrate(spec) {
   if (spec.version !== undefined && !Number.isInteger(spec.version)) {
-    throw new LookChartError(
+    throw new CodlookChartError(
       ErrorCodes.SCHEMA_INVALID,
       `Spec version must be an integer, got ${JSON.stringify(spec.version)}`,
       { path: "$.version" },
@@ -32,7 +32,7 @@ export function migrate(spec) {
   }
   let version = typeof spec.version === "number" ? spec.version : CURRENT_SPEC_VERSION;
   if (version > CURRENT_SPEC_VERSION) {
-    throw new LookChartError(
+    throw new CodlookChartError(
       ErrorCodes.UNSUPPORTED_VERSION,
       `Spec version ${version} is newer than supported version ${CURRENT_SPEC_VERSION}`,
       { path: "$.version" },
@@ -42,7 +42,7 @@ export function migrate(spec) {
   while (version < CURRENT_SPEC_VERSION) {
     const step = migrations.get(version);
     if (!step) {
-      throw new LookChartError(
+      throw new CodlookChartError(
         ErrorCodes.UNSUPPORTED_VERSION,
         `No migration from version ${version}`,
         {

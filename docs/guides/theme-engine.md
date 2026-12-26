@@ -1,6 +1,6 @@
 # Theme Engine
 
-Tema bir JSON nesnesidir; `--lc-*` CSS değişkenlerine çevrilip kök öğeye uygulanır. Bileşen stilleri
+Tema bir JSON nesnesidir; `--cc-*` CSS değişkenlerine çevrilip kök öğeye uygulanır. Bileşen stilleri
 yalnızca bu değişkenlere bakar, bu yüzden bir tema değişikliği grafik paletinden tablo zebrasına
 kadar her şeyi aynı anda günceller. Bu portalın kendisi de aynı değişkenlerle renklenir; sağ üstteki
 düğmeyle deneyin.
@@ -75,8 +75,8 @@ ile seçilir.
 }
 ```
 
-Her anahtar `--lc-<grup>-<anahtar>` değişkenine dönüşür: `colors.primary` → `--lc-color-primary`,
-`typography.fontFamily` → `--lc-font-font-family`, `chart.palette[0]` → `--lc-chart-palette-0`.
+Her anahtar `--cc-<grup>-<anahtar>` değişkenine dönüşür: `colors.primary` → `--cc-color-primary`,
+`typography.fontFamily` → `--cc-font-font-family`, `chart.palette[0]` → `--cc-chart-palette-0`.
 
 ## Kısmi tema ve miras
 
@@ -119,11 +119,11 @@ registerTheme("kurumsal", { extends: "light", colors: { primary: "#0f766e" } });
 listThemes(); // ["light", "dark", "kurumsal"]
 const spec = resolveTheme("kurumsal"); // birleştirilmiş tam tema
 applyTheme(document.documentElement, "kurumsal"); // sayfanın tamamını temalandır
-themeToCssVars(spec); // { "--lc-color-primary": "#0f766e", ... }
+themeToCssVars(spec); // { "--cc-color-primary": "#0f766e", ... }
 ```
 
-`applyTheme` hedef öğeye `data-lc-theme` ve `data-lc-mode` özniteliklerini de yazar; kendi
-CSS'inizde `[data-lc-mode="dark"]` ile dallanabilirsiniz.
+`applyTheme` hedef öğeye `data-cc-theme` ve `data-cc-mode` özniteliklerini de yazar; kendi
+CSS'inizde `[data-cc-mode="dark"]` ile dallanabilirsiniz.
 
 ## Bileşenlerde tema
 

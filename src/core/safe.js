@@ -1,4 +1,4 @@
-import { ErrorCodes, LookChartError } from "./errors.js";
+import { CodlookChartError, ErrorCodes } from "./errors.js";
 
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -39,7 +39,7 @@ export function assertNoPollution(value, path = "$") {
   if (value !== null && typeof value === "object" && !isOpaqueValue(value)) {
     for (const key of Object.keys(value)) {
       if (!isSafeKey(key)) {
-        throw new LookChartError(ErrorCodes.UNSAFE_KEY, `Forbidden key "${key}"`, {
+        throw new CodlookChartError(ErrorCodes.UNSAFE_KEY, `Forbidden key "${key}"`, {
           path: `${path}.${key}`,
         });
       }

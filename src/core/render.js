@@ -2,7 +2,7 @@
 
 import { RenderContext } from "./context.js";
 import { el, resolveElement } from "./dom.js";
-import { ErrorCodes, LookChartError, toLookChartError } from "./errors.js";
+import { CodlookChartError, ErrorCodes, toCodlookChartError } from "./errors.js";
 import { evalExpression } from "./expression/evaluator.js";
 import { migrate } from "./migrate.js";
 import { hasComponent, peekComponent, resolveComponent } from "./registry.js";
@@ -127,7 +127,7 @@ export class Handle {
   async export(format, opts) {
     await this.ready;
     if (!this.instance?.export) {
-      throw new LookChartError(
+      throw new CodlookChartError(
         ErrorCodes.EXPORT_FAILED,
         `Component "${String(this.spec.type)}" cannot export`,
       );
@@ -140,9 +140,9 @@ export class Handle {
     this.instance?.destroy();
     this.instance = null;
     this.ctx.destroy();
-    this.el.classList.remove("lc-root");
-    delete this.el.dataset.lcTheme;
-    delete this.el.dataset.lcMode;
+    this.el.classList.remove("cc-root");
+    delete this.el.dataset.ccTheme;
+    delete this.el.dataset.ccMode;
   }
 }
 
@@ -165,7 +165,7 @@ export async function prepareSpec(rawSpec) {
  */
 export function prepareSpecSync(rawSpec) {
   if (!isPlainObject(rawSpec)) {
-    throw new LookChartError(ErrorCodes.SCHEMA_INVALID, "Spec must be a plain object", {
+    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "Spec must be a plain object", {
       path: "$",
     });
   }
@@ -173,7 +173,7 @@ export function prepareSpecSync(rawSpec) {
   const spec = migrate(rawSpec);
   assertValid(BASE_SCHEMA, spec, "spec");
   if (!hasComponent(/** @type {string} */ (spec.type))) {
-    throw new LookChartError(
+    throw new CodlookChartError(
       ErrorCodes.UNKNOWN_COMPONENT,
       `Unknown component type "${String(spec.type)}"`,
       {
@@ -218,7 +218,7 @@ export function isVisible(spec, ctx) {
 export function render(target, spec, options = {}) {
   const element = resolveElement(target);
   if (!element) {
-    throw new LookChartError(ErrorCodes.TARGET_NOT_FOUND, `Target not found: ${String(target)}`);
+    throw new CodlookChartError(ErrorCodes.TARGET_NOT_FOUND, `Target not found: ${String(target)}`);
   }
   const prepared = prepareSpecSync(spec);
   const theme = applyTheme(element, /** @type {any} */ (prepared.theme) ?? options.theme);
@@ -257,23 +257,23 @@ async function mountRoot(handle, spec) {
     }
     ctx.events.emit("ready", handle);
   } catch (err) {
-    const lcErr = toLookChartError(err, ErrorCodes.COMPONENT_FAILED, "$");
+    const ccErr = toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, "$");
     element.replaceChildren(
       el("div", {
-        class: "lc-error",
+        class: "cc-error",
         attrs: { role: "alert" },
         children: [
           el("div", {
-            class: "lc-error-title",
-            text: `${lcErr.code}${lcErr.path ? ` (${lcErr.path})` : ""}`,
+            class: "cc-error-title",
+            text: `${ccErr.code}${ccErr.path ? ` (${ccErr.path})` : ""}`,
           }),
-          el("div", { text: lcErr.message }),
+          el("div", { text: ccErr.message }),
         ],
       }),
     );
-    ctx.options.onError?.(lcErr);
-    ctx.events.emit("error", lcErr);
-    throw lcErr;
+    ctx.options.onError?.(ccErr);
+    ctx.events.emit("error", ccErr);
+    throw ccErr;
   }
 }
 
@@ -298,22 +298,22 @@ export async function mountChild(ctx, childSpec, target, parent) {
     }
     await instance.mount(target);
   } catch (err) {
-    const lcErr = toLookChartError(
+    const ccErr = toCodlookChartError(
       err,
       ErrorCodes.COMPONENT_FAILED,
       spec.id ? `#${spec.id}` : "$.components",
     );
     target.replaceChildren(
       el("div", {
-        class: "lc-error",
+        class: "cc-error",
         attrs: { role: "alert" },
         children: [
-          el("div", { class: "lc-error-title", text: lcErr.code }),
-          el("div", { text: lcErr.message }),
+          el("div", { class: "cc-error-title", text: ccErr.code }),
+          el("div", { text: ccErr.message }),
         ],
       }),
     );
-    ctx.reportError(lcErr);
+    ctx.reportError(ccErr);
   }
   return instance;
 }

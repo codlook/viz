@@ -1,7 +1,7 @@
 // Ledger (cari hesap) mathematics: running balances, debit/credit totals, opening balance
 // carry-forward (devir), payment matching (tahsilat/ödeme eşleme) and receivables aging.
 
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 import { toDate } from "../core/format.js";
 import { safeGet } from "../core/safe.js";
 import { Decimal, parseDecimal, toDecimal } from "./decimal.js";
@@ -84,7 +84,7 @@ export function balance(rows, opts = {}) {
  */
 export function carryForward(rows, opts) {
   const from = toDate(opts.from);
-  if (!from) throw new LookChartError(ErrorCodes.INVALID_AMOUNT, "carryForward() needs `from`");
+  if (!from) throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "carryForward() needs `from`");
   const to = opts.to === undefined ? null : toDate(opts.to);
   const dateField = opts.date ?? "date";
   /** @type {Row[]} */
@@ -96,7 +96,7 @@ export function carryForward(rows, opts) {
   for (const row of rows) {
     const d = toDate(safeGet(row, dateField));
     if (!d) {
-      throw new LookChartError(ErrorCodes.INVALID_AMOUNT, `Row without a valid "${dateField}"`, {
+      throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Row without a valid "${dateField}"`, {
         details: { row },
       });
     }

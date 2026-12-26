@@ -1,6 +1,6 @@
 import { assert, test } from "../harness.js";
 import { render } from "../../src/index.js";
-import { LookChartError } from "../../src/core/errors.js";
+import { CodlookChartError } from "../../src/core/errors.js";
 import { registerLazyComponent } from "../../src/core/registry.js";
 
 const sandbox = () => {
@@ -26,15 +26,15 @@ test.browser("render stat with inline data, formatting and comparison", async ()
     data: rows,
   });
   await handle.ready;
-  assert.ok(el.classList.contains("lc-root"));
-  assert.equal(el.dataset.lcTheme, "light");
-  assert.equal(el.querySelector(".lc-title")?.textContent, "Toplam Satış");
+  assert.ok(el.classList.contains("cc-root"));
+  assert.equal(el.dataset.ccTheme, "light");
+  assert.equal(el.querySelector(".cc-title")?.textContent, "Toplam Satış");
   assert.equal(
-    el.querySelector(".lc-stat-value")?.textContent?.replace(/\u00a0/g, " "),
+    el.querySelector(".cc-stat-value")?.textContent?.replace(/\u00a0/g, " "),
     "₺2.000,50",
   );
-  const delta = el.querySelector(".lc-stat-delta");
-  assert.ok(delta?.classList.contains("lc-zero") === false);
+  const delta = el.querySelector(".cc-stat-delta");
+  assert.ok(delta?.classList.contains("cc-zero") === false);
   assert.ok(delta?.textContent?.startsWith("%0,0") || delta?.textContent?.startsWith("+%0,0"));
   handle.destroy();
   assert.equal(el.children.length, 0);
@@ -66,14 +66,14 @@ test.browser("text and html components interpolate and sanitize", async () => {
   await handle.ready;
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(el.querySelector("h2")?.textContent, "2 müşteri, toplam 2.000,50");
-  assert.equal(el.querySelector(".lc-html b")?.textContent, "kalın");
+  assert.equal(el.querySelector(".cc-html b")?.textContent, "kalın");
   assert.equal(el.querySelector("script"), null);
   handle.destroy();
 });
 
 test.browser("row container inherits data, respects visible, and reports child errors", async () => {
   const el = sandbox();
-  /** @type {LookChartError[]} */
+  /** @type {CodlookChartError[]} */
   const errors = [];
   const handle = render(el, {
     type: "row",
@@ -86,9 +86,9 @@ test.browser("row container inherits data, respects visible, and reports child e
   }, { params: { show: false }, onError: (e) => errors.push(e) });
   await handle.ready;
   await new Promise((r) => setTimeout(r, 20));
-  assert.equal(el.querySelector('[data-lc-id="a"] .lc-stat-value')?.textContent, "1.000,3");
-  assert.equal(el.querySelector('[data-lc-id="hidden"]'), null);
-  assert.ok(el.querySelector('[data-lc-id="bad"] .lc-error'));
+  assert.equal(el.querySelector('[data-cc-id="a"] .cc-stat-value')?.textContent, "1.000,3");
+  assert.equal(el.querySelector('[data-cc-id="hidden"]'), null);
+  assert.ok(el.querySelector('[data-cc-id="bad"] .cc-error'));
   assert.equal(errors.length, 1);
   assert.equal(errors[0].code, "UNKNOWN_AGGREGATOR");
   handle.destroy();
@@ -105,13 +105,13 @@ test.browser("handle.update, setData and setFilters re-render", async () => {
   }, { filters: { customer: "Acme" } });
   await handle.ready;
   // filters in spec are structural; interpolation of filter values happens through expr filters, so expect all rows here
-  assert.equal(el.querySelector(".lc-stat-value")?.textContent, "0");
+  assert.equal(el.querySelector(".cc-stat-value")?.textContent, "0");
   await handle.update({ filters: { expr: "customer == filters.customer" } });
-  assert.equal(el.querySelector(".lc-stat-value")?.textContent, "1.201");
+  assert.equal(el.querySelector(".cc-stat-value")?.textContent, "1.201");
   await handle.setFilters({ customer: "Beta" });
-  assert.equal(el.querySelector(".lc-stat-value")?.textContent, "800");
+  assert.equal(el.querySelector(".cc-stat-value")?.textContent, "800");
   await handle.setData([{ customer: "Beta", sales: 5 }]);
-  assert.equal(el.querySelector(".lc-stat-value")?.textContent, "5");
+  assert.equal(el.querySelector(".cc-stat-value")?.textContent, "5");
   handle.destroy();
 });
 
@@ -128,9 +128,9 @@ test.browser("named datasources are shared and theme can be dark", async () => {
   });
   await handle.ready;
   await new Promise((r) => setTimeout(r, 20));
-  assert.equal(el.dataset.lcMode, "dark");
-  assert.equal(el.querySelector('[data-lc-id="s1"] .lc-stat-value')?.textContent, "2.001");
-  assert.equal(el.querySelector('[data-lc-id="s2"] .lc-stat-value')?.textContent, "2");
+  assert.equal(el.dataset.ccMode, "dark");
+  assert.equal(el.querySelector('[data-cc-id="s1"] .cc-stat-value')?.textContent, "2.001");
+  assert.equal(el.querySelector('[data-cc-id="s2"] .cc-stat-value')?.textContent, "2");
   handle.destroy();
 });
 
@@ -138,8 +138,8 @@ test.browser("lazy component failure renders an error and rejects ready", async 
   const el = sandbox();
   registerLazyComponent("broken-lazy", () => Promise.reject(new Error("boom")));
   const handle = render(el, { type: "broken-lazy" });
-  const err = await assert.rejects(() => handle.ready, LookChartError);
-  assert.equal(/** @type {LookChartError} */ (err).code, "UNKNOWN_COMPONENT");
-  assert.ok(el.querySelector(".lc-error"));
+  const err = await assert.rejects(() => handle.ready, CodlookChartError);
+  assert.equal(/** @type {CodlookChartError} */ (err).code, "UNKNOWN_COMPONENT");
+  assert.ok(el.querySelector(".cc-error"));
   handle.destroy();
 });

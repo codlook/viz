@@ -1,4 +1,4 @@
-// Converts a LookChart theme into an ECharts theme object.
+// Converts a Codlook Chart theme into an ECharts theme object.
 
 /** @typedef {import("../core/theme.js").ThemeSpec} ThemeSpec */
 

@@ -1,16 +1,24 @@
-# LookChart
+<p align="center">
+  <img src="docs/assets/brand/logo.svg" alt="Codlook Chart" width="440" />
+</p>
+
+# Codlook Chart
+
+[![CI](https://github.com/codlook/codlook-chart/actions/workflows/ci.yml/badge.svg)](https://github.com/codlook/codlook-chart/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1d4ed8.svg)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-TR%20%7C%20EN-0b2447.svg)](https://codlook.github.io/codlook-chart/docs/?lang=en)
 
 **JSON in, dashboards out.** An open-source (MIT), browser-native reporting, BI and data
 visualization engine. Describe charts, data grids, maps, financial calculations, printable reports
-and dashboards as JSON; LookChart renders them with ES modules straight in the browser. No build
+and dashboards as JSON; Codlook Chart renders them with ES modules straight in the browser. No build
 step, no Node.js, no server.
 
-Türkçe: [README.tr.md](README.tr.md) · Docs (Turkish): `docs/` · [Release notes](RELEASE-NOTES.md) ·
-[Changelog](CHANGELOG.md)
+Türkçe: [README.tr.md](README.tr.md) · [Docs](docs/?lang=en) (English and Turkish, switchable in the
+portal) · [Release notes](RELEASE-NOTES.md) · [Changelog](CHANGELOG.md)
 
 [![Dashboard example](docs/assets/screenshots/dashboard.png)](examples/dashboard.html)
 
-## Why LookChart
+## Why Codlook Chart
 
 - **One JSON, every component.** `render(el, spec)` draws `chart` (17 types, 7 financial presets),
   `table` (virtual scrolling, grouping, inline editing, 100k rows), `pivot` (rows × columns ×
@@ -35,7 +43,7 @@ Türkçe: [README.tr.md](README.tr.md) · Docs (Turkish): `docs/` · [Release no
 ```html
 <div id="app"></div>
 <script type="module">
-import { render } from "./lookchart/src/index.js";
+import { render } from "./codlook-chart/src/index.js";
 
 render("#app", {
   type: "chart",
@@ -58,12 +66,17 @@ The `vendor/` folder must be published next to `src/`.
 
 ## Install
 
-| How                                      | What you get                                                                |
-| ---------------------------------------- | --------------------------------------------------------------------------- |
-| `npm install lookchart`                  | `import { render } from "lookchart"` (source ESM + TypeScript declarations) |
-| `dist/lookchart/esm/index.js`            | Minified, code-split ESM built by `deno task build`; ships in every release |
-| `dist/lookchart/bundle/lookchart.min.js` | Single-file ESM                                                             |
-| Copy `src/` + `vendor/`                  | Readable source, no tooling at all                                          |
+| How                                      | What you get                                                                                                                                             |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copy `src/` + `vendor/`                  | Readable source, no tooling at all; works from any static host                                                                                           |
+| Git / GitHub release                     | `git clone` or the release tarball (`codlook-chart-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                                                   |
+| `dist/codlook-chart/esm/index.js`            | Minified, code-split ESM built by `deno task build`; ships in every release                                                                              |
+| `dist/codlook-chart/bundle/codlook-chart.min.js` | Single-file ESM                                                                                                                                          |
+| npm                                      | Not published yet. The package is prepared (`package.json`, `deno task pack`); `npm install codlook-chart` will work once the first release is pushed to npm |
+
+Using a framework? See `docs/guides/frameworks.md` (React, Vue, Svelte, Angular, Vite, SSR). How it
+compares with DevExpress and Syncfusion, feature by feature, with scores:
+[reports/COMPARISON.md](reports/COMPARISON.md) (Turkish).
 
 `dist/integrity.json` carries SRI `sha384` hashes for every distributed file. Details and CDN usage:
 `docs/guides/installation.md` (portal page **Kurulum**). There is intentionally no CommonJS build:

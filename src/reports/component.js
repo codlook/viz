@@ -4,7 +4,7 @@
 
 import { Component } from "../core/component.js";
 import { download, el, ensureStyles } from "../core/dom.js";
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 import { formatValue } from "../core/format.js";
 import { mountChild } from "../core/render.js";
 import { isSafeUrl } from "../core/sanitize.js";
@@ -31,25 +31,25 @@ import { buildWorkbookModel, renderXlsx } from "./xlsx.js";
  */
 
 const CSS = `
-.lc-report{background:var(--lc-color-background);color:var(--lc-color-text)}
-.lc-report>.lc-body{display:block}
-.lc-report-preview{box-shadow:0 2px 12px rgba(15,23,42,.18);margin:16px auto;box-sizing:border-box;background:var(--lc-color-background);color:var(--lc-color-text)}
-.lc-rp-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.lc-rp-toolbar button{font:inherit;font-size:.9em;padding:4px 10px;border:1px solid var(--lc-color-border);border-radius:6px;background:var(--lc-color-surface);color:inherit;cursor:pointer}
-.lc-rp-head{display:flex;gap:16px;align-items:flex-start;border-bottom:2px solid var(--lc-color-primary);padding-bottom:10px;margin-bottom:14px}
-.lc-rp-head img{max-height:56px;max-width:160px}
-.lc-rp-head .lc-rp-title{margin:0;font-size:1.6em;line-height:1.2}
-.lc-rp-head .lc-rp-subtitle{margin:2px 0 0;font-size:1em;font-weight:500;color:var(--lc-color-muted)}
-.lc-rp-company{margin-left:auto;text-align:right;font-size:.9em;color:var(--lc-color-muted);white-space:pre-line}
-.lc-rp-meta{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:.9em;margin:0 0 14px}
-.lc-rp-meta dt{color:var(--lc-color-muted)}.lc-rp-meta dd{margin:0}
-.lc-rp-section{margin-bottom:18px;break-inside:avoid}
-.lc-rp-section>h3{font-size:1.05em;margin:0 0 6px}
-.lc-rp-section .lc-root{padding:0}
-.lc-rp-foot{display:flex;justify-content:space-between;gap:12px;font-size:.85em;color:var(--lc-color-muted);border-top:1px solid var(--lc-color-border);padding-top:6px;margin-top:12px}
-.lc-rp-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5em;font-weight:700;color:rgba(100,116,139,.08);transform:rotate(-30deg);pointer-events:none;overflow:hidden}
-.lc-report{position:relative}
-@media print{.lc-rp-toolbar{display:none}.lc-rp-section{break-inside:avoid}.lc-rp-break-before{break-before:page}.lc-rp-break-after{break-after:page}}
+.cc-report{background:var(--cc-color-background);color:var(--cc-color-text)}
+.cc-report>.cc-body{display:block}
+.cc-report-preview{box-shadow:0 2px 12px rgba(15,23,42,.18);margin:16px auto;box-sizing:border-box;background:var(--cc-color-background);color:var(--cc-color-text)}
+.cc-rp-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cc-rp-toolbar button{font:inherit;font-size:.9em;padding:4px 10px;border:1px solid var(--cc-color-border);border-radius:6px;background:var(--cc-color-surface);color:inherit;cursor:pointer}
+.cc-rp-head{display:flex;gap:16px;align-items:flex-start;border-bottom:2px solid var(--cc-color-primary);padding-bottom:10px;margin-bottom:14px}
+.cc-rp-head img{max-height:56px;max-width:160px}
+.cc-rp-head .cc-rp-title{margin:0;font-size:1.6em;line-height:1.2}
+.cc-rp-head .cc-rp-subtitle{margin:2px 0 0;font-size:1em;font-weight:500;color:var(--cc-color-muted)}
+.cc-rp-company{margin-left:auto;text-align:right;font-size:.9em;color:var(--cc-color-muted);white-space:pre-line}
+.cc-rp-meta{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:.9em;margin:0 0 14px}
+.cc-rp-meta dt{color:var(--cc-color-muted)}.cc-rp-meta dd{margin:0}
+.cc-rp-section{margin-bottom:18px;break-inside:avoid}
+.cc-rp-section>h3{font-size:1.05em;margin:0 0 6px}
+.cc-rp-section .cc-root{padding:0}
+.cc-rp-foot{display:flex;justify-content:space-between;gap:12px;font-size:.85em;color:var(--cc-color-muted);border-top:1px solid var(--cc-color-border);padding-top:6px;margin-top:12px}
+.cc-rp-wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5em;font-weight:700;color:rgba(100,116,139,.08);transform:rotate(-30deg);pointer-events:none;overflow:hidden}
+.cc-report{position:relative}
+@media print{.cc-rp-toolbar{display:none}.cc-rp-section{break-inside:avoid}.cc-rp-break-before{break-before:page}.cc-rp-break-after{break-after:page}}
 `;
 
 export class ReportComponent extends Component {
@@ -61,12 +61,12 @@ export class ReportComponent extends Component {
 
   /** @param {HTMLElement} target */
   mount(target) {
-    ensureStyles("lc-report", CSS);
-    target.classList.add("lc-report");
+    ensureStyles("cc-report", CSS);
+    target.classList.add("cc-report");
     const page = /** @type {Record<string, unknown>} */ (this.spec.page ?? {});
     if (page.preview) {
       const g = pageGeometry(page);
-      target.classList.add("lc-report-preview");
+      target.classList.add("cc-report-preview");
       target.style.width = `${g.width}mm`;
       target.style.minHeight = `${g.height}mm`;
       target.style.padding =
@@ -109,7 +109,7 @@ export class ReportComponent extends Component {
   renderHeader() {
     if (!this.el) return;
     if (this.spec.showToolbar) {
-      const bar = el("div", { class: "lc-rp-toolbar" });
+      const bar = el("div", { class: "cc-rp-toolbar" });
       for (
         const [label, format] of [["PDF", "pdf"], ["Excel", "xlsx"], ["HTML", "html"], [
           "CSV",
@@ -129,12 +129,12 @@ export class ReportComponent extends Component {
       { ...this.spec, title: this.text(this.spec.title), subtitle: this.text(this.spec.subtitle) },
       { locale: this.ctx.locale, filters: this.ctx.filters },
     );
-    const head = el("div", { class: "lc-rp-head" });
+    const head = el("div", { class: "cc-rp-head" });
     if (h.logo && isSafeUrl(h.logo, { allowDataImage: true })) {
       head.append(el("img", { attrs: { src: h.logo, alt: "" } }));
     }
-    const titles = el("div", { children: [el("h2", { class: "lc-rp-title", text: h.title })] });
-    if (h.subtitle) titles.append(el("p", { class: "lc-rp-subtitle", text: h.subtitle }));
+    const titles = el("div", { children: [el("h2", { class: "cc-rp-title", text: h.title })] });
+    if (h.subtitle) titles.append(el("p", { class: "cc-rp-subtitle", text: h.subtitle }));
     head.append(titles);
     const company = [
       h.company.name,
@@ -145,17 +145,17 @@ export class ReportComponent extends Component {
       h.company.phone,
       h.company.email,
     ].filter(Boolean).join("\n");
-    if (company) head.append(el("div", { class: "lc-rp-company", text: company }));
+    if (company) head.append(el("div", { class: "cc-rp-company", text: company }));
     this.el.append(head);
     if (h.meta.length) {
-      const dl = el("dl", { class: "lc-rp-meta" });
+      const dl = el("dl", { class: "cc-rp-meta" });
       for (const m of h.meta) {
         dl.append(el("dt", { text: m.label }), el("dd", { text: m.value }));
       }
       this.el.append(dl);
     }
     if (typeof this.spec.watermark === "string" && this.spec.watermark) {
-      this.el.append(el("div", { class: "lc-rp-wm", text: this.text(this.spec.watermark) }));
+      this.el.append(el("div", { class: "cc-rp-wm", text: this.text(this.spec.watermark) }));
     }
   }
 
@@ -165,16 +165,16 @@ export class ReportComponent extends Component {
     if (!body) return;
     for (const child of this.children) child.destroy();
     this.children = [];
-    this.el?.querySelector(".lc-rp-foot")?.remove();
+    this.el?.querySelector(".cc-rp-foot")?.remove();
     const specs = /** @type {Record<string, unknown>[]} */ (this.spec.components ?? []);
     /** @type {Promise<unknown>[]} */
     const pending = [];
     /** @type {(import("../core/registry.js").ComponentInstance | undefined)[]} */
     const mounted = new Array(specs.length);
     specs.forEach((childSpec, index) => {
-      const section = el("section", { class: "lc-rp-section" });
-      if (childSpec.pageBreak === "before") section.classList.add("lc-rp-break-before");
-      if (childSpec.pageBreak === "after") section.classList.add("lc-rp-break-after");
+      const section = el("section", { class: "cc-rp-section" });
+      if (childSpec.pageBreak === "before") section.classList.add("cc-rp-break-before");
+      if (childSpec.pageBreak === "after") section.classList.add("cc-rp-break-after");
       if (typeof childSpec.sectionTitle === "string") {
         section.append(el("h3", { text: this.text(childSpec.sectionTitle) }));
       }
@@ -218,7 +218,7 @@ export class ReportComponent extends Component {
     ];
     if (!texts.some(Boolean)) return;
     this.el.append(
-      el("div", { class: "lc-rp-foot", children: texts.map((t) => el("span", { text: t })) }),
+      el("div", { class: "cc-rp-foot", children: texts.map((t) => el("span", { text: t })) }),
     );
   }
 
@@ -297,7 +297,7 @@ export class ReportComponent extends Component {
       case "csv": {
         const tables = collectTables(model.sections);
         if (!tables.length) {
-          throw new LookChartError(
+          throw new CodlookChartError(
             ErrorCodes.EXPORT_FAILED,
             "Report has no table to export as CSV",
           );
@@ -308,7 +308,7 @@ export class ReportComponent extends Component {
         return new Blob([text], { type: "text/csv;charset=utf-8" });
       }
       default:
-        throw new LookChartError(
+        throw new CodlookChartError(
           ErrorCodes.EXPORT_FAILED,
           `Unsupported report export format "${format}"`,
         );
@@ -346,7 +346,7 @@ export class ReportComponent extends Component {
       frame.srcdoc = html;
     });
     const win = frame.contentWindow;
-    if (!win) throw new LookChartError(ErrorCodes.EXPORT_FAILED, "Print frame unavailable");
+    if (!win) throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, "Print frame unavailable");
     win.focus();
     win.print();
     return html;

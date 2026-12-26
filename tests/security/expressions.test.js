@@ -2,14 +2,14 @@
 // either rejected at parse time (EXPRESSION_SYNTAX / UNKNOWN_FUNCTION) or evaluates to an inert
 // value; none may touch globals, prototypes or constructors.
 import { assert, test } from "../harness.js";
-import { compile, ErrorCodes, evalExpression, LookChartError, parse } from "../../src/index.js";
+import { CodlookChartError, compile, ErrorCodes, evalExpression, parse } from "../../src/index.js";
 
 /** @param {() => unknown} fn @param {string} what */
 function rejected(fn, what) {
   try {
     fn();
   } catch (err) {
-    assert.ok(err instanceof LookChartError, `${what}: LookChartError, got ${String(err)}`);
+    assert.ok(err instanceof CodlookChartError, `${what}: CodlookChartError, got ${String(err)}`);
     assert.ok(
       [ErrorCodes.EXPRESSION_SYNTAX, ErrorCodes.UNKNOWN_FUNCTION, ErrorCodes.EXPRESSION_RUNTIME]
         .includes(/** @type {any} */ (err).code),
@@ -112,14 +112,14 @@ test("security: object literals cannot create polluted keys", () => {
 });
 
 test("security: hostile sizes do not crash the process", () => {
-  // Deep nesting: must fail fast with a LookChartError (or finish), never hang.
+  // Deep nesting: must fail fast with a CodlookChartError (or finish), never hang.
   const deep = "(".repeat(20000) + "1" + ")".repeat(20000);
   const start = performance.now();
   try {
     evalExpression(deep);
   } catch (err) {
     assert.ok(
-      err instanceof LookChartError || err instanceof RangeError,
+      err instanceof CodlookChartError || err instanceof RangeError,
       `deep nesting error type ${String(err)}`,
     );
   }

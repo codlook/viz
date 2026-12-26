@@ -2,7 +2,7 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <title>LookChart – Grafik Benchmark</title>
+    <title>Codlook Chart – Grafik Benchmark</title>
     <style>
     body {
       font: 14px/1.5 system-ui, sans-serif;
@@ -114,7 +114,7 @@
           });
           await handle.ready;
           const t2 = performance.now();
-          const inst = getECharts().getInstanceByDom(host.querySelector(".lc-chart-canvas"));
+          const inst = getECharts().getInstanceByDom(host.querySelector(".cc-chart-canvas"));
           inst.getDataURL({ type: "png", pixelRatio: 1 });
           const t3 = performance.now();
           optionMs.push(t1 - t0);

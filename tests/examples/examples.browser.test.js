@@ -1,4 +1,4 @@
-// Every example page must load without a LookChart error and render at least one component.
+// Every example page must load without a Codlook Chart error and render at least one component.
 import { assert, test } from "../harness.js";
 
 const PAGES = [
@@ -36,13 +36,13 @@ test.browser("examples: every example page renders components without errors", a
     const doc = /** @type {Document} */ (frame.contentDocument);
     const start = performance.now();
     while (performance.now() - start < 8000) {
-      const comps = doc.querySelectorAll(".lc-component").length;
-      const loading = doc.querySelectorAll(".lc-loading").length;
+      const comps = doc.querySelectorAll(".cc-component").length;
+      const loading = doc.querySelectorAll(".cc-loading").length;
       if (comps > 0 && loading === 0) break;
       await new Promise((r) => setTimeout(r, 100));
     }
-    const comps = doc.querySelectorAll(".lc-component").length;
-    const errors = [...doc.querySelectorAll(".lc-error")].map((e) => e.textContent?.slice(0, 120));
+    const comps = doc.querySelectorAll(".cc-component").length;
+    const errors = [...doc.querySelectorAll(".cc-error")].map((e) => e.textContent?.slice(0, 120));
     if (comps === 0) problems.push(`${id}: no component rendered`);
     if (errors.length) problems.push(`${id}: ${errors.join(" | ")}`);
     frame.remove();

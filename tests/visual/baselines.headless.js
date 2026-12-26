@@ -1,4 +1,4 @@
-// Visual regression baselines for headless Chromium (deno task test:browser --record-visual). Generated on 2026-12-25.
+// Visual regression baselines for headless Chromium (deno task test:browser --record-visual). Generated on 2026-12-26.
 // Regenerate with: deno task test:browser --record-visual
 /** @type {Record<string, { kind: "image", pixels: number[] } | { kind: "dom", hash: string, nodes: number }>} */
 export const BASELINES = {
@@ -98,7 +98,7 @@ export const BASELINES = {
       254, 252, 250, 247, 233, 238, 247, 252, 250, 242, 231, 243, 247, 253, 249, 246, 224, 243, 249, 253, 248, 242, 235, 245, 249, 252, 248, 238, 224, 246, 251, 254,
     ],
   },
-  "table-grouped": { kind: "dom", hash: "6d885fcc", nodes: 78 },
-  "dashboard-kpis": { kind: "dom", hash: "8cd9eb94", nodes: 45 },
-  "report-basic": { kind: "dom", hash: "3e935fe2", nodes: 62 },
+  "table-grouped": { kind: "dom", hash: "0e3313b2", nodes: 78 },
+  "dashboard-kpis": { kind: "dom", hash: "cc6446e7", nodes: 45 },
+  "report-basic": { kind: "dom", hash: "3c29c5b5", nodes: 62 },
 };

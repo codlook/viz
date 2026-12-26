@@ -3,7 +3,7 @@
 // dist/ has not been built.
 import { assert, test } from "../harness.js";
 
-const DIST = "/dist/lookchart/esm/index.js";
+const DIST = "/dist/codlook-chart/esm/index.js";
 const tick = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 
 async function built() {
@@ -40,10 +40,10 @@ test.browser("dist: code-split ESM build renders chart and table, loading vendor
   await h.ready;
   // ECharts is lazy-loaded from dist/vendor after the chart component mounts; wait for the canvas.
   const start = performance.now();
-  while (!el.querySelector(".lc-chart canvas") && performance.now() - start < 8000) await tick(50);
-  assert.ok(el.querySelector(".lc-chart canvas"), "chart canvas drawn by the bundled engine");
-  assert.equal(el.querySelectorAll(".lc-grid tbody tr").length, 2);
-  assert.equal(el.querySelector(".lc-stat-value")?.textContent, "24");
+  while (!el.querySelector(".cc-chart canvas") && performance.now() - start < 8000) await tick(50);
+  assert.ok(el.querySelector(".cc-chart canvas"), "chart canvas drawn by the bundled engine");
+  assert.equal(el.querySelectorAll(".cc-grid tbody tr").length, 2);
+  assert.equal(el.querySelector(".cc-stat-value")?.textContent, "24");
   const echartsUrl = mod.vendorUrl("echarts/echarts.esm.min.mjs");
   assert.ok(
     echartsUrl.includes("/dist/vendor/echarts/"),
@@ -56,7 +56,7 @@ test.browser("dist: code-split ESM build renders chart and table, loading vendor
 
 test.browser("dist: single-file bundle exposes the same API", async () => {
   if (!(await built())) return;
-  const single = await import("/dist/lookchart/bundle/lookchart.min.js");
+  const single = await import("/dist/codlook-chart/bundle/codlook-chart.min.js");
   const split = await import(DIST);
   const names = Object.keys(split).sort();
   assert.deepEqual(Object.keys(single).sort(), names, "same export list");

@@ -1,6 +1,6 @@
 # Veri Kaynakları
 
-LookChart'ta veri üç yoldan gelir: satır içi `data`, bir `datasource` nesnesi ya da `datasources`
+Codlook Chart'ta veri üç yoldan gelir: satır içi `data`, bir `datasource` nesnesi ya da `datasources`
 haritasındaki adlandırılmış kaynak. Kaynaklar **adaptörlerdir**; `rest`, `graphql` ve `websocket`
 yerleşiktir, `registerDataSource` ile yenileri eklenir. Hangi kaynak olursa olsun satırlar aynı veri
 hattından geçer.
@@ -161,5 +161,5 @@ etkilenmez.
 
 ## Şemalar
 
-```lc-schema datasource:websocket
+```cc-schema datasource:websocket
 ```

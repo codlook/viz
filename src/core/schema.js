@@ -5,7 +5,7 @@
 // exclusiveMaximum, multipleOf, minLength, maxLength, pattern, oneOf, anyOf, allOf, not,
 // $ref (local "#/$defs/..." only), default, title, description.
 
-import { ErrorCodes, LookChartError } from "./errors.js";
+import { CodlookChartError, ErrorCodes } from "./errors.js";
 import { isPlainObject, isSafeKey } from "./safe.js";
 
 /**
@@ -99,14 +99,14 @@ function deepEqual(a, b) {
  */
 function resolveRef(ref, root) {
   if (!ref.startsWith("#/")) {
-    throw new LookChartError(ErrorCodes.SCHEMA_INVALID, `Only local $ref is supported: ${ref}`);
+    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `Only local $ref is supported: ${ref}`);
   }
   /** @type {unknown} */
   let node = root;
   for (const seg of ref.slice(2).split("/")) {
     const key = seg.replace(/~1/g, "/").replace(/~0/g, "~");
     if (!isPlainObject(node) || !isSafeKey(key) || !Object.hasOwn(node, key)) {
-      throw new LookChartError(ErrorCodes.SCHEMA_INVALID, `Unresolvable $ref: ${ref}`);
+      throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `Unresolvable $ref: ${ref}`);
     }
     node = node[key];
   }
@@ -260,7 +260,7 @@ function walk(schema, value, path, root, errors) {
 }
 
 /**
- * Validates and throws a LookChartError listing every problem when invalid.
+ * Validates and throws a CodlookChartError listing every problem when invalid.
  * @param {Schema} schema
  * @param {unknown} value
  * @param {string} [label]
@@ -269,7 +269,7 @@ export function assertValid(schema, value, label = "spec") {
   const errors = validate(schema, value);
   if (errors.length) {
     const summary = errors.map((e) => `${e.path}: ${e.message}`).join("; ");
-    throw new LookChartError(ErrorCodes.SCHEMA_INVALID, `Invalid ${label}: ${summary}`, {
+    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `Invalid ${label}: ${summary}`, {
       path: errors[0].path,
       details: errors,
     });

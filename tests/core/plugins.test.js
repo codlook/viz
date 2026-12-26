@@ -49,7 +49,7 @@ class ProgressComponent extends Component {
     const pct = Math.max(0, Math.min(100, (value / max) * 100));
     this.body?.append(
       el("div", {
-        class: "lc-progress",
+        class: "cc-progress",
         attrs: { role: "progressbar", "aria-valuenow": String(pct) },
         children: [el("span", { text: `${pct.toFixed(0)} %` })],
       }),
@@ -105,11 +105,11 @@ test.browser("plugins: a custom component renders through render(), with pipelin
     filters: { field: "tutar", op: "gte", value: 20 },
   });
   await h.ready;
-  const bar = el2.querySelector(".lc-progress");
+  const bar = el2.querySelector(".cc-progress");
   assert.ok(bar, "component rendered");
   assert.equal(bar?.getAttribute("aria-valuenow"), "50", "20 + 30 of 100 after the filter");
   assert.equal(
-    getComputedStyle(el2.querySelector(".lc-root") ?? el2).getPropertyValue("--lc-color-primary")
+    getComputedStyle(el2.querySelector(".cc-root") ?? el2).getPropertyValue("--cc-color-primary")
       .trim(),
     "#0e7490",
   );

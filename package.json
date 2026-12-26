@@ -1,8 +1,12 @@
 {
-  "name": "lookchart",
+  "name": "codlook-chart",
   "version": "0.2.0",
   "description": "JSON-driven, browser-native, open source Reporting, BI & Data Visualization engine",
   "license": "MIT",
+  "author": "codlook",
+  "homepage": "https://codlook.github.io/codlook-chart/",
+  "repository": { "type": "git", "url": "git+https://github.com/codlook/codlook-chart.git" },
+  "bugs": { "url": "https://github.com/codlook/codlook-chart/issues" },
   "type": "module",
   "main": "./src/index.js",
   "types": "./dist/types/index.d.ts",

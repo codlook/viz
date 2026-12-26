@@ -1,4 +1,4 @@
-import { ErrorCodes, LookChartError } from "../errors.js";
+import { CodlookChartError, ErrorCodes } from "../errors.js";
 
 /**
  * @typedef {"number"|"string"|"identifier"|"operator"|"punct"|"eof"} TokenType
@@ -104,7 +104,7 @@ export function tokenize(src) {
  * @param {number} pos
  */
 export function syntax(message, pos) {
-  return new LookChartError(ErrorCodes.EXPRESSION_SYNTAX, `${message} at position ${pos}`, {
+  return new CodlookChartError(ErrorCodes.EXPRESSION_SYNTAX, `${message} at position ${pos}`, {
     details: { pos },
   });
 }

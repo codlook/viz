@@ -14,8 +14,8 @@ kanıtlanır.
 
 | Çıktı                                    | İçerik                                                                                                                             | Ölçüm                                     |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `dist/lookchart/esm/`                    | `deno bundle --code-splitting --minify`: giriş `index.js` + motor başına parça (charts, datagrid, maps, …); tembel yükleme korunur | 22 dosya, 378 KB ham / 127 KB gzip        |
-| `dist/lookchart/bundle/lookchart.min.js` | Tek dosya ESM (vendor yine tembel)                                                                                                 | 377 KB / 118 KB gzip                      |
+| `dist/codlook-chart/esm/`                    | `deno bundle --code-splitting --minify`: giriş `index.js` + motor başına parça (charts, datagrid, maps, …); tembel yükleme korunur | 22 dosya, 378 KB ham / 127 KB gzip        |
+| `dist/codlook-chart/bundle/codlook-chart.min.js` | Tek dosya ESM (vendor yine tembel)                                                                                                 | 377 KB / 118 KB gzip                      |
 | `dist/vendor/`                           | `vendor/` kopyası (lisanslar dâhil)                                                                                                | manifest ile aynı                         |
 | `dist/types/`                            | JSDoc'tan `tsc --emitDeclarationOnly` ile üretilen bildirimler (`npm:typescript` yalnızca derleme zamanında çalışır, dağıtılmaz)   | 91 `.d.ts`                                |
 | `dist/integrity.json`                    | Her dosya için SRI `sha384-…`, ham ve gzip boyut, sürüm                                                                            | dist (vendor hariç) 1111 KB / 332 KB gzip |
@@ -47,10 +47,10 @@ bölmeli bundle ile karşılaştırılır. Test, `dist/` yoksa kendini atlar.
   aktarılması, `src` içinde TODO/FIXME olmaması, dist varsa `integrity.json` ile byte düzeyinde
   eşleşme ve `.d.ts` hedefleri.
 - `scripts/pack.js` (`deno task pack`): npm olmadan npm tarball'ı (`package/` ön eki, `files`
-  listesi) – `release/lookchart-0.1.0.tgz`: 3.874 KB, 316 giriş. Arşiv hazırlama dizininde göreli
+  listesi) – `release/codlook-chart-0.1.0.tgz`: 3.874 KB, 316 giriş. Arşiv hazırlama dizininde göreli
   yollarla üretilir; GNU tar için `--force-local` geri dönüşü vardır.
 - `scripts/browser-test.js` (`deno task test:browser`): kendi statik sunucusunu boş bir portta açar,
-  Chromium/Edge'i bulur (`LOOKCHART_BROWSER` ile seçilebilir),
+  Chromium/Edge'i bulur (`CODLOOK_CHART_BROWSER` ile seçilebilir),
   `--headless=new
   --virtual-time-budget --dump-dom` ile test sayfasını çalıştırır, özet ve `✗`
   satırlarını ayrıştırır, başarısızlıkta 1 döner. `--record-visual` görsel baseline'ları
@@ -61,7 +61,7 @@ bölmeli bundle ile karşılaştırılır. Test, `dist/` yoksa kendini atlar.
   tutulur: `baselines.js` (pencereli) ve `baselines.headless.js`; koşucu `?visual-profile=headless`
   geçirir.
 - `tests/examples/examples.browser.test.js`: 8 örnek sayfa iframe'de yüklenir; en az bir bileşen
-  çizilmeli, hiçbir `.lc-error` olmamalı.
+  çizilmeli, hiçbir `.cc-error` olmamalı.
 - GitHub Actions: `ci.yml` (push/PR: `deno task ci`, `test:browser`, `audit`, `build`,
   `release:check`, `pack`, artefakt yükleme) ve `release.yml` (`v*` etiketi: etiketin `package.json`
   sürümüyle eşleştiğini doğrular, aynı denetimleri koşar, tarball + dist zip + `integrity.json` ile
@@ -110,7 +110,7 @@ bölmeli bundle ile karşılaştırılır. Test, `dist/` yoksa kendini atlar.
 | Tarayıcı paketi, pencereli Chromium (`tests/`) | **259 geçti / 0 düştü** (28 s; görsel baseline'lar `desktop` profili)                                      |
 | `deno task audit`                              | 7 paket, OSV'de bilinen açık yok                                                                           |
 | `deno task build` + `release:check`            | ✓ – 22 esm parçası, tek dosya, 91 `.d.ts`, integrity eşleşiyor                                             |
-| `deno task pack`                               | `release/lookchart-0.1.0.tgz` 3.874 KB, 316 giriş                                                          |
+| `deno task pack`                               | `release/codlook-chart-0.1.0.tgz` 3.874 KB, 316 giriş                                                          |
 
 ## 4. Kabul kriterleri (promt.md §23) – hangi testle kanıtlandığı
 

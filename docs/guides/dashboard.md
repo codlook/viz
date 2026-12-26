@@ -221,5 +221,5 @@ filtre değişiminde 24 bileşen 353 ms'de yeniden hesaplanır (`benchmarks/dash
 
 ## Şema
 
-```lc-schema dashboard
+```cc-schema dashboard
 ```

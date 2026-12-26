@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LookChart – Rapor Motoru Örnekleri</title>
+    <title>Codlook Chart – Rapor Motoru Örnekleri</title>
     <style>
     body {
       margin: 0;
@@ -40,14 +40,14 @@
     main {
       padding: 24px;
     }
-    .lc-root {
+    .cc-root {
       border-radius: 4px;
     }
     </style>
   </head>
   <body>
     <header>
-      <h1>LookChart rapor motoru</h1>
+      <h1>Codlook Chart rapor motoru</h1>
       <select id="pick"></select>
       <label><input type="checkbox" id="preview" checked /> Sayfa önizleme</label>
       <span id="status" class="spacer"></span>
@@ -156,7 +156,7 @@
     );
 
     const company = {
-      name: "LookChart Demo A.Ş.",
+      name: "Codlook Chart Demo A.Ş.",
       address: "Bağdat Cd. No:1, Kadıköy / İstanbul",
       taxOffice: "Kadıköy",
       taxId: "1234567890",
@@ -173,10 +173,10 @@
       g.fillStyle = "#fff";
       g.font = "bold 28px system-ui, sans-serif";
       g.textBaseline = "middle";
-      g.fillText("LC", 9, 29);
+      g.fillText("CC", 9, 29);
       g.fillStyle = "#2563eb";
       g.font = "600 19px system-ui, sans-serif";
-      g.fillText("LookChart", 66, 29);
+      g.fillText("Codlook Chart", 66, 29);
       return c.toDataURL("image/png");
     })();
     const common = {
@@ -186,7 +186,7 @@
       period: { from: "2026-01-01", to: "2026-03-31" },
       showToolbar: true,
       footer: {
-        left: "LookChart Demo A.Ş.",
+        left: "Codlook Chart Demo A.Ş.",
         center: "{{ date }}",
         right: "Sayfa {{ page }} / {{ pages }}",
       },

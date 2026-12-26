@@ -1,6 +1,6 @@
-# LookChart Mimarisi
+# Codlook Chart Mimarisi
 
-LookChart, JSON tanımlarıyla çalışan, açık kaynaklı (MIT), tarayıcı-native bir Raporlama, BI ve Veri
+Codlook Chart, JSON tanımlarıyla çalışan, açık kaynaklı (MIT), tarayıcı-native bir Raporlama, BI ve Veri
 Görselleştirme motorudur. Bu belge mimari kararları, modül sınırlarını ve bunların gerekçelerini
 kaydeder. Teknoloji karşılaştırması için TECHNOLOGY-RESEARCH.md, lisans ayrıntıları için
 LICENSE-AUDIT.md okunmalıdır.
@@ -53,9 +53,9 @@ doğrudan import etmez.
 ## 3. Çalışma Zamanı Akışı
 
 ```text
-LookChart.render(target, spec, options)
+Codlook Chart.render(target, spec, options)
   1. migrate(spec)            sürüm alanına göre eski tanımları güncel şemaya taşır
-  2. validate(spec)           JSON Schema alt kümesiyle doğrular; hata -> LookChartError (path ile)
+  2. validate(spec)           JSON Schema alt kümesiyle doğrular; hata -> CodlookChartError (path ile)
   3. applyDefaults(spec)      şemadaki default değerleri doldurur
   4. createContext()          olay veriyolu, tema, filtre durumu, paylaşılan veri kaynakları, locale
   5. resolveDataSource()      datasource adaptörü veriyi getirir (iptal edilebilir)
@@ -193,7 +193,7 @@ doğrudan `render()`'a verilebilen spec'tir; kimlik bilgileri JSON'a yazılmaz.
 
 ## 8. Tema Motoru
 
-Temalar `--lc-*` ön ekli CSS değişkenleridir ve kök elemana `data-lc-theme` niteliğiyle uygulanır.
+Temalar `--cc-*` ön ekli CSS değişkenleridir ve kök elemana `data-cc-theme` niteliğiyle uygulanır.
 Bir tema JSON'u (`colors`, `typography`, `spacing`, `radius`, `shadows`, `chart.palette`, `table`,
 `report`) CSS değişkenlerine ve ECharts tema nesnesine dönüştürülür. Kullanıcı kendi temasını
 `registerTheme(name, json)` ile ekler.
@@ -263,8 +263,8 @@ Bir tema JSON'u (`colors`, `typography`, `spacing`, `radius`, `shadows`, `chart.
 `table` bileşenine verilen şema satırlarıdır, sürüm bilgisi `stat`, galeri `row`+`html` (sanitize
 edilmiş), Playground'un tasarım modu `designer` bileşenidir. `docs/assets/markdown.js` Markdown'ı
 DOM'suz bir blok AST'sine çevirir (Deno'da test edilir), `md-dom.js` bu AST'yi güvenli DOM'a
-dönüştürür; portal özel çitleri (`json live`, `lc-schema`, `lc-components`, `lc-include`,
-`lc-vendors`, `lc-gallery`, `lc-version`) `codeBlock` kancasıyla ele alır. Sayfalar
+dönüştürür; portal özel çitleri (`json live`, `cc-schema`, `cc-components`, `cc-include`,
+`cc-vendors`, `cc-gallery`, `cc-version`) `codeBlock` kancasıyla ele alır. Sayfalar
 `docs/guides/*.md`'den, Changelog/Roadmap/Katkı/Mimari ise kök dosyalardan yüklenir (tek kaynak).
 `tests/docs/content.test.js` her JSON örneğini gerçek bileşen şemalarına karşı (iç içe bileşenler ve
 bilinmeyen anahtarlar dâhil) doğrular; dokümantasyon kütüphanenin yapamadığı bir şeyi gösteremez.
@@ -272,13 +272,13 @@ bilinmeyen anahtarlar dâhil) doğrular; dokümantasyon kütüphanenin yapamadı
 ## 13. Dağıtım
 
 - Üç kullanım biçimi, tek kaynak: kaynak ESM (`src/`), `deno task build` ile üretilen minified kod
-  bölmeli ESM (`dist/lookchart/esm/`, motorlar ayrı parçalar) ve tek dosya
-  (`dist/lookchart/bundle/lookchart.min.js`). Bundle'ların dizin derinliği `src/<motor>/` ile aynı
+  bölmeli ESM (`dist/codlook-chart/esm/`, motorlar ayrı parçalar) ve tek dosya
+  (`dist/codlook-chart/bundle/codlook-chart.min.js`). Bundle'ların dizin derinliği `src/<motor>/` ile aynı
   tutulur; böylece `core/vendor.js` içindeki `../../vendor/` yolu `dist/vendor/`'a çözülür ve
   `setVendorBase()` gerekmez.
 - Tip bildirimleri JSDoc'tan üretilir (`dist/types/`, tsc `emitDeclarationOnly`; TypeScript yalnızca
   derleme zamanı aracıdır, dağıtılmaz). Bileşen bazında spec tipleri (`ChartSpec`, `PivotSpec`, …,
-  `LookChartSpec`) çalışma zamanının JSON şemalarından üretilir (`scripts/types-from-schema.js` →
+  `CodlookChartSpec`) çalışma zamanının JSON şemalarından üretilir (`scripts/types-from-schema.js` →
   `dist/types/specs.d.ts`) ve build sırasında `tsc --strict` ile örnek spec'lere karşı denetlenir;
   şema tek doğruluk kaynağıdır, el yazısı tip sapamaz. `package.json` `exports` her alt yol için
   `types` + `default` verir; `./export`/`./themes` gibi var olmayan girişler bulunmaz
@@ -293,7 +293,7 @@ bilinmeyen anahtarlar dâhil) doğrular; dokümantasyon kütüphanenin yapamadı
   Release). npm tarball `deno task pack` ile npm'siz üretilir; `npm publish` `prepack` ile build'i
   çalıştırır.
 - CDN: paketin `dist/` klasörü olduğu gibi yayınlanır (örn.
-  `https://cdn.jsdelivr.net/npm/lookchart@0.2.0/dist/lookchart/esm/index.js`).
+  `https://cdn.jsdelivr.net/npm/codlook-chart@0.2.0/dist/codlook-chart/esm/index.js`).
 
 ## 14. Karar Kayıtları (ADR)
 

@@ -2,7 +2,7 @@
 // error display, loading state and resize observation so concrete components focus on content.
 
 import { clear, el, observeResize } from "./dom.js";
-import { LookChartError } from "./errors.js";
+import { CodlookChartError } from "./errors.js";
 import { interpolate } from "./expression/evaluator.js";
 import { runPipeline } from "./data/pipeline.js";
 import { isPlainObject } from "./safe.js";
@@ -59,16 +59,16 @@ export class Component {
   mount(el) {
     this.el = el;
     el.classList.add(
-      "lc-component",
-      `lc-${/** @type {typeof Component} */ (this.constructor).type}`,
+      "cc-component",
+      `cc-${/** @type {typeof Component} */ (this.constructor).type}`,
     );
-    if (typeof this.spec.id === "string") el.dataset.lcId = this.spec.id;
+    if (typeof this.spec.id === "string") el.dataset.ccId = this.spec.id;
     if (typeof this.spec.class === "string") {
       el.classList.add(...this.spec.class.split(/\s+/).filter(Boolean));
     }
     this.renderHeader();
     this.body = el.appendChild(document.createElement("div"));
-    this.body.className = "lc-body";
+    this.body.className = "cc-body";
     this.mounted = true;
     this.unobserve = observeResize(el, () => this.resize());
     if (this.usesContextFilters()) {
@@ -169,8 +169,8 @@ export class Component {
     if (!this.el) return;
     const title = this.text(this.spec.title);
     const subtitle = this.text(this.spec.subtitle);
-    if (title) this.el.append(el("h3", { class: "lc-title", text: title }));
-    if (subtitle) this.el.append(el("p", { class: "lc-subtitle", text: subtitle }));
+    if (title) this.el.append(el("h3", { class: "cc-title", text: title }));
+    if (subtitle) this.el.append(el("p", { class: "cc-subtitle", text: subtitle }));
   }
 
   /**
@@ -256,7 +256,7 @@ export class Component {
       clear(this.el);
       this.renderHeader();
       this.body = this.el.appendChild(document.createElement("div"));
-      this.body.className = "lc-body";
+      this.body.className = "cc-body";
     }
     this.applyData(rows ?? this.rows);
   }
@@ -269,14 +269,14 @@ export class Component {
   renderError(err) {
     if (!this.body) return;
     clear(this.body);
-    const e = err instanceof LookChartError ? err : null;
+    const e = err instanceof CodlookChartError ? err : null;
     this.body.append(
       el("div", {
-        class: "lc-error",
+        class: "cc-error",
         attrs: { role: "alert" },
         children: [
           el("div", {
-            class: "lc-error-title",
+            class: "cc-error-title",
             text: e ? `${e.code}${e.path ? ` (${e.path})` : ""}` : "Error",
           }),
           el("div", { text: err instanceof Error ? err.message : String(err) }),
@@ -289,7 +289,7 @@ export class Component {
     if (!this.body) return;
     clear(this.body);
     this.body.append(
-      el("div", { class: "lc-loading", text: this.text(this.spec.loadingText) || "Yükleniyor…" }),
+      el("div", { class: "cc-loading", text: this.text(this.spec.loadingText) || "Yükleniyor…" }),
     );
   }
   destroy() {

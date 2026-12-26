@@ -1,4 +1,4 @@
-// "designer": a visual editor for LookChart specs. Three panes (library/outline/data,
+// "designer": a visual editor for Codlook Chart specs. Three panes (library/outline/data,
 // design canvas, properties) around an immutable document with undo/redo. The canvas renders
 // every leaf through the public `render()` so the designer depends on components only via
 // the registry; dashboards reuse the dashboard component's own edit mode.
@@ -6,7 +6,7 @@
 import { Component } from "../core/component.js";
 import { clear, download, el, ensureStyles } from "../core/dom.js";
 import { cloneJson, isPlainObject } from "../core/safe.js";
-import { ErrorCodes, LookChartError, toLookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes, toCodlookChartError } from "../core/errors.js";
 import { peekComponent, resolveComponent } from "../core/registry.js";
 import { BASE_SCHEMA, prepareSpec, render } from "../core/render.js";
 import { listThemes } from "../core/theme.js";
@@ -57,63 +57,63 @@ import {
 /** @typedef {import("../core/render.js").Handle} Handle */
 
 const CSS = `
-.lc-designer{display:flex;flex-direction:column;background:var(--lc-color-background);color:var(--lc-color-text);font-family:var(--lc-font-family);font-size:13px;border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-md);overflow:hidden;outline:none}
-.lc-designer>.lc-body{display:flex;flex-direction:column;flex:1;min-height:0}
-.lcd-toolbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--lc-color-border);background:var(--lc-color-surface);flex-wrap:wrap}
-.lcd-toolbar .lcd-sep{width:1px;height:20px;background:var(--lc-color-border);margin:0 4px}
+.cc-designer{display:flex;flex-direction:column;background:var(--cc-color-background);color:var(--cc-color-text);font-family:var(--cc-font-family);font-size:13px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);overflow:hidden;outline:none}
+.cc-designer>.cc-body{display:flex;flex-direction:column;flex:1;min-height:0}
+.lcd-toolbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--cc-color-border);background:var(--cc-color-surface);flex-wrap:wrap}
+.lcd-toolbar .lcd-sep{width:1px;height:20px;background:var(--cc-color-border);margin:0 4px}
 .lcd-toolbar .lcd-grow{flex:1}
-.lcd-btn{font:inherit;font-size:12px;padding:4px 9px;border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm);background:var(--lc-color-background);color:inherit;cursor:pointer;line-height:1.3;white-space:nowrap}
-.lcd-btn:hover{border-color:var(--lc-color-primary)}
+.lcd-btn{font:inherit;font-size:12px;padding:4px 9px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);color:inherit;cursor:pointer;line-height:1.3;white-space:nowrap}
+.lcd-btn:hover{border-color:var(--cc-color-primary)}
 .lcd-btn:disabled{opacity:.45;cursor:default}
-.lcd-btn.lcd-on{background:var(--lc-color-primary);border-color:var(--lc-color-primary);color:#fff}
+.lcd-btn.lcd-on{background:var(--cc-color-primary);border-color:var(--cc-color-primary);color:#fff}
 .lcd-btn.lcd-icon{padding:4px 7px}
-.lcd-seg{display:inline-flex;border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm);overflow:hidden}
+.lcd-seg{display:inline-flex;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);overflow:hidden}
 .lcd-seg .lcd-btn{border:0;border-radius:0}
-.lcd-seg .lcd-btn+.lcd-btn{border-left:1px solid var(--lc-color-border)}
+.lcd-seg .lcd-btn+.lcd-btn{border-left:1px solid var(--cc-color-border)}
 .lcd-menu{position:relative}
-.lcd-menu-list{position:absolute;top:100%;left:0;z-index:30;min-width:220px;margin-top:4px;background:var(--lc-color-background);border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-md);box-shadow:var(--lc-shadow-md);padding:4px;display:none}
+.lcd-menu-list{position:absolute;top:100%;left:0;z-index:30;min-width:220px;margin-top:4px;background:var(--cc-color-background);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);box-shadow:var(--cc-shadow-md);padding:4px;display:none}
 .lcd-menu.lcd-open .lcd-menu-list{display:block}
-.lcd-menu-list button{display:block;width:100%;text-align:left;font:inherit;font-size:12px;padding:6px 8px;border:0;background:none;color:inherit;cursor:pointer;border-radius:var(--lc-radius-sm)}
-.lcd-menu-list button:hover{background:var(--lc-color-surface)}
-.lcd-menu-list small{display:block;color:var(--lc-color-muted);font-size:11px}
+.lcd-menu-list button{display:block;width:100%;text-align:left;font:inherit;font-size:12px;padding:6px 8px;border:0;background:none;color:inherit;cursor:pointer;border-radius:var(--cc-radius-sm)}
+.lcd-menu-list button:hover{background:var(--cc-color-surface)}
+.lcd-menu-list small{display:block;color:var(--cc-color-muted);font-size:11px}
 .lcd-main{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;flex:1;min-height:0}
 .lcd-main.lcd-no-left{grid-template-columns:minmax(0,1fr) 320px}
 .lcd-main.lcd-no-right{grid-template-columns:250px minmax(0,1fr)}
 .lcd-main.lcd-no-left.lcd-no-right{grid-template-columns:minmax(0,1fr)}
-.lcd-side{display:flex;flex-direction:column;min-height:0;background:var(--lc-color-surface);border-right:1px solid var(--lc-color-border)}
-.lcd-side.lcd-right{border-right:0;border-left:1px solid var(--lc-color-border)}
-.lcd-tabs{display:flex;border-bottom:1px solid var(--lc-color-border)}
-.lcd-tabs button{flex:1;font:inherit;font-size:12px;padding:7px 4px;border:0;background:none;color:var(--lc-color-muted);cursor:pointer;border-bottom:2px solid transparent}
-.lcd-tabs button.lcd-on{color:var(--lc-color-primary);border-bottom-color:var(--lc-color-primary)}
+.lcd-side{display:flex;flex-direction:column;min-height:0;background:var(--cc-color-surface);border-right:1px solid var(--cc-color-border)}
+.lcd-side.lcd-right{border-right:0;border-left:1px solid var(--cc-color-border)}
+.lcd-tabs{display:flex;border-bottom:1px solid var(--cc-color-border)}
+.lcd-tabs button{flex:1;font:inherit;font-size:12px;padding:7px 4px;border:0;background:none;color:var(--cc-color-muted);cursor:pointer;border-bottom:2px solid transparent}
+.lcd-tabs button.lcd-on{color:var(--cc-color-primary);border-bottom-color:var(--cc-color-primary)}
 .lcd-pane{flex:1;overflow:auto;padding:8px;min-height:0}
 .lcd-cat{margin:4px 0 8px}
-.lcd-cat h4{margin:4px 2px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--lc-color-muted);font-weight:600}
+.lcd-cat h4{margin:4px 2px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--cc-color-muted);font-weight:600}
 .lcd-items{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.lcd-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm);background:var(--lc-color-background);cursor:grab;user-select:none;touch-action:none;font-size:12px}
-.lcd-item:hover{border-color:var(--lc-color-primary)}
-.lcd-item .lcd-ico{width:22px;height:22px;display:grid;place-items:center;border-radius:4px;background:var(--lc-color-surface);font-size:13px;color:var(--lc-color-primary);flex:none}
+.lcd-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);cursor:grab;user-select:none;touch-action:none;font-size:12px}
+.lcd-item:hover{border-color:var(--cc-color-primary)}
+.lcd-item .lcd-ico{width:22px;height:22px;display:grid;place-items:center;border-radius:4px;background:var(--cc-color-surface);font-size:13px;color:var(--cc-color-primary);flex:none}
 .lcd-tree{list-style:none;margin:0;padding:0}
-.lcd-tree li{padding:4px 6px;border-radius:var(--lc-radius-sm);cursor:pointer;display:flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lcd-tree li:hover{background:var(--lc-color-background)}
-.lcd-tree li.lcd-on{background:var(--lc-color-primary);color:#fff}
-.lcd-tree li .lcd-type{color:var(--lc-color-muted);font-size:11px;margin-left:auto}
+.lcd-tree li{padding:4px 6px;border-radius:var(--cc-radius-sm);cursor:pointer;display:flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd-tree li:hover{background:var(--cc-color-background)}
+.lcd-tree li.lcd-on{background:var(--cc-color-primary);color:#fff}
+.lcd-tree li .lcd-type{color:var(--cc-color-muted);font-size:11px;margin-left:auto}
 .lcd-tree li.lcd-on .lcd-type{color:rgba(255,255,255,.8)}
-.lcd-canvas{position:relative;overflow:auto;padding:16px;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(100,116,139,.04) 12px 24px),var(--lc-color-surface);min-height:0}
-.lcd-canvas.lcd-mode-json,.lcd-canvas.lcd-mode-preview{padding:0;background:var(--lc-color-background)}
-.lcd-paper{max-width:900px;margin:0 auto;background:var(--lc-color-background);border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-md);box-shadow:var(--lc-shadow-sm);padding:16px;min-height:200px}
-.lcd-paper.lcd-root-selected{outline:2px solid var(--lc-color-primary)}
-.lcd-paper-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px 10px;border-bottom:2px solid var(--lc-color-text);margin-bottom:10px;cursor:pointer}
+.lcd-canvas{position:relative;overflow:auto;padding:16px;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(100,116,139,.04) 12px 24px),var(--cc-color-surface);min-height:0}
+.lcd-canvas.lcd-mode-json,.lcd-canvas.lcd-mode-preview{padding:0;background:var(--cc-color-background)}
+.lcd-paper{max-width:900px;margin:0 auto;background:var(--cc-color-background);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);box-shadow:var(--cc-shadow-sm);padding:16px;min-height:200px}
+.lcd-paper.lcd-root-selected{outline:2px solid var(--cc-color-primary)}
+.lcd-paper-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px 10px;border-bottom:2px solid var(--cc-color-text);margin-bottom:10px;cursor:pointer}
 .lcd-paper-head h2{margin:0;font-size:18px}
-.lcd-paper-head small{color:var(--lc-color-muted)}
+.lcd-paper-head small{color:var(--cc-color-muted)}
 .lcd-children{display:flex;flex-direction:column;min-height:28px}
 .lcd-children.lcd-dir-row{flex-direction:row;flex-wrap:wrap;align-items:stretch}
 .lcd-children.lcd-dir-row>.lcd-block{flex:1 1 220px;min-width:0}
-.lcd-block{position:relative;border:1px dashed transparent;border-radius:var(--lc-radius-sm);margin:2px 0;background:var(--lc-color-background)}
-.lcd-block:hover{border-color:var(--lc-color-border)}
-.lcd-block.lcd-selected{border:1px solid var(--lc-color-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--lc-color-primary) 25%,transparent)}
-.lcd-block.lcd-has-error{border-color:var(--lc-color-negative)}
-.lcd-block-head{display:flex;align-items:center;gap:6px;padding:2px 6px;font-size:11px;color:var(--lc-color-muted);background:var(--lc-color-surface);border-bottom:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm) var(--lc-radius-sm) 0 0;user-select:none}
-.lcd-block.lcd-selected>.lcd-block-head{background:var(--lc-color-primary);color:#fff}
+.lcd-block{position:relative;border:1px dashed transparent;border-radius:var(--cc-radius-sm);margin:2px 0;background:var(--cc-color-background)}
+.lcd-block:hover{border-color:var(--cc-color-border)}
+.lcd-block.lcd-selected{border:1px solid var(--cc-color-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--cc-color-primary) 25%,transparent)}
+.lcd-block.lcd-has-error{border-color:var(--cc-color-negative)}
+.lcd-block-head{display:flex;align-items:center;gap:6px;padding:2px 6px;font-size:11px;color:var(--cc-color-muted);background:var(--cc-color-surface);border-bottom:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm) var(--cc-radius-sm) 0 0;user-select:none}
+.lcd-block.lcd-selected>.lcd-block-head{background:var(--cc-color-primary);color:#fff}
 .lcd-grip{cursor:grab;touch-action:none;font-size:13px;padding:0 2px}
 .lcd-block-label{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lcd-block-type{opacity:.7}
@@ -124,70 +124,70 @@ const CSS = `
 .lcd-block.lcd-container>.lcd-block-body{padding:6px 8px 8px}
 .lcd-cover{position:absolute;inset:0;cursor:pointer;z-index:2}
 .lcd-leaf{min-height:32px}
-.lcd-leaf .lc-root{padding:0}
+.lcd-leaf .cc-root{padding:0}
 .lcd-drop{height:8px;margin:0;border-radius:4px;transition:height .1s,background .1s;flex:none}
 .lcd-children.lcd-dir-row>.lcd-drop{height:auto;width:8px;align-self:stretch}
-.lc-designer.lcd-dragging .lcd-drop{height:18px;background:color-mix(in srgb,var(--lc-color-primary) 12%,transparent);border:1px dashed color-mix(in srgb,var(--lc-color-primary) 40%,transparent)}
-.lc-designer.lcd-dragging .lcd-children.lcd-dir-row>.lcd-drop{height:auto;width:18px}
-.lc-designer.lcd-dragging .lcd-drop.lcd-drop-active,.lc-designer.lcd-dragging .lcd-canvas.lcd-drop-active .lcd-dash-target{background:color-mix(in srgb,var(--lc-color-primary) 35%,transparent);border-style:solid}
-.lcd-empty{padding:28px 12px;text-align:center;color:var(--lc-color-muted);border:1px dashed var(--lc-color-border);border-radius:var(--lc-radius-md);font-size:12px}
-.lcd-ghost{position:fixed;z-index:1000;pointer-events:none;padding:6px 10px;border-radius:var(--lc-radius-sm);background:var(--lc-color-primary);color:#fff;font-size:12px;box-shadow:var(--lc-shadow-md);opacity:.9;transform:translate(-50%,-50%)}
-.lcd-dash-target{border:2px dashed transparent;border-radius:var(--lc-radius-md);min-height:200px}
-.lcd-dash-target .lc-dash-filterbar{pointer-events:none;opacity:.7}
+.cc-designer.lcd-dragging .lcd-drop{height:18px;background:color-mix(in srgb,var(--cc-color-primary) 12%,transparent);border:1px dashed color-mix(in srgb,var(--cc-color-primary) 40%,transparent)}
+.cc-designer.lcd-dragging .lcd-children.lcd-dir-row>.lcd-drop{height:auto;width:18px}
+.cc-designer.lcd-dragging .lcd-drop.lcd-drop-active,.cc-designer.lcd-dragging .lcd-canvas.lcd-drop-active .lcd-dash-target{background:color-mix(in srgb,var(--cc-color-primary) 35%,transparent);border-style:solid}
+.lcd-empty{padding:28px 12px;text-align:center;color:var(--cc-color-muted);border:1px dashed var(--cc-color-border);border-radius:var(--cc-radius-md);font-size:12px}
+.lcd-ghost{position:fixed;z-index:1000;pointer-events:none;padding:6px 10px;border-radius:var(--cc-radius-sm);background:var(--cc-color-primary);color:#fff;font-size:12px;box-shadow:var(--cc-shadow-md);opacity:.9;transform:translate(-50%,-50%)}
+.lcd-dash-target{border:2px dashed transparent;border-radius:var(--cc-radius-md);min-height:200px}
+.lcd-dash-target .cc-dash-filterbar{pointer-events:none;opacity:.7}
 .lcd-props h3{margin:0;font-size:13px;display:flex;align-items:center;gap:6px}
-.lcd-props .lcd-crumbs{font-size:11px;color:var(--lc-color-muted);margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:2px}
-.lcd-props .lcd-crumbs button{font:inherit;font-size:11px;border:0;background:none;color:var(--lc-color-primary);cursor:pointer;padding:0}
-.lcd-props details{border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm);margin-bottom:8px;background:var(--lc-color-background)}
+.lcd-props .lcd-crumbs{font-size:11px;color:var(--cc-color-muted);margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:2px}
+.lcd-props .lcd-crumbs button{font:inherit;font-size:11px;border:0;background:none;color:var(--cc-color-primary);cursor:pointer;padding:0}
+.lcd-props details{border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);margin-bottom:8px;background:var(--cc-color-background)}
 .lcd-props summary{padding:6px 8px;font-weight:600;font-size:12px;cursor:pointer;list-style:none;display:flex;align-items:center}
-.lcd-props summary::before{content:"▸";margin-right:6px;font-size:10px;color:var(--lc-color-muted)}
+.lcd-props summary::before{content:"▸";margin-right:6px;font-size:10px;color:var(--cc-color-muted)}
 .lcd-props details[open]>summary::before{content:"▾"}
 .lcd-props .lcd-fields{padding:4px 8px 8px;display:grid;gap:6px}
 .lcd-field{display:grid;grid-template-columns:1fr;gap:2px;font-size:12px}
-.lcd-field>label{color:var(--lc-color-muted);font-size:11px;display:flex;justify-content:space-between;gap:6px}
+.lcd-field>label{color:var(--cc-color-muted);font-size:11px;display:flex;justify-content:space-between;gap:6px}
 .lcd-field>label abbr{text-decoration:none;cursor:help;border-bottom:1px dotted currentColor}
-.lcd-field input[type=text],.lcd-field input[type=number],.lcd-field select,.lcd-field textarea{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm);background:var(--lc-color-background);color:inherit;width:100%;box-sizing:border-box}
+.lcd-field input[type=text],.lcd-field input[type=number],.lcd-field select,.lcd-field textarea{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);color:inherit;width:100%;box-sizing:border-box}
 .lcd-field textarea{min-height:56px;resize:vertical}
-.lcd-field textarea.lcd-code{font-family:var(--lc-font-mono);font-size:11.5px;min-height:80px}
-.lcd-field input[type=color]{width:36px;height:24px;padding:0;border:1px solid var(--lc-color-border);border-radius:4px;background:none}
+.lcd-field textarea.lcd-code{font-family:var(--cc-font-mono);font-size:11.5px;min-height:80px}
+.lcd-field input[type=color]{width:36px;height:24px;padding:0;border:1px solid var(--cc-color-border);border-radius:4px;background:none}
 .lcd-field .lcd-inline{display:flex;gap:6px;align-items:center}
 .lcd-field .lcd-inline>*{min-width:0}
 .lcd-field .lcd-inline>input[type=text]{flex:1}
 .lcd-field.lcd-check{grid-template-columns:auto 1fr;align-items:center}
-.lcd-field .lcd-err{color:var(--lc-color-negative);font-size:11px}
+.lcd-field .lcd-err{color:var(--cc-color-negative);font-size:11px}
 .lcd-rows{display:grid;gap:4px}
 .lcd-row{display:grid;gap:4px;align-items:center}
 .lcd-row.lcd-filter-row{grid-template-columns:1fr 1fr 1fr auto}
 .lcd-row.lcd-sort-row{grid-template-columns:1fr 1fr auto}
-.lcd-row button.lcd-x{font:inherit;font-size:12px;border:0;background:none;color:var(--lc-color-muted);cursor:pointer;padding:2px 4px}
-.lcd-row button.lcd-x:hover{color:var(--lc-color-negative)}
-.lcd-list-item{border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm);padding:6px;display:grid;gap:4px;background:var(--lc-color-surface)}
-.lcd-list-item .lcd-list-head{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--lc-color-muted)}
-.lcd-list-item .lcd-list-head b{color:var(--lc-color-text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcd-row button.lcd-x{font:inherit;font-size:12px;border:0;background:none;color:var(--cc-color-muted);cursor:pointer;padding:2px 4px}
+.lcd-row button.lcd-x:hover{color:var(--cc-color-negative)}
+.lcd-list-item{border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);padding:6px;display:grid;gap:4px;background:var(--cc-color-surface)}
+.lcd-list-item .lcd-list-head{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--cc-color-muted)}
+.lcd-list-item .lcd-list-head b{color:var(--cc-color-text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lcd-list-item .lcd-list-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.lcd-add{font:inherit;font-size:11px;border:1px dashed var(--lc-color-border);background:none;color:var(--lc-color-primary);cursor:pointer;padding:4px;border-radius:var(--lc-radius-sm)}
-.lcd-add:hover{border-color:var(--lc-color-primary)}
+.lcd-add{font:inherit;font-size:11px;border:1px dashed var(--cc-color-border);background:none;color:var(--cc-color-primary);cursor:pointer;padding:4px;border-radius:var(--cc-radius-sm)}
+.lcd-add:hover{border-color:var(--cc-color-primary)}
 .lcd-json{display:flex;flex-direction:column;height:100%}
-.lcd-json textarea{flex:1;font-family:var(--lc-font-mono);font-size:12px;padding:12px;border:0;resize:none;background:var(--lc-color-background);color:inherit;outline:none;tab-size:2}
-.lcd-json .lcd-json-bar{display:flex;gap:6px;align-items:center;padding:6px 10px;border-top:1px solid var(--lc-color-border);background:var(--lc-color-surface)}
-.lcd-json .lcd-json-msg{font-size:12px;color:var(--lc-color-muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lcd-json .lcd-json-msg.lcd-bad{color:var(--lc-color-negative)}
+.lcd-json textarea{flex:1;font-family:var(--cc-font-mono);font-size:12px;padding:12px;border:0;resize:none;background:var(--cc-color-background);color:inherit;outline:none;tab-size:2}
+.lcd-json .lcd-json-bar{display:flex;gap:6px;align-items:center;padding:6px 10px;border-top:1px solid var(--cc-color-border);background:var(--cc-color-surface)}
+.lcd-json .lcd-json-msg{font-size:12px;color:var(--cc-color-muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcd-json .lcd-json-msg.lcd-bad{color:var(--cc-color-negative)}
 .lcd-preview{padding:16px;height:100%;box-sizing:border-box;overflow:auto}
-.lcd-status{display:flex;gap:12px;align-items:center;padding:4px 10px;border-top:1px solid var(--lc-color-border);background:var(--lc-color-surface);font-size:11px;color:var(--lc-color-muted);min-height:18px}
-.lcd-status .lcd-bad{color:var(--lc-color-negative)}
-.lcd-status .lcd-good{color:var(--lc-color-positive)}
-.lcd-data-box{border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm);padding:8px;margin-bottom:8px;background:var(--lc-color-background);font-size:12px}
+.lcd-status{display:flex;gap:12px;align-items:center;padding:4px 10px;border-top:1px solid var(--cc-color-border);background:var(--cc-color-surface);font-size:11px;color:var(--cc-color-muted);min-height:18px}
+.lcd-status .lcd-bad{color:var(--cc-color-negative)}
+.lcd-status .lcd-good{color:var(--cc-color-positive)}
+.lcd-data-box{border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);padding:8px;margin-bottom:8px;background:var(--cc-color-background);font-size:12px}
 .lcd-data-box h4{margin:0 0 6px;font-size:12px}
 .lcd-data-box .lcd-fieldlist{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-.lcd-data-box .lcd-chip{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--lc-color-surface);border:1px solid var(--lc-color-border)}
-.lcd-data-box .lcd-chip.lcd-measure{border-color:color-mix(in srgb,var(--lc-color-primary) 50%,transparent)}
-.lcd-data-box textarea{width:100%;box-sizing:border-box;min-height:70px;font-family:var(--lc-font-mono);font-size:11px;border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm);background:var(--lc-color-background);color:inherit;padding:4px}
-.lcd-data-box .lcd-ds{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--lc-color-border)}
+.lcd-data-box .lcd-chip{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--cc-color-surface);border:1px solid var(--cc-color-border)}
+.lcd-data-box .lcd-chip.lcd-measure{border-color:color-mix(in srgb,var(--cc-color-primary) 50%,transparent)}
+.lcd-data-box textarea{width:100%;box-sizing:border-box;min-height:70px;font-family:var(--cc-font-mono);font-size:11px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);color:inherit;padding:4px}
+.lcd-data-box .lcd-ds{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--cc-color-border)}
 .lcd-data-box .lcd-ds:first-of-type{border-top:0}
 .lcd-data-box .lcd-ds b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lcd-data-box .lcd-ds small{color:var(--lc-color-muted)}
+.lcd-data-box .lcd-ds small{color:var(--cc-color-muted)}
 .lcd-data-box .lcd-form{display:grid;gap:4px;margin-top:6px}
-.lcd-data-box .lcd-form input,.lcd-data-box .lcd-form select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-sm);background:var(--lc-color-background);color:inherit;width:100%;box-sizing:border-box}
-.lcd-hint{color:var(--lc-color-muted);font-size:11px;margin:4px 0}
+.lcd-data-box .lcd-form input,.lcd-data-box .lcd-form select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);color:inherit;width:100%;box-sizing:border-box}
+.lcd-hint{color:var(--cc-color-muted);font-size:11px;margin:4px 0}
 @media (max-width:1100px){.lcd-main{grid-template-columns:220px minmax(0,1fr) 280px}}
 `;
 
@@ -283,7 +283,7 @@ export class DesignerComponent extends Component {
 
   /** @param {HTMLElement} el */
   mount(el) {
-    ensureStyles("lc-designer", CSS);
+    ensureStyles("cc-designer", CSS);
     super.mount(el);
     el.tabIndex = 0;
     el.style.height = typeof this.spec.height === "number"
@@ -483,7 +483,7 @@ export class DesignerComponent extends Component {
     if (format === "spec") return Promise.resolve(/** @type {any} */ (doc));
     if (format === "json") return Promise.resolve(JSON.stringify(doc, null, 2));
     return Promise.reject(
-      new LookChartError(ErrorCodes.EXPORT_FAILED, `Designer cannot export "${format}"`),
+      new CodlookChartError(ErrorCodes.EXPORT_FAILED, `Designer cannot export "${format}"`),
     );
   }
 
@@ -591,7 +591,7 @@ export class DesignerComponent extends Component {
   buildFromLibrary(id) {
     const entry = libraryEntry(id);
     if (!entry) {
-      throw new LookChartError(ErrorCodes.SCHEMA_INVALID, `Unknown library entry "${id}"`);
+      throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `Unknown library entry "${id}"`);
     }
     const node = entry.build(this.fieldsFor(null));
     if (this.kind === "dashboard" && entry.size) {
@@ -647,7 +647,7 @@ export class DesignerComponent extends Component {
     }).catch((err) => {
       this.sourceSamples.set(key, { rows: [], fields: [] });
       this.ctx.reportError(
-        toLookChartError(err, ErrorCodes.DATASOURCE_FAILED, `datasource ${key}`),
+        toCodlookChartError(err, ErrorCodes.DATASOURCE_FAILED, `datasource ${key}`),
       );
       this.renderDataPanel();
     }).finally(() => this.sourceLoading.delete(key));
@@ -682,7 +682,7 @@ export class DesignerComponent extends Component {
     if (!isPlainObject(st) || typeof st.key !== "string") return null;
     try {
       const area = st.mode === "session" ? globalThis.sessionStorage : globalThis.localStorage;
-      return area ? { area, key: `lookchart:designer:${st.key}` } : null;
+      return area ? { area, key: `codlook-chart:designer:${st.key}` } : null;
     } catch {
       return null;
     }
@@ -700,7 +700,9 @@ export class DesignerComponent extends Component {
         this.restored = true;
       }
     } catch (err) {
-      this.ctx.reportError(toLookChartError(err, ErrorCodes.COMPONENT_FAILED, "designer storage"));
+      this.ctx.reportError(
+        toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, "designer storage"),
+      );
     }
   }
 
@@ -713,7 +715,9 @@ export class DesignerComponent extends Component {
         JSON.stringify({ document: this.doc, savedAt: new Date().toISOString() }),
       );
     } catch (err) {
-      this.ctx.reportError(toLookChartError(err, ErrorCodes.COMPONENT_FAILED, "designer storage"));
+      this.ctx.reportError(
+        toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, "designer storage"),
+      );
     }
   }
 
@@ -732,7 +736,7 @@ export class DesignerComponent extends Component {
       this.docError = null;
     } catch (err) {
       if (this.doc !== doc) return;
-      this.docError = toLookChartError(err, ErrorCodes.SCHEMA_INVALID).message;
+      this.docError = toCodlookChartError(err, ErrorCodes.SCHEMA_INVALID).message;
     }
     this.renderStatus();
   }
@@ -742,7 +746,7 @@ export class DesignerComponent extends Component {
   renderShell() {
     const body = /** @type {HTMLElement} */ (this.body);
     clear(body);
-    this.el?.classList.add("lc-designer");
+    this.el?.classList.add("cc-designer");
     const toolbar = el("div", { class: "lcd-toolbar" });
     const main = el("div", { class: "lcd-main" });
     const panels = isPlainObject(this.spec.panels) ? this.spec.panels : {};
@@ -850,7 +854,7 @@ export class DesignerComponent extends Component {
         );
         this.flash("JSON panoya kopyalandı");
       } catch (err) {
-        this.ctx.reportError(toLookChartError(err, ErrorCodes.EXPORT_FAILED, "clipboard"));
+        this.ctx.reportError(toCodlookChartError(err, ErrorCodes.EXPORT_FAILED, "clipboard"));
       }
     }, "copy");
     exportMenu.append(exportBtn, exportList);
@@ -945,7 +949,7 @@ export class DesignerComponent extends Component {
       /[^\p{L}\p{N}_-]+/gu,
       "-",
     ).toLowerCase();
-    download(json, `${name || "lookchart"}.json`, "application/json");
+    download(json, `${name || "codlook-chart"}.json`, "application/json");
   }
 
   /** @param {string} text */
@@ -1276,7 +1280,7 @@ export class DesignerComponent extends Component {
       this.loadSample(rows);
       this.flash(`${rows.length} satır yüklendi`);
     } catch (err) {
-      this.ctx.reportError(toLookChartError(err, ErrorCodes.SCHEMA_INVALID, "sample data"));
+      this.ctx.reportError(toCodlookChartError(err, ErrorCodes.SCHEMA_INVALID, "sample data"));
       if (this.ui.leftPane) {
         this.showPanelError(this.ui.leftPane, /** @type {Error} */ (err).message);
       }
@@ -1293,7 +1297,7 @@ export class DesignerComponent extends Component {
       el("div", {
         class: "lcd-err",
         text: message,
-        style: { color: "var(--lc-color-negative)", "font-size": "11px" },
+        style: { color: "var(--cc-color-negative)", "font-size": "11px" },
       }),
     );
   }
@@ -1519,10 +1523,10 @@ export class DesignerComponent extends Component {
     if (this.kind === "dashboard" && this.dashHandle) {
       const node = this.selected ? getNode(this.doc, this.selected) : null;
       const id = node && nodeKind(node) === "widget" ? String(node.id) : null;
-      for (const w of canvas.querySelectorAll(".lc-widget")) {
+      for (const w of canvas.querySelectorAll(".cc-widget")) {
         const match = id !== null && /** @type {HTMLElement} */ (w).dataset.widget === id;
         /** @type {HTMLElement} */ (w).style.outline = match
-          ? "2px solid var(--lc-color-primary)"
+          ? "2px solid var(--cc-color-primary)"
           : "";
       }
     }
@@ -1721,14 +1725,14 @@ export class DesignerComponent extends Component {
     try {
       const parsed = JSON.parse(text);
       if (!isPlainObject(parsed) || typeof parsed.type !== "string") {
-        throw new LookChartError(
+        throw new CodlookChartError(
           ErrorCodes.SCHEMA_INVALID,
           "Belge bir `type` alanı olan nesne olmalı",
         );
       }
       const problems = validate(BASE_SCHEMA, parsed);
       if (problems.length) {
-        throw new LookChartError(
+        throw new CodlookChartError(
           ErrorCodes.SCHEMA_INVALID,
           problems.map((p) => `${p.path}: ${p.message}`).join("; "),
         );
@@ -1737,7 +1741,7 @@ export class DesignerComponent extends Component {
       this.docError = null;
       return true;
     } catch (err) {
-      const lc = toLookChartError(err, ErrorCodes.SCHEMA_INVALID, "designer json");
+      const lc = toCodlookChartError(err, ErrorCodes.SCHEMA_INVALID, "designer json");
       this.docError = lc.message;
       this.ctx.reportError(lc);
       this.renderStatus();
@@ -1799,7 +1803,7 @@ export class DesignerComponent extends Component {
       el("span", { text: nodeLabel(node) }),
       el("small", {
         text: kind === "page" ? "sayfa" : type,
-        style: { color: "var(--lc-color-muted)", "font-weight": "400" },
+        style: { color: "var(--cc-color-muted)", "font-weight": "400" },
       }),
     );
     pane.append(h);
@@ -2525,7 +2529,9 @@ export class DesignerComponent extends Component {
         this.commit(doc, "Taşındı");
         this.select(path);
       } catch (err) {
-        this.ctx.reportError(toLookChartError(err, ErrorCodes.COMPONENT_FAILED, "designer move"));
+        this.ctx.reportError(
+          toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, "designer move"),
+        );
       }
     }
   }

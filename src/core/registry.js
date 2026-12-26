@@ -2,7 +2,7 @@
 // object) or lazily (async loader returning the definition), which is how heavy engines such as
 // charts or maps are code-split without a bundler.
 
-import { ErrorCodes, LookChartError } from "./errors.js";
+import { CodlookChartError, ErrorCodes } from "./errors.js";
 
 /** @typedef {import("./schema.js").Schema} Schema */
 /** @typedef {import("./context.js").RenderContext} RenderContext */
@@ -101,7 +101,7 @@ export async function resolveComponent(type) {
   if (existing) return existing;
   const loader = loaders.get(type);
   if (!loader) {
-    throw new LookChartError(ErrorCodes.UNKNOWN_COMPONENT, `Unknown component type "${type}"`);
+    throw new CodlookChartError(ErrorCodes.UNKNOWN_COMPONENT, `Unknown component type "${type}"`);
   }
   let promise = pending.get(type);
   if (!promise) {
@@ -112,9 +112,13 @@ export async function resolveComponent(type) {
       return def;
     }, (err) => {
       pending.delete(type);
-      throw new LookChartError(ErrorCodes.UNKNOWN_COMPONENT, `Failed to load component "${type}"`, {
-        cause: err,
-      });
+      throw new CodlookChartError(
+        ErrorCodes.UNKNOWN_COMPONENT,
+        `Failed to load component "${type}"`,
+        {
+          cause: err,
+        },
+      );
     });
     pending.set(type, promise);
   }
@@ -177,7 +181,7 @@ export async function resolveDataSource(type) {
   if (existing) return existing;
   const loader = dataSourceLoaders.get(type);
   if (!loader) {
-    throw new LookChartError(ErrorCodes.UNKNOWN_DATASOURCE, `Unknown datasource type "${type}"`);
+    throw new CodlookChartError(ErrorCodes.UNKNOWN_DATASOURCE, `Unknown datasource type "${type}"`);
   }
   const mod = await loader();
   const adapter = "fetch" in mod ? mod : mod.default;

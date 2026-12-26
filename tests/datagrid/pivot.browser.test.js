@@ -17,11 +17,11 @@ const rows = [
 ];
 /** @param {HTMLElement} el */
 const headers = (el) =>
-  [...el.querySelectorAll("thead th .lc-th-label")].map((h) => h.textContent?.trim());
+  [...el.querySelectorAll("thead th .cc-th-label")].map((h) => h.textContent?.trim());
 /** @param {HTMLElement} el */
 const body = (el) =>
-  [...el.querySelectorAll("tbody tr.lc-grid-row")].map((tr) =>
-    [...tr.querySelectorAll("td.lc-cell")].map((td) => td.textContent?.trim())
+  [...el.querySelectorAll("tbody tr.cc-grid-row")].map((tr) =>
+    [...tr.querySelectorAll("td.cc-cell")].map((td) => td.textContent?.trim())
   );
 
 test.browser("pivot renders dimensions, generated columns, row totals and a grand-total row", async () => {
@@ -125,6 +125,6 @@ test.browser("pivot: invalid spec is rejected by the schema, bad aggregator repo
   });
   await h.ready.catch(() => {});
   await tick();
-  assert.ok(el2.querySelector(".lc-error"), "unknown aggregator renders an error box");
+  assert.ok(el2.querySelector(".cc-error"), "unknown aggregator renders an error box");
   h.destroy();
 });

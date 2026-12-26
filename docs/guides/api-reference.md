@@ -21,7 +21,7 @@ içe nesneleri, `anahtar[].alt` dizi öğelerini gösterir.
 | `registerDataSource`, `registerLazyDataSource`, `resolveDataSource`, `hasDataSource`               | Veri kaynağı registry'si                                                                 |
 | `Component`, `RenderContext`, `mountChild`, `isVisible`                                            | Bileşen yazarları için temel sınıflar                                                    |
 | `Emitter`                                                                                          | Olay yayımlayıcı (`on`, `off`, `emit`, `once`)                                           |
-| `LookChartError`, `ErrorCodes`, `toLookChartError`                                                 | Hata modeli                                                                              |
+| `CodlookChartError`, `ErrorCodes`, `toCodlookChartError`                                                 | Hata modeli                                                                              |
 
 ### Veri ve ifadeler
 
@@ -62,81 +62,81 @@ içe nesneleri, `anahtar[].alt` dizi öğelerini gösterir.
 
 ## Temel şema (tüm bileşenler)
 
-```lc-schema base
+```cc-schema base
 ```
 
 ## Bileşen şemaları
 
 ### chart
 
-```lc-schema chart
+```cc-schema chart
 ```
 
 ### table
 
-```lc-schema table
+```cc-schema table
 ```
 
 ### map
 
-```lc-schema map
+```cc-schema map
 ```
 
 ### report
 
-```lc-schema report
+```cc-schema report
 ```
 
 ### dashboard
 
-```lc-schema dashboard
+```cc-schema dashboard
 ```
 
 ### designer
 
-```lc-schema designer
+```cc-schema designer
 ```
 
 ### stat
 
-```lc-schema stat
+```cc-schema stat
 ```
 
 ### text
 
-```lc-schema text
+```cc-schema text
 ```
 
 ### html
 
-```lc-schema html
+```cc-schema html
 ```
 
 ### row
 
-```lc-schema row
+```cc-schema row
 ```
 
 ### column
 
-```lc-schema column
+```cc-schema column
 ```
 
 ## Veri kaynağı şemaları
 
 ### rest
 
-```lc-schema datasource:rest
+```cc-schema datasource:rest
 ```
 
 ### graphql
 
-```lc-schema datasource:graphql
+```cc-schema datasource:graphql
 ```
 
 ### websocket
 
-```lc-schema datasource:websocket
+```cc-schema datasource:websocket
 ```
 
 ## Olaylar

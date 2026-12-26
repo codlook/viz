@@ -30,7 +30,7 @@ export function loadVendor(rel) {
  */
 export function loadVendorScript(rel) {
   const url = vendorUrl(rel);
-  const existing = document.querySelector(`script[data-lc-vendor="${url}"]`);
+  const existing = document.querySelector(`script[data-cc-vendor="${url}"]`);
   if (existing) {
     return existing.hasAttribute("data-loaded")
       ? Promise.resolve()
@@ -42,7 +42,7 @@ export function loadVendorScript(rel) {
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = url;
-    script.dataset.lcVendor = url;
+    script.dataset.ccVendor = url;
     script.addEventListener("load", () => {
       script.setAttribute("data-loaded", "");
       resolve();
@@ -58,10 +58,10 @@ export function loadVendorScript(rel) {
  */
 export function loadVendorStyle(rel) {
   const url = vendorUrl(rel);
-  if (document.querySelector(`link[data-lc-vendor="${url}"]`)) return;
+  if (document.querySelector(`link[data-cc-vendor="${url}"]`)) return;
   const link = document.createElement("link");
   link.rel = "stylesheet";
   link.href = url;
-  link.dataset.lcVendor = url;
+  link.dataset.ccVendor = url;
   document.head.append(link);
 }

@@ -320,16 +320,16 @@ export function formatValue(value, formatSpec, opts = {}) {
 /**
  * Returns a sign class for conditional styling of numeric values.
  * @param {unknown} value
- * @returns {"lc-negative"|"lc-positive"|"lc-zero"|""}
+ * @returns {"cc-negative"|"cc-positive"|"cc-zero"|""}
  */
 export function signClass(value) {
   const numeric = toNumeric(value);
   if (numeric === null) return "";
   if (typeof numeric === "number") {
-    return numeric < 0 ? "lc-negative" : numeric > 0 ? "lc-positive" : "lc-zero";
+    return numeric < 0 ? "cc-negative" : numeric > 0 ? "cc-positive" : "cc-zero";
   }
-  if (numeric.startsWith("-")) return /^-0(\.0+)?$/.test(numeric) ? "lc-zero" : "lc-negative";
-  return /^0(\.0+)?$/.test(numeric) ? "lc-zero" : "lc-positive";
+  if (numeric.startsWith("-")) return /^-0(\.0+)?$/.test(numeric) ? "cc-zero" : "cc-negative";
+  return /^0(\.0+)?$/.test(numeric) ? "cc-zero" : "cc-positive";
 }
 
 /**

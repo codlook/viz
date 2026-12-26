@@ -1,6 +1,6 @@
 # Test
 
-LookChart'ta test edilmemiş özellik "bitmiş" sayılmaz. Her modülün saf (DOM'suz) katmanı Deno
+Codlook Chart'ta test edilmemiş özellik "bitmiş" sayılmaz. Her modülün saf (DOM'suz) katmanı Deno
 altında, DOM'a bağlı katmanı gerçek tarayıcıda test edilir; aynı test dosyaları iki ortamda da
 çalışır.
 
@@ -75,7 +75,7 @@ deterministik verir; tarayıcı testleri gerçek `fetch` ve `WebSocket` ile çal
 ## Dokümantasyon doğrulaması
 
 `tests/docs/content.test.js`, bu portaldaki **her** JSON örneğini (iç içe bileşenler dahil) gerçek
-şemalara karşı doğrular, her iç bağlantının bir sayfaya ve başlığa gittiğini, her `lc-schema`
+şemalara karşı doğrular, her iç bağlantının bir sayfaya ve başlığa gittiğini, her `cc-schema`
 bloğunun kayıtlı bir türe işaret ettiğini denetler. Böylece belgeler kütüphanenin desteklemediği bir
 özelliği gösteremez.
 

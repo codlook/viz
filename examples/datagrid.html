@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LookChart – DataGrid Örnekleri</title>
+    <title>Codlook Chart – DataGrid Örnekleri</title>
     <style>
     body {
       margin: 0;
@@ -53,7 +53,7 @@
       font-family: ui-monospace, monospace;
       white-space: pre-wrap;
     }
-    .lc-root {
+    .cc-root {
       border-radius: 8px;
       padding: 12px;
     }
@@ -69,7 +69,7 @@
   </head>
   <body>
     <header>
-      <h1>LookChart DataGrid örnekleri</h1>
+      <h1>Codlook Chart DataGrid örnekleri</h1>
       <span id="count"></span>
       <button id="toggle">Koyu tema</button>
     </header>
@@ -176,7 +176,7 @@
               field: "dueDays",
               header: "Vade (gün)",
               type: "integer",
-              styles: [{ when: "value > 60 and not paid", class: "lc-negative", bold: true }],
+              styles: [{ when: "value > 60 and not paid", class: "cc-negative", bold: true }],
             },
             { field: "paid", header: "Ödendi" },
           ],

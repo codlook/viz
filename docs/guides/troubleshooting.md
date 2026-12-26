@@ -1,7 +1,7 @@
 # Sorun Giderme
 
-Hatalar `LookChartError` olarak fırlatılır ya da `onError` seçeneğine iletilir; bileşen içi hatalar
-yerinde kırmızı `.lc-error` kutusuyla görünür. Önce `code` alanına bakın.
+Hatalar `CodlookChartError` olarak fırlatılır ya da `onError` seçeneğine iletilir; bileşen içi hatalar
+yerinde kırmızı `.cc-error` kutusuyla görünür. Önce `code` alanına bakın.
 
 ## Hata kodları
 

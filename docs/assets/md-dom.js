@@ -10,8 +10,27 @@ import { isSafeUrl } from "../../src/core/sanitize.js";
  *   resolveLink?: (href: string) => { href: string, external: boolean },
  *   codeBlock?: (lang: string, meta: string, text: string) => Element | null | undefined,
  *   headingLinks?: boolean,
+ *   lang?: "tr" | "en",
  * }} RenderOptions
  */
+
+/** Labels of the renderer's own controls (copy button, heading links) per language. */
+export const MD_LABELS = {
+  tr: { copy: "Kopyala", copied: "Kopyalandı", copyFailed: "Kopyalanamadı", link: "Bağlantı" },
+  en: { copy: "Copy", copied: "Copied", copyFailed: "Copy failed", link: "Link" },
+};
+
+/** Callout labels (`> **Not:** …`) recognised in both languages, mapped to one CSS class each. */
+const CALLOUTS = {
+  not: "not",
+  uyarı: "uyari",
+  ipucu: "ipucu",
+  önemli: "onemli",
+  note: "not",
+  warning: "uyari",
+  tip: "ipucu",
+  important: "onemli",
+};
 
 /**
  * @param {Block[]} blocks
@@ -41,7 +60,7 @@ function renderBlock(b, opts) {
         h.append(
           el("a", {
             class: "md-anchor",
-            attrs: { href: target, "aria-label": "Bağlantı" },
+            attrs: { href: target, "aria-label": MD_LABELS[opts.lang ?? "tr"].link },
             text: "#",
           }),
         );
@@ -53,7 +72,7 @@ function renderBlock(b, opts) {
     case "code": {
       const custom = opts.codeBlock?.(b.lang, b.meta, b.text);
       if (custom) return custom;
-      return codeElement(b.lang, b.text);
+      return codeElement(b.lang, b.text, opts.lang);
     }
     case "list": {
       const list = el(b.ordered ? "ol" : "ul");
@@ -105,19 +124,15 @@ function renderBlock(b, opts) {
       quote.append(renderBlocks(b.children, opts));
       const first = quote.querySelector("p > strong:first-child");
       const label = first?.textContent?.replace(/:$/, "").toLocaleLowerCase("tr");
-      if (label && ["not", "uyarı", "ipucu", "önemli"].includes(label)) {
-        quote.classList.add(`md-${slug(label)}`);
-      }
+      const cls = label && Object.hasOwn(CALLOUTS, label)
+        ? CALLOUTS[/** @type {keyof typeof CALLOUTS} */ (label)]
+        : "";
+      if (cls) quote.classList.add(`md-${cls}`);
       return quote;
     }
     case "hr":
       return el("hr");
   }
-}
-
-/** @param {string} s */
-function slug(s) {
-  return s.replace(/ı/g, "i").replace(/[^a-z]/g, "");
 }
 
 /**
@@ -166,24 +181,26 @@ export function renderInlines(inlines, opts) {
  * Code block with language label, lightweight token colouring and a copy button.
  * @param {string} lang
  * @param {string} text
+ * @param {"tr"|"en"} [uiLang] language of the copy button label
  */
-export function codeElement(lang, text) {
+export function codeElement(lang, text, uiLang = "tr") {
+  const L = MD_LABELS[/** @type {"tr"|"en"} */ (uiLang)] ?? MD_LABELS.tr;
   const code = el("code", { class: lang ? `language-${lang}` : "" });
   code.append(...highlight(lang, text));
   const pre = el("pre", { children: [code] });
   const copy = el("button", {
     class: "md-copy",
-    attrs: { type: "button", title: "Kopyala" },
-    text: "Kopyala",
+    attrs: { type: "button", title: L.copy },
+    text: L.copy,
   });
   copy.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(text);
-      copy.textContent = "Kopyalandı";
+      copy.textContent = L.copied;
     } catch {
-      copy.textContent = "Kopyalanamadı";
+      copy.textContent = L.copyFailed;
     }
-    setTimeout(() => (copy.textContent = "Kopyala"), 1500);
+    setTimeout(() => (copy.textContent = L.copy), 1500);
   });
   return el("div", {
     class: "md-code",

@@ -93,7 +93,7 @@ Durum göstergeleri: `[ ]` planlandı, `[~]` devam ediyor, `[x]` tamamlandı ve 
 
 ## PHASE 10 – Documentation `[x]`
 
-- [x] LookChart bileşenleriyle inşa edilen statik geliştirici portalı (markdown AST, arama, TOC,
+- [x] Codlook Chart bileşenleriyle inşa edilen statik geliştirici portalı (markdown AST, arama, TOC,
       açık/koyu, duyarlı)
 - [x] Canlı playground (JSON ⇄ Designer, ön ayarlar, paylaşım bağlantısı) ve sayfa içi canlı JSON
       örnekleri
@@ -138,5 +138,19 @@ Durum göstergeleri: `[ ]` planlandı, `[~]` devam ediyor, `[x]` tamamlandı ve 
       doğrulama)
 - [x] Eklenti rehberi ve testi (bileşen, veri kaynağı, fonksiyon, toplayıcı, tema)
 - [x] Açılış sayfası, ekran görüntüleri, İngilizce README, GitHub Pages iş akışı, bağlantı denetimi
-- [ ] İngilizce dokümantasyon portalı (31 sayfa çeviri) – sonraki sürüm
+- [x] İngilizce dokümantasyon portalı (28 rehber sayfası `*.en.md`, TR/EN geçişi; kök belgeler
+      Türkçe)
+- [x] Framework entegrasyon rehberi (React, Vue, Svelte, Angular, SSR)
 - [ ] Linux headless görsel baseline'ı – Linux makinede `deno task test:browser --record-visual`
+
+## 0.3.0 – Rakip boşlukları (bkz. [reports/COMPARISON.md](reports/COMPARISON.md))
+
+- [ ] Banded rapor tasarımcısı (grup başlığı/detay/altlık, alan sürükleme, mutlak konum)
+- [ ] Alt rapor (`subreport`) ve rapor parametre paneli
+- [ ] Barkod/QR bileşeni
+- [ ] DOCX ve görüntü dışa aktarma
+- [ ] Kolon grupları ve ağaç grid
+- [ ] İngilizce arayüz metinleri (`strings` sözlüğü), RTL, WCAG denetimi
+- [ ] CSV/XLSX dosya veri kaynağı
+- [ ] Referans SQL proxy (ayrı küçük servis: SQL → JSON, parametre bağlama, sayfalama)
+- [ ] Starter projeler (React, Vue) ve npm yayını

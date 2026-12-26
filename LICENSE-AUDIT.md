@@ -5,9 +5,9 @@ Tarih: 2026-12-25 (0.1.0 sürümü için güncellendi) Yöntem: Her paketin `pac
 kopyalarının SHA-256 özetleri `vendor/MANIFEST.lock.json` dosyasında tutulur;
 `deno task vendor:verify` ile yeniden doğrulanır.
 
-## 1. LookChart Lisansı
+## 1. Codlook Chart Lisansı
 
-LookChart **MIT** lisansıyla yayınlanır. Ticari projelerde kullanım, değiştirme ve dağıtım
+Codlook Chart **MIT** lisansıyla yayınlanır. Ticari projelerde kullanım, değiştirme ve dağıtım
 serbesttir; tek yükümlülük lisans metninin korunmasıdır.
 
 ## 2. Çalışma Zamanı Bağımlılıkları (vendor/)
@@ -67,7 +67,7 @@ kullanımda ücretlidir). Kapsam dışı.
 ## 5. Harita Verisi ve Tile Lisansları (kütüphane lisansından ayrıdır)
 
 Harita kütüphanesi (Leaflet) ile harita **verisi** ve **tile hizmeti** farklı lisanslara tabidir.
-LookChart hiçbir tile sağlayıcısına bağlı değildir; sağlayıcı URL'si JSON konfigürasyonunda verilir.
+Codlook Chart hiçbir tile sağlayıcısına bağlı değildir; sağlayıcı URL'si JSON konfigürasyonunda verilir.
 
 | Kaynak                              | Veri lisansı           | Kullanım koşulu                                                                                                         |
 | ----------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |

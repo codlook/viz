@@ -1,4 +1,4 @@
-// JSON schema of the "designer" component: a visual editor whose output is a LookChart spec.
+// JSON schema of the "designer" component: a visual editor whose output is a Codlook Chart spec.
 
 export const schema = {
   type: "object",

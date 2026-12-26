@@ -1,6 +1,16 @@
-# LookChart
+<p align="center">
+  <img src="docs/assets/brand/logo.svg" alt="Codlook Chart" width="440" />
+</p>
 
-English: [README.md](README.md)
+# Codlook Chart
+
+[![CI](https://github.com/codlook/codlook-chart/actions/workflows/ci.yml/badge.svg)](https://github.com/codlook/codlook-chart/actions/workflows/ci.yml)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-1d4ed8.svg)](LICENSE)
+[![Belgeler](https://img.shields.io/badge/belgeler-TR%20%7C%20EN-0b2447.svg)](https://codlook.github.io/codlook-chart/docs/)
+
+English: [README.md](README.md) · DevExpress/Syncfusion karşılaştırması:
+[reports/COMPARISON.md](reports/COMPARISON.md) · Portal İngilizce ve Türkçe (sağ üstten geçiş,
+[docs/?lang=en](docs/?lang=en))
 
 [![Dashboard örneği](docs/assets/screenshots/dashboard.png)](examples/dashboard.html)
 
@@ -38,12 +48,13 @@ Yerel geliştirme için depo bir statik sunucuyla sunulmalıdır (`deno task ser
 
 ## Kurulum
 
-| Yol                                      | Açıklama                                                                         |
-| ---------------------------------------- | -------------------------------------------------------------------------------- |
-| `npm install lookchart`                  | `import { render } from "lookchart"` (kaynak ESM, TypeScript bildirimleri dâhil) |
-| `dist/lookchart/esm/index.js`            | Minified, kod bölmeli ESM; `deno task build` üretir, sürüm arşivinde gelir       |
-| `dist/lookchart/bundle/lookchart.min.js` | Tek dosya ESM                                                                    |
-| `src/index.js`                           | Derlemesiz kaynak; `vendor/` ile birlikte yayınlanır                             |
+| Yol                                      | Açıklama                                                                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Git / GitHub sürümü                      | `git clone` veya sürüm arşivi (`codlook-chart-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                            |
+| npm                                      | Henüz yayınlanmadı; paket hazır (`package.json`, `deno task pack`). İlk npm yayınından sonra `npm install codlook-chart` çalışır |
+| `dist/codlook-chart/esm/index.js`            | Minified, kod bölmeli ESM; `deno task build` üretir, sürüm arşivinde gelir                                                   |
+| `dist/codlook-chart/bundle/codlook-chart.min.js` | Tek dosya ESM                                                                                                                |
+| `src/index.js`                           | Derlemesiz kaynak; `vendor/` ile birlikte yayınlanır                                                                         |
 
 `vendor/` (ECharts, Leaflet, decimal.js, ExcelJS, pdfmake) yalnızca ilgili bileşen kullanıldığında
 yüklenir. Ayrıntı: `docs/guides/installation.md`, sürüm notları:
@@ -56,7 +67,7 @@ yüklenir. Ayrıntı: `docs/guides/installation.md`, sürüm notları:
 - [LICENSE-AUDIT.md](LICENSE-AUDIT.md) – bağımlılık lisansları
 - [ROADMAP.md](ROADMAP.md) – geliştirme aşamaları
 - [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md)
-- `docs/` – geliştirici portalı (LookChart'ın kendi bileşenleriyle inşa edilir): `deno task serve`
+- `docs/` – geliştirici portalı (Codlook Chart'ın kendi bileşenleriyle inşa edilir): `deno task serve`
   sonrası `http://localhost:4173/docs/` – canlı örnekler, Playground, şemadan üretilen API referansı
 
 ## Durum

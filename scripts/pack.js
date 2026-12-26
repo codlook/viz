@@ -1,12 +1,12 @@
 // Creates the npm tarball (package/ prefix, like `npm pack`) without npm, using the system `tar`.
-// Contents follow package.json "files" plus package.json itself. Output: release/lookchart-<version>.tgz
+// Contents follow package.json "files" plus package.json itself. Output: release/codlook-chart-<version>.tgz
 
 const ROOT = new URL("../", import.meta.url);
 const pkg = JSON.parse(await Deno.readTextFile(new URL("package.json", ROOT)));
 const outDir = new URL("release/", ROOT);
 await Deno.mkdir(outDir, { recursive: true });
 const name = `${pkg.name}-${pkg.version}.tgz`;
-const staging = await Deno.makeTempDir({ prefix: "lookchart-pack-" });
+const staging = await Deno.makeTempDir({ prefix: "codlook-chart-pack-" });
 const pkgDir = `${staging}/package`;
 await Deno.mkdir(pkgDir);
 

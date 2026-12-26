@@ -38,7 +38,7 @@ tamamen kendi DataGrid'imiz yazıldı. Bileşen adı `table`; `src/datagrid/` al
   class/color/background/bold/italic), `rowClass` ifadesi, `colorBySign`, borç/alacak renkleri,
   `blankZero`.
 - **Master-detail:** `detail` spec'i satır kapsamıyla `{{ }}` interpolasyonu alır ve `mountChild`
-  ile herhangi bir LookChart bileşeni (tablo, grafik, satır konteyneri…) olarak açılır; açık
+  ile herhangi bir Codlook Chart bileşeni (tablo, grafik, satır konteyneri…) olarak açılır; açık
   paneller sanal kaydırmada korunur.
 - **Export:** `handle.export("csv" | "tsv" | "json" | "rows")`; CSV BOM'lu, Türkçe Excel için `;`
   ayraçlı, hücreler görünen biçimle yazılır (`raw: true` ham değer).

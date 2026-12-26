@@ -68,7 +68,7 @@ test.browser("portal: shell, navigation, breadcrumbs, TOC, pager, live block, co
   assert.equal(el.querySelector(".dp-article h1")?.textContent, "Giriş");
   assert.ok(el.querySelectorAll(".dp-toc a").length >= 3, "toc built from h2/h3");
   assert.ok(
-    el.querySelector(".dp-version-block .lc-stat-value"),
+    el.querySelector(".dp-version-block .cc-stat-value"),
     "version KPIs rendered by stat component",
   );
   assert.ok(el.querySelector(".dp-article .md-table"), "markdown table");
@@ -78,18 +78,18 @@ test.browser("portal: shell, navigation, breadcrumbs, TOC, pager, live block, co
   );
   // live example renders a real chart and re-renders on edit
   const live = /** @type {HTMLElement} */ (el.querySelector(".dp-live"));
-  assert.ok(live.querySelector(".lv-output .lc-chart"), "live block rendered a chart");
+  assert.ok(live.querySelector(".lv-output .cc-chart"), "live block rendered a chart");
   const ta = /** @type {HTMLTextAreaElement} */ (live.querySelector(".lv-editor"));
   ta.value = ta.value.replace('"type": "chart"', '"type": "table"');
   ta.dispatchEvent(new Event("input"));
   await tick(500);
-  assert.ok(live.querySelector(".lv-output .lc-grid"), "edit switched the live block to a table");
+  assert.ok(live.querySelector(".lv-output .cc-grid"), "edit switched the live block to a table");
   ta.value = "{ bozuk";
   ta.dispatchEvent(new Event("input"));
   await tick(500);
   assert.match(live.querySelector(".lv-status")?.textContent ?? "", /JSON hatası/);
   assert.ok(
-    live.querySelector(".lv-output .lc-grid"),
+    live.querySelector(".lv-output .cc-grid"),
     "last valid render stays while JSON is invalid",
   );
   // navigation through the router
@@ -123,10 +123,10 @@ test.browser("portal: generated blocks – schema tables, component gallery, ven
   const chartTable =
     /** @type {HTMLElement} */ (el.querySelector("#chart ~ .dp-schema, #chart + .dp-block"));
   assert.ok(chartTable, "chart schema block follows its heading");
-  const rows = el.querySelectorAll(".dp-schema .lc-grid tbody tr").length;
+  const rows = el.querySelectorAll(".dp-schema .cc-grid tbody tr").length;
   assert.ok(rows > 100, `schema rows come from live schemas (${rows})`);
   assert.ok(
-    [...el.querySelectorAll(".dp-schema .lc-grid tbody td")].some((td) =>
+    [...el.querySelectorAll(".dp-schema .cc-grid tbody td")].some((td) =>
       td.textContent?.includes("candlestick")
     ),
     "chart kinds listed",
@@ -137,7 +137,7 @@ test.browser("portal: generated blocks – schema tables, component gallery, ven
   const cards = el.querySelectorAll(".dp-card");
   assert.ok(cards.length >= 11, `component gallery lists every registered type (${cards.length})`);
   assert.ok(
-    el.querySelector('.dp-card[data-type="chart"] .lc-chart'),
+    el.querySelector('.dp-card[data-type="chart"] .cc-chart'),
     "gallery card renders a live chart",
   );
   assert.ok(
@@ -154,7 +154,7 @@ test.browser("portal: generated blocks – schema tables, component gallery, ven
   await tick(100);
   await settled(portal, el);
   assert.ok(
-    el.querySelectorAll(".dp-block .lc-grid tbody tr").length >= 6,
+    el.querySelectorAll(".dp-block .cc-grid tbody tr").length >= 6,
     "vendor table from manifest",
   );
   router.set("#/security");
@@ -165,7 +165,7 @@ test.browser("portal: generated blocks – schema tables, component gallery, ven
   await tick(100);
   await settled(portal, el);
   assert.equal(
-    el.querySelector(".dp-article h1")?.textContent?.includes("LookChart"),
+    el.querySelector(".dp-article h1")?.textContent?.includes("Codlook Chart"),
     true,
     "root ARCHITECTURE.md rendered",
   );
@@ -197,11 +197,11 @@ test.browser("portal: search dialog, theme toggle, playground presets and design
   assert.equal(el.querySelector(".dp-article h1")?.textContent, "Chart Engine");
   assert.equal(portal.dialog.open, false, "dialog closed after choosing");
   // theme
-  assert.equal(el.dataset.lcMode, "light");
+  assert.equal(el.dataset.ccMode, "light");
   portal.applyTheme("dark");
-  assert.equal(el.dataset.lcMode, "dark");
+  assert.equal(el.dataset.ccMode, "dark");
   assert.equal(
-    el.querySelector(".dp-live .lc-root")?.getAttribute("data-lc-mode"),
+    el.querySelector(".dp-live .cc-root")?.getAttribute("data-cc-mode"),
     "dark",
     "live blocks follow the theme",
   );
@@ -211,16 +211,16 @@ test.browser("portal: search dialog, theme toggle, playground presets and design
   await tick(100);
   await settled(portal, el);
   const pg = /** @type {HTMLElement} */ (el.querySelector(".dp-playground"));
-  assert.ok(pg.querySelector(".dp-pg-live .lc-grid"), "preset rendered");
+  assert.ok(pg.querySelector(".dp-pg-live .cc-grid"), "preset rendered");
   const select = /** @type {HTMLSelectElement} */ (pg.querySelector(".dp-select"));
   select.value = "kpis";
   select.dispatchEvent(new Event("change"));
   await tick(300);
-  assert.ok(pg.querySelectorAll(".dp-pg-live .lc-stat").length >= 4, "preset switch re-rendered");
+  assert.ok(pg.querySelectorAll(".dp-pg-live .cc-stat").length >= 4, "preset switch re-rendered");
   /** @type {HTMLElement} */ (pg.querySelector('.dp-seg[data-mode="designer"]')).click();
   await tick(400);
   assert.ok(
-    pg.querySelector(".dp-pg-designer.lc-designer"),
+    pg.querySelector(".dp-pg-designer.cc-designer"),
     "designer mounted with the current spec",
   );
   const inst = /** @type {any} */ ([...portal.pageHandles].at(-1)?.instance);
@@ -246,6 +246,83 @@ test.browser("portal: search dialog, theme toggle, playground presets and design
   el.remove();
 });
 
+test.browser("portal: English mode switches shell, sidebar, sources and search; falls back with a notice", async () => {
+  const el = host();
+  const router = memoryRouter("#/introduction");
+  const portal = createPortal(el, {
+    baseUrl: BASE,
+    router,
+    theme: "light",
+    setTitle: false,
+    lang: "en",
+  });
+  await portal.ready;
+  await settled(portal, el);
+  assert.equal(
+    el.querySelector(".dp-side a[data-page='introduction']")?.textContent,
+    "Introduction",
+  );
+  assert.match(
+    el.querySelector(".dp-crumbs")?.textContent ?? "",
+    /Docs.*Getting started.*Introduction/,
+  );
+  assert.equal(el.querySelector(".dp-article h1")?.textContent, "Introduction");
+  assert.equal(el.querySelector(".dp-lang")?.textContent, "Türkçe");
+  assert.ok(!el.querySelector(".dp-notice"), "guide pages have an English source");
+  router.set("#/changelog");
+  await tick(30);
+  await settled(portal, el);
+  assert.ok(el.querySelector(".dp-notice"), "root markdown falls back to Turkish with a notice");
+  assert.match(el.querySelector(".dp-pager")?.textContent ?? "", /Previous.*Release notes/);
+  const index = await portal.ensureIndex();
+  const hit = index.sections.find((s) => s.page === "introduction");
+  assert.ok(hit && !/[çğışöü]/.test(hit.title), "search index built from English sources");
+  /** @type {HTMLButtonElement} */ (el.querySelector(".dp-lang")).click();
+  await tick(30);
+  await settled(portal, el);
+  assert.equal(portal.lang, "tr");
+  assert.match(el.querySelector(".dp-crumbs")?.textContent ?? "", /Belgeler.*Diğer.*Changelog/);
+  assert.ok(!el.querySelector(".dp-notice"), "no notice in Turkish");
+  assert.equal(el.querySelector(".dp-side a[data-page='introduction']")?.textContent, "Giriş");
+  portal.destroy();
+});
+
+test.browser("portal: every English page renders without errors", async () => {
+  const el = host();
+  const router = memoryRouter("#/introduction");
+  const portal = createPortal(el, {
+    baseUrl: BASE,
+    router,
+    theme: "light",
+    setTitle: false,
+    lang: "en",
+  });
+  await portal.ready;
+  /** @type {string[]} */
+  const problems = [];
+  for (const page of PAGES.filter((p) => p.source.startsWith("guides/"))) {
+    router.set(`#/${page.id}`);
+    await tick(30);
+    try {
+      await settled(portal, el, 20000);
+    } catch {
+      problems.push(`${page.id}: timeout`);
+      continue;
+    }
+    await tick(150);
+    if (!el.querySelector(".dp-article h1")) problems.push(`${page.id}: no h1`);
+    if (el.querySelector(".dp-notice")) problems.push(`${page.id}: fell back to Turkish`);
+    for (const err of el.querySelectorAll(".dp-article .cc-error, .dp-article .dp-error")) {
+      problems.push(`${page.id}: ${err.textContent?.slice(0, 120)}`);
+    }
+    for (const status of el.querySelectorAll(".dp-article .lv-status[data-kind='error']")) {
+      problems.push(`${page.id}: live ${status.textContent?.slice(0, 120)}`);
+    }
+  }
+  assert.deepEqual(problems, [], problems.join("\n"));
+  portal.destroy();
+});
+
 test.browser("portal: every page renders without errors", async () => {
   const el = host();
   const router = memoryRouter("#/introduction");
@@ -264,7 +341,7 @@ test.browser("portal: every page renders without errors", async () => {
     }
     await tick(150);
     if (!el.querySelector(".dp-article h1")) problems.push(`${page.id}: no h1`);
-    for (const err of el.querySelectorAll(".dp-article .lc-error, .dp-article .dp-error")) {
+    for (const err of el.querySelectorAll(".dp-article .cc-error, .dp-article .dp-error")) {
       problems.push(`${page.id}: ${err.textContent?.slice(0, 120)}`);
     }
     for (const status of el.querySelectorAll(".dp-article .lv-status[data-kind='error']")) {

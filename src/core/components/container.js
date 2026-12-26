@@ -29,20 +29,20 @@ export class ContainerComponent extends Component {
     const type = /** @type {typeof ContainerComponent} */ (this.constructor).type;
     const gap = this.spec.gap;
     const min = this.spec.minColumnWidth;
-    this.body.classList.add(type === "row" ? "lc-row" : "lc-column");
+    this.body.classList.add(type === "row" ? "cc-row" : "cc-column");
     this.body.style.setProperty(
-      "--lc-row-gap",
+      "--cc-row-gap",
       typeof gap === "number" ? `${gap}px` : String(gap ?? "16px"),
     );
     this.body.style.setProperty(
-      "--lc-col-min",
+      "--cc-col-min",
       typeof min === "number" ? `${min}px` : String(min ?? "240px"),
     );
     for (const child of this.children) child.destroy();
     this.children = [];
     const specs = /** @type {Record<string, unknown>[]} */ (this.spec.components ?? []);
     for (const childSpec of specs) {
-      const slot = el("div", { class: type === "row" ? "lc-col" : "lc-stack-item" });
+      const slot = el("div", { class: type === "row" ? "cc-col" : "cc-stack-item" });
       const span = /** @type {Record<string, unknown>} */ (childSpec).span;
       if (typeof span === "number") slot.style.flexGrow = String(span);
       this.body.append(slot);

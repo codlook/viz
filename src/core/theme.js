@@ -1,4 +1,4 @@
-// Theme engine: a theme is a JSON object converted to `--lc-*` CSS custom properties applied on
+// Theme engine: a theme is a JSON object converted to `--cc-*` CSS custom properties applied on
 // the component root. Base light/dark tokens live here; richer presets live in src/themes/.
 
 import { ensureStyles } from "./dom.js";
@@ -182,9 +182,9 @@ export function themeToCssVars(theme) {
     if (!obj) return;
     for (const [k, v] of Object.entries(obj)) {
       if (Array.isArray(v)) {
-        v.forEach((item, i) => (vars[`--lc-${prefix}-${kebab(k)}-${i}`] = String(item)));
+        v.forEach((item, i) => (vars[`--cc-${prefix}-${kebab(k)}-${i}`] = String(item)));
       } else if (v !== undefined && v !== null) {
-        vars[`--lc-${prefix}-${kebab(k)}`] = String(v);
+        vars[`--cc-${prefix}-${kebab(k)}`] = String(v);
       }
     }
   };
@@ -210,30 +210,30 @@ const kebab = (s) => s.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
  */
 export function applyTheme(el, theme) {
   const resolved = resolveTheme(theme);
-  ensureStyles("lc-base", BASE_CSS);
+  ensureStyles("cc-base", BASE_CSS);
   for (const [k, v] of Object.entries(themeToCssVars(resolved))) el.style.setProperty(k, v);
-  el.dataset.lcTheme = resolved.name ?? "custom";
-  el.dataset.lcMode = resolved.mode ?? "light";
-  el.classList.add("lc-root");
+  el.dataset.ccTheme = resolved.name ?? "custom";
+  el.dataset.ccMode = resolved.mode ?? "light";
+  el.classList.add("cc-root");
   return resolved;
 }
 
 export const BASE_CSS = `
-.lc-root{font-family:var(--lc-font-font-family);font-size:var(--lc-font-font-size);line-height:var(--lc-font-line-height);color:var(--lc-color-text);background:var(--lc-color-background);box-sizing:border-box}
-.lc-root *,.lc-root *::before,.lc-root *::after{box-sizing:inherit}
-.lc-component{position:relative;min-width:0}
-.lc-title{font-weight:var(--lc-font-heading-weight);font-size:1.05em;margin:0 0 8px}
-.lc-subtitle{color:var(--lc-color-muted);font-size:.9em;margin:-4px 0 8px}
-.lc-negative{color:var(--lc-color-negative)}
-.lc-positive{color:var(--lc-color-positive)}
-.lc-zero{color:var(--lc-color-muted)}
-.lc-error{border:1px solid var(--lc-color-negative);background:color-mix(in srgb,var(--lc-color-negative) 8%,transparent);color:var(--lc-color-negative);padding:8px 12px;border-radius:var(--lc-radius-md);font-family:var(--lc-font-mono-family);font-size:.85em;white-space:pre-wrap;word-break:break-word}
-.lc-error-title{font-weight:600;margin-bottom:4px}
-.lc-loading{color:var(--lc-color-muted);padding:12px;text-align:center}
-.lc-empty{color:var(--lc-color-muted);padding:16px;text-align:center;border:1px dashed var(--lc-color-border);border-radius:var(--lc-radius-md)}
-.lc-card{background:var(--lc-color-surface);border:1px solid var(--lc-color-border);border-radius:var(--lc-radius-md);padding:var(--lc-space-card)}
-.lc-row{display:flex;flex-wrap:wrap;gap:var(--lc-row-gap,16px)}
-.lc-row>.lc-col{flex:1 1 0;min-width:var(--lc-col-min,240px)}
-.lc-column{display:flex;flex-direction:column;gap:var(--lc-row-gap,16px)}
-@media print{.lc-root{background:#fff;color:#000}}
+.cc-root{font-family:var(--cc-font-font-family);font-size:var(--cc-font-font-size);line-height:var(--cc-font-line-height);color:var(--cc-color-text);background:var(--cc-color-background);box-sizing:border-box}
+.cc-root *,.cc-root *::before,.cc-root *::after{box-sizing:inherit}
+.cc-component{position:relative;min-width:0}
+.cc-title{font-weight:var(--cc-font-heading-weight);font-size:1.05em;margin:0 0 8px}
+.cc-subtitle{color:var(--cc-color-muted);font-size:.9em;margin:-4px 0 8px}
+.cc-negative{color:var(--cc-color-negative)}
+.cc-positive{color:var(--cc-color-positive)}
+.cc-zero{color:var(--cc-color-muted)}
+.cc-error{border:1px solid var(--cc-color-negative);background:color-mix(in srgb,var(--cc-color-negative) 8%,transparent);color:var(--cc-color-negative);padding:8px 12px;border-radius:var(--cc-radius-md);font-family:var(--cc-font-mono-family);font-size:.85em;white-space:pre-wrap;word-break:break-word}
+.cc-error-title{font-weight:600;margin-bottom:4px}
+.cc-loading{color:var(--cc-color-muted);padding:12px;text-align:center}
+.cc-empty{color:var(--cc-color-muted);padding:16px;text-align:center;border:1px dashed var(--cc-color-border);border-radius:var(--cc-radius-md)}
+.cc-card{background:var(--cc-color-surface);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);padding:var(--cc-space-card)}
+.cc-row{display:flex;flex-wrap:wrap;gap:var(--cc-row-gap,16px)}
+.cc-row>.cc-col{flex:1 1 0;min-width:var(--cc-col-min,240px)}
+.cc-column{display:flex;flex-direction:column;gap:var(--cc-row-gap,16px)}
+@media print{.cc-root{background:#fff;color:#000}}
 `;

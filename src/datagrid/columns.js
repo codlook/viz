@@ -5,7 +5,7 @@ import { formatValue, isDecimalLike, signClass, toDate } from "../core/format.js
 import { evalExpression, interpolate } from "../core/expression/evaluator.js";
 import { rowScope } from "../core/data/compute.js";
 import { getPath, isSafeKey } from "../core/safe.js";
-import { ErrorCodes, LookChartError } from "../core/errors.js";
+import { CodlookChartError, ErrorCodes } from "../core/errors.js";
 
 /**
  * @typedef {Object} ColumnSpec
@@ -164,7 +164,7 @@ export function normalizeColumns(spec, rows) {
   const seen = new Set();
   return defs.map((def) => {
     if (!isSafeKey(def.field) || def.field.split(".").some((p) => !isSafeKey(p))) {
-      throw new LookChartError(ErrorCodes.UNSAFE_KEY, `Unsafe column field "${def.field}"`);
+      throw new CodlookChartError(ErrorCodes.UNSAFE_KEY, `Unsafe column field "${def.field}"`);
     }
     const merged = { ...defaults, ...def };
     let key = merged.field;

@@ -148,7 +148,7 @@ export function generateSpecTypes(input) {
     );
   }
   out.push(
-    `/** Any component spec accepted by render(). */\nexport type LookChartSpec = ${
+    `/** Any component spec accepted by render(). */\nexport type CodlookChartSpec = ${
       names.join(" | ")
     };\n`,
   );

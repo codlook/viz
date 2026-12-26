@@ -38,7 +38,7 @@ Tarayıcı testleri: `deno task serve` sonrası `http://localhost:4173/tests/` a
 - Yeni bağımlılık eklemeden önce LICENSE-AUDIT.md ve ARCHITECTURE.md güncellenir; MIT ile uyumsuz
   lisans kabul edilmez.
 - `eval`, `new Function`, `innerHTML` ile ham veri yazımı yasaktır.
-- Hatalar yutulmaz; `LookChartError` ile fırlatılır veya `error` olayı yayınlanır.
+- Hatalar yutulmaz; `CodlookChartError` ile fırlatılır veya `error` olayı yayınlanır.
 - Commit mesajları Conventional Commits biçimindedir (`feat(core): ...`, `fix(datagrid): ...`).
 
 ## Statik site ve bağlantılar
@@ -53,6 +53,11 @@ Tarayıcı testleri: `deno task serve` sonrası `http://localhost:4173/tests/` a
   ileri sarılır, paket ~6 s duvar saatinde biter. "No summary found" görürseniz sayfa bütçeyi
   tüketmiştir; `"--url=/tests/?trace=1"` ile hangi testin zaman yediğini görün, uzun zamanlayıcı
   bırakan testi düzeltin.
+- Dokümantasyon iki dillidir: her `docs/guides/<id>.md` (Türkçe) için `docs/guides/<id>.en.md`
+  (İngilizce) bulunur ve `tests/docs/content.test.js` ikisinin aynı başlık/kod bloğu dizilimine
+  sahip olmasını şart koşar. Bir rehberi değiştirirken diğer dildeki dosyayı da güncelleyin; kod
+  bloklarında anahtar ve veri değerleri aynı kalır, yalnızca görünür etiketler çevrilir. Kök
+  belgeler (CHANGELOG, ROADMAP, …) yalnızca Türkçedir ve portalda uyarıyla gösterilir.
 - Eklenti noktaları (`registerComponent`, `registerDataSource`, …) için örnekler
   `docs/guides/plugins.md`'de; `tests/core/plugins.test.js` aynı örnekleri çalıştırır, rehberi
   değiştirirseniz testi de güncelleyin.
@@ -62,6 +67,8 @@ Tarayıcı testleri: `deno task serve` sonrası `http://localhost:4173/tests/` a
 
 ## Sürüm çıkarma
 
+0. İlk GitHub push'unda `package.json` içine `repository`, `homepage` ve `bugs` alanlarını depo
+   adresiyle ekleyin; README rozetleri ve CDN örnekleri aynı adresi kullanır.
 1. `package.json`, `deno.json` ve `src/core/index.js` içindeki `VERSION` aynı semver değerine
    getirilir; `CHANGELOG.md`'de `[Unreleased]` altındakiler `## [x.y.z] - tarih` bölümüne taşınır;
    `RELEASE-NOTES.md` güncellenir.

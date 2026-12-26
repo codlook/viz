@@ -1,16 +1,16 @@
 # Giriş
 
-LookChart, **JSON tanımıyla çalışan**, açık kaynaklı (MIT), tarayıcı-native bir raporlama, iş zekâsı
+Codlook Chart, **JSON tanımıyla çalışan**, açık kaynaklı (MIT), tarayıcı-native bir raporlama, iş zekâsı
 ve veri görselleştirme motorudur. Derleme adımı ve Node.js gerektirmez: ES modülleri doğrudan
 tarayıcıda çalışır. Muhasebe, finans, ticaret ve stok yazılımlarının ihtiyaç duyduğu grafik, veri
 tablosu, harita, finansal hesaplama, basılabilir rapor, dashboard ve dışa aktarma yeteneklerini tek
 bir `render()` çağrısının arkasında toplar. Pivot tablo, şemadan üretilen TypeScript tipleri ve
 eklenti noktaları (bkz. Eklentiler) 0.2.0 ile gelir.
 
-```lc-version
+```cc-version
 ```
 
-## Neden LookChart?
+## Neden Codlook Chart?
 
 - **Tek JSON, tüm bileşenler.** Grafik, tablo, harita, rapor ve dashboard aynı temel şemayı
   paylaşır: `data`, `datasource`, `filters`, `sort`, `groupBy`, `aggregates`, `computed`, `theme`.
@@ -65,7 +65,7 @@ Aşağıdaki tanımı düzenleyin; grafik her tuş vuruşunda yeniden çizilir. 
 3. [JSON Yapılandırması](#/json-configuration) ile tüm bileşenlerin paylaştığı anahtarları öğrenin.
 4. İhtiyacınız olan motorun sayfasına geçin ve [Playground](#/playground)'da deneyin.
 
-> **Not:** Bu portal, LookChart'ın kendi bileşenleriyle çizilir. Üstteki sürüm kartları `stat`, API
+> **Not:** Bu portal, Codlook Chart'ın kendi bileşenleriyle çizilir. Üstteki sürüm kartları `stat`, API
 > referansındaki özellik tabloları `table`, örnek galerisi `row` + `html` bileşenidir. Kütüphanenin
 > desteklemediği hiçbir özellik burada varmış gibi gösterilmez; her JSON örneği test paketinde
 > şemaya karşı doğrulanır.
