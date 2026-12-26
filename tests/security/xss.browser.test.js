@@ -66,7 +66,7 @@ function dangerousNodes(root) {
   for (const el of root.querySelectorAll("*")) {
     const tag = el.tagName.toLowerCase();
     // The dashboard's own filter controls are library markup, not injected content.
-    if (/^(select|input)$/.test(tag) && el.closest(".cc-dash-filter")) continue;
+    if (/^(select|input)$/.test(tag) && el.closest(".cv-dash-filter")) continue;
     if (
       [
         "script",
@@ -223,7 +223,7 @@ test.browser("security: data values reach text, stat, table, chart tooltip and r
   const pie = /** @type {any} */ (handles[4].instance);
   pie.chart.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: 1 });
   await tick(150);
-  const tip = box.querySelector(".cc-chart div[style*='position: absolute']");
+  const tip = box.querySelector(".cv-chart div[style*='position: absolute']");
   assert.ok(tip, "tooltip element exists");
   assert.ok(
     /** @type {HTMLElement} */ (tip).textContent?.includes("<img"),
@@ -243,7 +243,7 @@ test.browser("security: data values reach text, stat, table, chart tooltip and r
   );
   // Rendered text is the literal payload.
   assert.ok(
-    box.querySelector(".cc-text")?.textContent?.includes("<script>__xss()</script>"),
+    box.querySelector(".cv-text")?.textContent?.includes("<script>__xss()</script>"),
     "text component shows payload literally",
   );
   for (const h of handles) h.destroy();
@@ -264,7 +264,7 @@ test.browser("security: template expressions cannot escape into JavaScript", asy
   assert.equal(g.__xssHits, 0);
   const text = host.textContent ?? "";
   assert.ok(
-    text.includes("ok") || host.querySelector(".cc-error"),
+    text.includes("ok") || host.querySelector(".cv-error"),
     "renders or reports an error, never executes",
   );
   h.destroy();

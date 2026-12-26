@@ -1,9 +1,9 @@
 # Data Sources
 
-In Codlook Chart, data arrives in three ways: inline `data`, a `datasource` object, or a named source in
-the `datasources` map. Sources are **adapters**; `rest`, `graphql` and `websocket` are built in, and
-new ones are added with `registerDataSource`. Whatever the source, rows pass through the same data
-pipeline.
+In Codlook VIZ, data arrives in three ways: inline `data`, a `datasource` object, or a named source
+in the `datasources` map. Sources are **adapters**; `rest`, `graphql`, `websocket`, `file` and
+`odata` are built in, and new ones are added with `registerDataSource`. Whatever the source, rows
+pass through the same data pipeline.
 
 ## Named sources
 
@@ -146,6 +146,127 @@ delimiter (`;`, `,`, tab) is detected automatically, and quoted fields and decim
 supported. The same parser is exported from Core as `parseCsv` and is used by the Designer's sample
 data loader.
 
+## File source (CSV, JSON, XLSX)
+
+The `file` source reads tabular data from a file. The file is either fetched from `url` (relative or
+`http(s)`; `data:` and `blob:` addresses are rejected) or is a `File`/`Blob` the application hands
+over at `render` time: `render(target, spec, { files: { upload: file } })` with
+`{ "type": "file", "name": "upload" }` in the spec. This is the shortest way to bind an Excel file
+picked through an `<input type="file">` to a table.
+
+```js
+const input = document.querySelector("#file");
+input.addEventListener("change", () => {
+  render("#table", {
+    type: "table",
+    datasource: { type: "file", name: "upload", sheet: "Sales", infer: true },
+  }, { files: { upload: input.files[0] } });
+});
+```
+
+| Key                                                       | Description                                                                                                                      |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `url` / `name`                                            | Exactly one: the file address or the key inside `options.files`                                                                  |
+| `format`                                                  | `csv`, `json`, `xlsx` or `auto` (default): extension, content type, then content (JSON if it parses, else CSV)                   |
+| `sheet`, `range`                                          | XLSX: sheet name or 0-based index (default first sheet); a cell range such as `"A1:F200"`                                        |
+| `header`                                                  | The first row holds column names (default `true`); `false` → `col1`, `col2`… Empty or duplicate headers become `colN` too        |
+| `skipRows`                                                | Rows skipped before the header (title text, note lines)                                                                          |
+| `path`                                                    | JSON: dotted path to the rows array (`"data.rows"`); omitted → the array or the first array field; arrays of arrays use a header |
+| `delimiter`                                               | CSV delimiter (`;`, `,`, tab, pipe); omitted → detected from the first line                                                      |
+| `encoding`                                                | Text encoding (`utf-8`, `windows-1254` …)                                                                                        |
+| `infer`                                                   | `true` → numeric-looking text (`1.234,56` and `1,234.56`), `true`/`false` and `dd.MM.yyyy` dates are converted                   |
+| `mapping`                                                 | Same field mapping / `transform` as REST                                                                                         |
+| `cache`, `auth`, `headers`, `timeout`, `retry`, `refresh` | Same as REST for files fetched from `url`                                                                                        |
+
+CSV cells stay text (without `infer`); column types or `computed` fields convert them. In XLSX,
+numbers stay numbers, dates become ISO strings (date only when the time is 00:00), formulas yield
+their cached result and rich text flattens to plain text. XLSX reading uses ExcelJS, loaded lazily
+in the browser; in DOM-less environments such as Deno/Node, `xlsx` throws an explicit error.
+
+```json
+{
+  "type": "table",
+  "datasource": {
+    "type": "file",
+    "url": "/uploads/sales.csv",
+    "delimiter": ";",
+    "infer": true
+  },
+  "columns": [
+    { "field": "date", "header": "Date", "type": "date" },
+    { "field": "region", "header": "Region" },
+    { "field": "amount", "header": "Amount", "type": "number", "format": "currency" }
+  ]
+}
+```
+
+```json fragment
+{
+  "type": "file",
+  "url": "/exports/report.json",
+  "path": "result.rows",
+  "skipRows": 0,
+  "mapping": { "fields": { "date": "date", "amount": "amount" } }
+}
+```
+
+## OData
+
+The `odata` source connects to OData v4 (JSON) services: `$select`, `$expand`, `$filter`,
+`$orderby`, `$top`, `$skip` and `$count` are produced from the spec; `@odata.count` becomes the
+total row count and `@odata.nextLink` the next page. With `pagination.mode: "server"` the table's
+column filters, search box, sort and page travel to the server: filters as `contains(field,'text')`,
+search as an `or` over `searchFields`, sort as `$orderby`, page as `$top`/`$skip`. Values are always
+escaped (`'O''Reilly'`); a text such as `x' or 1 eq 1` cannot break the query. Property names are
+validated and `Customer.Name` becomes the navigation path `Customer/Name`.
+
+| Key                                               | Description                                                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `url`, `entity`                                   | Service root (+ `entity`) or the entity set address itself                                                     |
+| `select`, `expand`                                | `$select` (array or comma-separated text) and `$expand` (passed through)                                       |
+| `filter`                                          | Raw `$filter`; joined to the other filters with `and`                                                          |
+| `filters`                                         | Same shape as the pipeline's `filters` (`field/op/value`, `and`/`or`/`not`), translated to OData               |
+| `orderby`, `top`, `skip`                          | `$orderby` when the component sends no sort; `$top`/`$skip` in client mode                                     |
+| `count`                                           | `$count=true` (default); when `false` the total is inferred from the presence of `nextLink`                    |
+| `searchFields`                                    | Fields the search box scans with `contains` in server mode (searching without them is an explicit error)       |
+| `pagination`                                      | `{ mode, pageSize, maxPages }`; `mode`: `client`, `all` or `server`; `all` follows `nextLink` up to `maxPages` |
+| `params`, `headers`, `auth`                       | Extra query parameters, headers and the auth provider (same as REST; secrets never go in the spec)             |
+| `cache`, `timeout`, `retry`, `refresh`, `mapping` | Same as REST                                                                                                   |
+
+Supported filter operators: `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `nin`, `contains`,
+`notContains`, `startsWith`, `endsWith`, `between`, `isNull`, `notNull`, `isEmpty`, `notEmpty`,
+`isTrue`, `isFalse`. Numbers and booleans are written bare, ISO 8601 date strings and `Date` values
+bare (`Edm.Date`/`DateTimeOffset`), other strings quoted. `expr` filters cannot be translated to
+OData.
+
+```json
+{
+  "type": "table",
+  "datasource": {
+    "type": "odata",
+    "url": "https://example.test/odata/",
+    "entity": "Orders",
+    "select": ["Id", "Date", "Customer.Name", "Amount"],
+    "filters": [{ "field": "Status", "op": "in", "value": ["open", "paid"] }],
+    "searchFields": ["Customer.Name"],
+    "pagination": { "mode": "server", "pageSize": 25 }
+  },
+  "columns": [
+    { "field": "Date", "header": "Date", "type": "date" },
+    { "field": "Customer/Name", "header": "Customer" },
+    { "field": "Amount", "header": "Amount", "type": "number", "format": "currency" }
+  ],
+  "pagination": true,
+  "pageSize": 25
+}
+```
+
+The spec above produces
+`$select=Id,Date,Customer/Name,Amount&$filter=Status in ('open','paid')&$count=true&$top=25`; when
+the user sorts by "Amount" and filters the "Customer" column, `$orderby=Amount desc` and
+`contains(Customer/Name,'...')` are added. `buildODataQuery(spec, query)` and `odataFilter(filter)`
+are exported as pure helpers.
+
 ## Cancellation and cleanup
 
 Every source request receives an `AbortSignal`; when the component is destroyed or a new request
@@ -163,5 +284,11 @@ the others are unaffected.
 
 ## Schemas
 
-```cc-schema datasource:websocket
+```cv-schema datasource:websocket
+```
+
+```cv-schema datasource:file
+```
+
+```cv-schema datasource:odata
 ```

@@ -1,6 +1,6 @@
-// Codlook Chart Core Engine public API.
+// Codlook VIZ Core Engine public API.
 
-export { CodlookChartError, ErrorCodes, toCodlookChartError } from "./errors.js";
+export { CodlookVizError, ErrorCodes, toCodlookVizError } from "./errors.js";
 export {
   assertNoPollution,
   cloneJson,

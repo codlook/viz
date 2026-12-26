@@ -26,10 +26,10 @@ jobs:
       - run: deno task release:check
       - run: deno task pack
       - name: Zip dist (CDN / self-hosting)
-        run: cd dist && zip -qr ../release/codlook-chart-dist-${GITHUB_REF_NAME}.zip . && cd ..
+        run: cd dist && zip -qr ../release/codlook-viz-dist-${GITHUB_REF_NAME}.zip . && cd ..
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" release/*.tgz release/*.zip dist/integrity.json \
-            --title "Codlook Chart ${GITHUB_REF_NAME}" --notes-file RELEASE-NOTES.md
+            --title "Codlook VIZ ${GITHUB_REF_NAME}" --notes-file RELEASE-NOTES.md

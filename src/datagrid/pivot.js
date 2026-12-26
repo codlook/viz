@@ -57,7 +57,7 @@ export class PivotComponent extends DataGridComponent {
         align: "right",
         aggregate: spec.columnTotals === false ? false : additive ? String(c.fn) : false,
         blankZero: spec.blankZero ?? false,
-        ...(c.role === "total" ? { class: "cc-pivot-total" } : {}),
+        ...(c.role === "total" ? { class: "cv-pivot-total" } : {}),
       };
     });
     out.showTotals = spec.columnTotals !== false;

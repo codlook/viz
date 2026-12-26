@@ -48,6 +48,7 @@ export const GROUPS = [
       { id: "financial-engine", title: "Financial Engine", en: "Financial engine" },
       { id: "report-engine", title: "Report Engine", en: "Report engine" },
       { id: "dashboard", title: "Dashboard", en: "Dashboard" },
+      { id: "barcode", title: "Barkod ve QR", en: "Barcode and QR" },
     ],
   },
   {

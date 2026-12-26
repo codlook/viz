@@ -29,7 +29,7 @@ const handle = render(target, spec, options);
 | `auth`    | `AuthProvider \| Record<string, AuthProvider>` | Kimlik sağlayıcıları. **Asla JSON'a yazılmaz.**                                                     |
 | `fetch`   | `typeof fetch`                                 | Test ve proxy senaryoları için özel `fetch`.                                                        |
 | `baseUrl` | `string`                                       | Göreli veri kaynağı URL'lerinin kökü.                                                               |
-| `onError` | `(err: CodlookChartError) => void`                | Her hata buraya düşer; verilmezse konsola yazılır.                                                  |
+| `onError` | `(err: CodlookVizError) => void`               | Her hata buraya düşer; verilmezse konsola yazılır.                                                  |
 | `strict`  | `boolean`                                      | Bileşen çalışma zamanı hatalarını yerinde göstermekle kalmayıp yeniden fırlat (testler ve CI için). |
 
 ### Handle
@@ -48,7 +48,7 @@ const handle = render(target, spec, options);
 
 ## Yerleşik bileşenler
 
-```cc-components
+```cv-components
 ```
 
 ### stat
@@ -163,11 +163,11 @@ taşır. Tembel kayıt, ilk kullanımda modülü yükler. Veri kaynakları için
 
 ## Hatalar
 
-Tüm hatalar `CodlookChartError` örneğidir: `code` (`ErrorCodes`), `message`, `details` (`path` gibi).
+Tüm hatalar `CodlookVizError` örneğidir: `code` (`ErrorCodes`), `message`, `details` (`path` gibi).
 Kodlar: `SCHEMA_INVALID`, `UNSAFE_KEY`, `UNKNOWN_COMPONENT`, `UNKNOWN_DATASOURCE`,
 `UNKNOWN_AGGREGATOR`, `UNKNOWN_FUNCTION`, `EXPRESSION_SYNTAX`, `EXPRESSION_RUNTIME`,
 `TARGET_NOT_FOUND`, `UNSAFE_URL`, `DATASOURCE_FAILED`, `UNSUPPORTED_VERSION`, `COMPONENT_FAILED`,
-`EXPORT_FAILED`, `INVALID_AMOUNT`. Bileşen içi hatalar bileşenin yerinde `.cc-error` kutusuyla
+`EXPORT_FAILED`, `INVALID_AMOUNT`. Bileşen içi hatalar bileşenin yerinde `.cv-error` kutusuyla
 gösterilir ve `onError`'a iletilir; hiçbir hata sessizce yutulmaz.
 
 ## DOM yardımcıları

@@ -1,20 +1,33 @@
-// CSV parsing shared by the REST adapter (responseType: "csv") and the designer's data import.
+// CSV parsing shared by the REST adapter (responseType: "csv"), the file datasource and the
+// designer's data import.
 
 import { isSafeKey } from "../safe.js";
 
 /**
- * Minimal RFC 4180 parser: `,` or `;` delimiter (whichever is more common in the header line),
- * quoted fields with doubled quotes, header row → objects. Numbers stay strings; the pipeline's
- * `computed` fields or column types convert them.
- * @param {string} text
- * @returns {Record<string, string>[]}
+ * Picks `;` when the header line has more semicolons than commas, else `,`.
+ * @param {string} src
  */
-export function parseCsv(text) {
-  const src = text.replace(/^\uFEFF/, "");
+function detectDelimiter(src) {
   const firstLine = src.slice(0, src.indexOf("\n") === -1 ? undefined : src.indexOf("\n"));
-  const delim = (firstLine.match(/;/g) ?? []).length > (firstLine.match(/,/g) ?? []).length
-    ? ";"
-    : ",";
+  const semis = (firstLine.match(/;/g) ?? []).length;
+  const commas = (firstLine.match(/,/g) ?? []).length;
+  const tabs = (firstLine.match(/\t/g) ?? []).length;
+  if (tabs > semis && tabs > commas) return "\t";
+  return semis > commas ? ";" : ",";
+}
+
+/**
+ * Minimal RFC 4180 tokenizer: returns the raw string matrix (header row included, empty
+ * trailing lines dropped). The delimiter is auto-detected from the first line unless given.
+ * @param {string} text
+ * @param {string} [delimiter] Explicit single-character delimiter (`,`, `;`, `\t`, `|`…).
+ * @returns {string[][]}
+ */
+export function parseCsvRows(text, delimiter) {
+  const src = text.replace(/^\uFEFF/, "");
+  const delim = typeof delimiter === "string" && delimiter.length
+    ? delimiter === "\\t" ? "\t" : delimiter[0]
+    : detectDelimiter(src);
   /** @type {string[][]} */
   const rows = [];
   /** @type {string[]} */
@@ -48,8 +61,21 @@ export function parseCsv(text) {
     row.push(field);
     rows.push(row);
   }
+  return rows.filter((r) => r.length > 1 || (r.length === 1 && r[0] !== ""));
+}
+
+/**
+ * Minimal RFC 4180 parser: `,`, `;` or tab delimiter (whichever is more common in the header
+ * line, or the explicit `delimiter`), quoted fields with doubled quotes, header row → objects.
+ * Numbers stay strings; the pipeline's `computed` fields or column types convert them.
+ * @param {string} text
+ * @param {string} [delimiter] Explicit delimiter; omitted → auto-detect (previous behaviour).
+ * @returns {Record<string, string>[]}
+ */
+export function parseCsv(text, delimiter) {
+  const rows = parseCsvRows(text, delimiter);
   const header = rows.shift() ?? [];
-  return rows.filter((r) => r.length > 1 || (r.length === 1 && r[0] !== "")).map((r) => {
+  return rows.map((r) => {
     /** @type {Record<string, string>} */
     const obj = {};
     header.forEach((h, i) => {

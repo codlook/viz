@@ -1,7 +1,7 @@
 // Whitelisted functions available inside expressions. Applications may register their own
 // with `registerFunction`. Functions receive already-evaluated arguments.
 
-import { CodlookChartError, ErrorCodes } from "../errors.js";
+import { CodlookVizError, ErrorCodes } from "../errors.js";
 import { formatDatePattern, formatValue, isDecimalLike, parseNumber, toDate } from "../format.js";
 import { safeGet } from "../safe.js";
 
@@ -26,7 +26,7 @@ export function registerFunction(name, fn) {
 export function getFunction(name) {
   const fn = functions.get(name);
   if (!fn) {
-    throw new CodlookChartError(ErrorCodes.UNKNOWN_FUNCTION, `Unknown function "${name}"`);
+    throw new CodlookVizError(ErrorCodes.UNKNOWN_FUNCTION, `Unknown function "${name}"`);
   }
   return fn;
 }

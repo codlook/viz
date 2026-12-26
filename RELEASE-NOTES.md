@@ -1,4 +1,4 @@
-# Codlook Chart Sürüm Notları
+# Codlook VIZ Sürüm Notları
 
 ## 0.2.0 – 2026-12-25
 
@@ -9,7 +9,7 @@ Kırıcı değişiklik yok; JSON spec sürümü 1 olarak kalır.
   çalıştığı için sanal kaydırma, sıralama, arama, CSV ve PDF/Excel rapor çıktısı hazır. Designer
   paletine eklendi.
 - **TypeScript spec tipleri**: `dist/types/specs.d.ts` JSON şemalarından üretilir;
-  `import type { ChartSpec, PivotSpec, CodlookChartSpec } from "codlook-chart"`.
+  `import type { ChartSpec, PivotSpec, CodlookVizSpec } from "codlook-viz"`.
 - **Eklenti rehberi**: özel bileşen, veri kaynağı, ifade fonksiyonu, toplayıcı ve tema kaydı;
   örnekler testle doğrulanır.
 - Açılış sayfası, ekran görüntüleri, İngilizce README, GitHub Pages iş akışı, statik barındırma
@@ -20,7 +20,7 @@ Kırıcı değişiklik yok; JSON spec sürümü 1 olarak kalır.
 
 Lisans: MIT · Çalışma zamanı bağımlılığı: yok (vendor kütüphaneleri paketle gelir)
 
-Codlook Chart; JSON ile tanımlanan grafik, tablo, harita, finansal hesaplama, rapor ve dashboard
+Codlook VIZ; JSON ile tanımlanan grafik, tablo, harita, finansal hesaplama, rapor ve dashboard
 bileşenlerini doğrudan tarayıcıda çizen, derleme adımı gerektirmeyen açık kaynak bir raporlama ve BI
 motorudur. 0.1.0, 12 geliştirme fazının tamamlandığı ilk yayındır.
 
@@ -39,15 +39,15 @@ motorudur. 0.1.0, 12 geliştirme fazının tamamlandığı ilk yayındır.
   her sürümde çalışır.
 - **Performans (ölçülmüş):** 100k satır tablo ilk çizim 333 ms; 1M satır veri hattı 2.0 s / 89 MB;
   100k noktalı grafik 352 ms; 10k marker 103 ms. Tümü `reports/BENCHMARKS.md` içinde.
-- **Dağıtım:** kaynak ESM (`src/`), minified kod bölmeli ESM (`dist/codlook-chart/esm/`), tek dosya
-  (`dist/codlook-chart/bundle/codlook-chart.min.js`), TypeScript bildirimleri (`dist/types/`), SRI özetleri
+- **Dağıtım:** kaynak ESM (`src/`), minified kod bölmeli ESM (`dist/codlook-viz/esm/`), tek dosya
+  (`dist/codlook-viz/bundle/codlook-viz.min.js`), TypeScript bildirimleri (`dist/types/`), SRI özetleri
   (`dist/integrity.json`), npm tarball.
 
 ## Kurulum
 
 ```html
 <script type="module">
-  import { render } from "./codlook-chart/dist/codlook-chart/esm/index.js"; // ya da ./codlook-chart/src/index.js
+  import { render } from "./codlook-viz/dist/codlook-viz/esm/index.js"; // ya da ./codlook-viz/src/index.js
   render("#app", { type: "chart", chart: "bar", data: [...], xField: "ay", yField: "tutar" });
 </script>
 ```

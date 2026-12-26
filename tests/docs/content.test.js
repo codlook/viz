@@ -1,6 +1,6 @@
 // Content checks for the developer portal: every manifest page exists, every internal link
 // resolves, every JSON example (including nested components) passes the real schemas, every
-// `cc-schema` fence names a real type, and every playground preset renders-validates. This is
+// `cv-schema` fence names a real type, and every playground preset renders-validates. This is
 // what keeps the docs from showing features the library does not have.
 import { assert, test } from "../harness.js";
 import { parseMarkdown } from "../../docs/assets/markdown.js";
@@ -130,8 +130,8 @@ async function validateDeep(spec, where, extraKeys = []) {
 test("docs: every manifest page has a source file with a single H1 and no duplicate ids", async () => {
   assert.equal(
     PAGES.length,
-    33,
-    "29 spec pages + playground + release notes + plugins + frameworks",
+    34,
+    "30 spec pages + playground + release notes + plugins + frameworks",
   );
   const ids = new Set(PAGES.map((p) => p.id));
   assert.equal(ids.size, PAGES.length, "unique ids");
@@ -219,16 +219,16 @@ test("docs: every JSON example validates against the real component schemas", as
   assert.ok(checked >= 80, `validated ${checked} specs (Turkish and English pages)`);
 });
 
-test("docs: cc-schema fences, presets and gallery samples resolve", async () => {
+test("docs: cv-schema fences, presets and gallery samples resolve", async () => {
   await import("../../src/index.js");
   for (const page of SOURCES) {
     const { blocks } = parseMarkdown(await readSource(page.source));
     for (const b of blocks) {
-      if (b.type === "code" && b.lang === "cc-schema") {
+      if (b.type === "code" && b.lang === "cv-schema") {
         const schema = await schemaFor(b.meta.trim());
         assert.ok(schemaRows(schema).length > 0, `${page.id}: schema ${b.meta} has rows`);
       }
-      if (b.type === "code" && b.lang === "cc-include") {
+      if (b.type === "code" && b.lang === "cv-include") {
         await readSource(new URL(b.meta.trim(), new URL(page.source, DOCS)).href);
       }
     }

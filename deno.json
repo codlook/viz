@@ -1,5 +1,5 @@
 {
-  "name": "codlook-chart",
+  "name": "codlook-viz",
   "version": "0.2.0",
   "exports": "./src/index.js",
   "tasks": {

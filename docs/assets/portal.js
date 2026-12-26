@@ -1,4 +1,4 @@
-// Codlook Chart developer portal: hash router, markdown pages, live examples, search, theme. The
+// Codlook VIZ developer portal: hash router, markdown pages, live examples, search, theme. The
 // shell (header, sidebar, breadcrumbs, TOC) is plain DOM built with the core `el()` helper; every
 // example, schema table, gallery card and KPI on the pages is rendered by the library itself.
 import {
@@ -91,8 +91,8 @@ export function decodeSpec(encoded) {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
-const THEME_KEY = "codlook-chart:docs:theme";
-const LANG_KEY = "codlook-chart:docs:lang";
+const THEME_KEY = "codlook-viz:docs:theme";
+const LANG_KEY = "codlook-viz:docs:lang";
 
 /** UI strings of the portal shell per language; page content comes from the markdown sources. */
 const UI = {
@@ -107,7 +107,7 @@ const UI = {
     location: "Konum",
     pages: "Sayfalar",
     footer:
-      "Bu site Codlook Chart'ın kendi bileşenleriyle çizilir: her örnek, tablo ve KPI gerçek render() çağrısıdır.",
+      "Bu site Codlook VIZ'in kendi bileşenleriyle çizilir: her örnek, tablo ve KPI gerçek render() çağrısıdır.",
     searchPlaceholder: "Belgelerde ara (ör. candlestick, pagination, KDV)",
     searchHint: "Yazmaya başlayın; ↑ ↓ ile gezin, Enter ile açın, Esc ile kapatın.",
     docs: "Belgeler",
@@ -153,7 +153,7 @@ const UI = {
     location: "Location",
     pages: "Pages",
     footer:
-      "This site is drawn with Codlook Chart's own components: every example, table and KPI is a real render() call.",
+      "This site is drawn with Codlook VIZ's own components: every example, table and KPI is a real render() call.",
     searchPlaceholder: "Search the docs (e.g. candlestick, pagination, VAT)",
     searchHint: "Start typing; ↑ ↓ to move, Enter to open, Esc to close.",
     docs: "Docs",
@@ -189,7 +189,7 @@ const UI = {
     switchLang: "Türkçe",
   },
 };
-const HANDOFF_KEY = "codlook-chart:docs:playground";
+const HANDOFF_KEY = "codlook-viz:docs:playground";
 
 /**
  * @typedef {{
@@ -249,7 +249,7 @@ export class Portal {
             height: "28",
           },
         }),
-        el("span", { text: "Codlook Chart" }),
+        el("span", { text: "Codlook VIZ" }),
         el("span", {
           class: "dp-version",
           attrs: { title: this.t("version") },
@@ -301,7 +301,7 @@ export class Portal {
     const footer = el("footer", {
       class: "dp-footer",
       children: [
-        el("span", { text: `Codlook Chart v${VERSION} · Spec v${CURRENT_SPEC_VERSION} · MIT` }),
+        el("span", { text: `Codlook VIZ v${VERSION} · Spec v${CURRENT_SPEC_VERSION} · MIT` }),
         this.footerNote,
       ],
     });
@@ -532,7 +532,7 @@ export class Portal {
       this.renderCrumbs(page);
       this.renderPager(page);
       if (this.opts.setTitle !== false) {
-        document.title = `${pageTitle(page, this.lang)} · Codlook Chart Docs`;
+        document.title = `${pageTitle(page, this.lang)} · Codlook VIZ Docs`;
       }
       this.article.replaceChildren(el("p", { class: "dp-loading", text: this.t("loading") }));
       try {
@@ -748,8 +748,8 @@ export class Portal {
   }
 
   /**
-   * Custom fences: `json live`, `cc-schema`, `cc-include`, `cc-components`, `cc-vendors`,
-   * `cc-gallery`, `cc-version`. Anything else falls back to a plain code block.
+   * Custom fences: `json live`, `cv-schema`, `cv-include`, `cv-components`, `cv-vendors`,
+   * `cv-gallery`, `cv-version`. Anything else falls back to a plain code block.
    * @param {string} lang
    * @param {string} meta
    * @param {string} text
@@ -772,16 +772,16 @@ export class Portal {
       });
       return container;
     }
-    if (lang === "cc-schema") {
+    if (lang === "cv-schema") {
       return this.deferred((box) => this.renderSchemaTable(box, meta.trim()));
     }
-    if (lang === "cc-include") {
+    if (lang === "cv-include") {
       return this.deferred((box) => this.renderInclude(box, meta.trim(), page, sourceUrl));
     }
-    if (lang === "cc-components") return this.deferred((box) => this.renderComponentGallery(box));
-    if (lang === "cc-vendors") return this.deferred((box) => this.renderVendors(box));
-    if (lang === "cc-gallery") return this.renderGallery(text, sourceUrl);
-    if (lang === "cc-version") return this.renderVersionBlock();
+    if (lang === "cv-components") return this.deferred((box) => this.renderComponentGallery(box));
+    if (lang === "cv-vendors") return this.deferred((box) => this.renderVendors(box));
+    if (lang === "cv-gallery") return this.renderGallery(text, sourceUrl);
+    if (lang === "cv-version") return this.renderVersionBlock();
     return null;
   }
 
@@ -797,7 +797,7 @@ export class Portal {
     fill(box).catch((err) => {
       box.replaceChildren(
         el("div", {
-          class: "cc-error",
+          class: "cv-error",
           text: `Blok yüklenemedi: ${/** @type {Error} */ (err).message}`,
         }),
       );
@@ -938,7 +938,7 @@ export class Portal {
     } catch (err) {
       box.append(
         el("div", {
-          class: "cc-error",
+          class: "cv-error",
           text: `Galeri JSON hatası: ${/** @type {Error} */ (err).message}`,
         }),
       );
@@ -1279,6 +1279,7 @@ const DEMO_ROWS = [
 
 /** Small specs shown on the component gallery cards. @type {Record<string, Record<string, unknown>>} */
 export const GALLERY_SAMPLES = {
+  barcode: { type: "barcode", value: "CODLOOK-2026", format: "code128", height: 48 },
   chart: {
     type: "chart",
     chart: "bar",

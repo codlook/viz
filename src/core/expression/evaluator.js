@@ -1,4 +1,4 @@
-import { CodlookChartError, ErrorCodes } from "../errors.js";
+import { CodlookVizError, ErrorCodes } from "../errors.js";
 import { safeGet } from "../safe.js";
 import { getFunction } from "./functions.js";
 import { parse } from "./parser.js";
@@ -39,7 +39,7 @@ function toNum(v) {
   if (v instanceof Date) return v.getTime();
   const n = Number(v);
   if (Number.isNaN(n)) {
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.EXPRESSION_RUNTIME,
       `Cannot convert "${String(v)}" to number`,
     );
@@ -77,7 +77,7 @@ export function compareValues(a, b) {
  * and the outer scope into a fresh object each time: identifiers resolve against the scope's own
  * keys first, then against each layer in order (row before filters/params). Own properties only.
  */
-export const SCOPE_LAYERS = Symbol("codlook-chart.scopeLayers");
+export const SCOPE_LAYERS = Symbol("codlook-viz.scopeLayers");
 
 /**
  * @param {Record<string, unknown>[]} layers Looked up in order after the own keys of `own`.
@@ -183,7 +183,7 @@ export function evaluate(node, scope) {
         case ">=":
           return compareValues(l, r) >= 0;
       }
-      throw new CodlookChartError(
+      throw new CodlookVizError(
         ErrorCodes.EXPRESSION_RUNTIME,
         `Unknown operator ${node.operator}`,
       );

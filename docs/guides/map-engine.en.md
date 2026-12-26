@@ -156,5 +156,5 @@ the 81-province choropleth with a 10,000-row join, 17 ms (details: [Performance]
 
 ## Schema
 
-```cc-schema map
+```cv-schema map
 ```

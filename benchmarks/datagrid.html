@@ -2,7 +2,7 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <title>Codlook Chart – DataGrid Benchmark</title>
+    <title>Codlook VIZ – DataGrid Benchmark</title>
     <style>
     body {
       font: 14px/1.5 system-ui, sans-serif;
@@ -108,7 +108,7 @@
       });
       await handle.ready;
       const first = performance.now() - t0;
-      const domRows = host.querySelectorAll("tbody tr.cc-grid-row").length;
+      const domRows = host.querySelectorAll("tbody tr.cv-grid-row").length;
       const grid = handle.instance;
       const t1 = performance.now();
       grid.sortBy("balance", false);
@@ -125,7 +125,7 @@
       grid.state.search = "";
       grid.state.sort = [];
       grid.refresh();
-      const scroller = host.querySelector(".cc-grid-scroll");
+      const scroller = host.querySelector(".cv-grid-scroll");
       const steps = [];
       for (let i = 1; i <= 10; i++) {
         scroller.scrollTop = (scroller.scrollHeight / 11) * i;

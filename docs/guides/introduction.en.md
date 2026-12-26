@@ -1,16 +1,16 @@
 # Introduction
 
-Codlook Chart is an open-source (MIT), browser-native reporting, business intelligence and data
+Codlook VIZ is an open-source (MIT), browser-native reporting, business intelligence and data
 visualization engine that **runs on JSON definitions**. It needs no build step and no Node.js: the
 ES modules run directly in the browser. It brings the charts, data tables, maps, financial
 calculations, printable reports, dashboards and export capabilities that accounting, finance,
 commerce and inventory software needs behind a single `render()` call. Pivot tables, TypeScript
 types generated from the schema, and extension points (see Plugins) arrive with 0.2.0.
 
-```cc-version
+```cv-version
 ```
 
-## Why Codlook Chart?
+## Why Codlook VIZ?
 
 - **One JSON, every component.** Charts, tables, maps, reports and dashboards share the same base
   schema: `data`, `datasource`, `filters`, `sort`, `groupBy`, `aggregates`, `computed`, `theme`.
@@ -54,7 +54,7 @@ portal is a real `render()` call of the library.
 | DataGrid         | `table`                                 | Virtual scrolling, sorting, filtering, grouping, subtotals, editing, CSV/TSV/JSON            |
 | Map Engine       | `map`                                   | Leaflet-based marker, cluster, heat, choropleth (Turkey province/district), route layers     |
 | Financial Engine | library                                 | Decimal money, tax, exchange rate, account, interest, profitability and expression functions |
-| Report Engine    | `report`                                | Page layout, header/footer, sections, PDF/Excel/HTML/CSV export                              |
+| Report Engine    | `report`, `subreport`                   | Page layout, banded layout, parameters, subreports, PDF/Excel/Word/HTML/CSV/PNG export       |
 | Dashboard        | `dashboard`                             | Grid layout, drag-and-drop editing, global filters, cross filtering, pages                   |
 | DataSource       | `rest`, `graphql`, `websocket`          | Pagination, caching, retry, auth providers, live data                                        |
 | Designer         | `designer`                              | Drag-and-drop designer, schema-based property panel, JSON editor, preview                    |
@@ -66,7 +66,7 @@ portal is a real `render()` call of the library.
 3. Learn the keys shared by all components with [JSON Configuration](#/json-configuration).
 4. Go to the page of the engine you need and try it in the [Playground](#/playground).
 
-> **Note:** This portal is drawn with Codlook Chart's own components. The version cards at the top are
+> **Note:** This portal is drawn with Codlook VIZ's own components. The version cards at the top are
 > `stat`, the property tables in the API reference are `table`, and the example gallery is the
 > `row` + `html` components. No feature that the library does not support is shown here as if it
 > existed; every JSON example is validated against the schema in the test suite.

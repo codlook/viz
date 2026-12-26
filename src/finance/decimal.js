@@ -6,12 +6,12 @@
 // explicit (scale + mode) and happens at the boundaries defined by each function; null and empty
 // values stay null instead of silently becoming 0 unless a function documents otherwise.
 
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { isDecimalLike } from "../core/format.js";
 import { vendorUrl } from "../core/vendor.js";
 
 /**
- * Subset of the decimal.js instance API used by Codlook Chart.
+ * Subset of the decimal.js instance API used by Codlook VIZ.
  * @typedef {Object} Dec
  * @property {(v: DecInput) => Dec} plus
  * @property {(v: DecInput) => Dec} minus
@@ -99,7 +99,7 @@ export const Decimal = /** @type {any} */ (Base.clone({
  */
 export function configure(next) {
   if (next.rounding !== undefined && !(next.rounding in ROUNDING_MODES)) {
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.INVALID_AMOUNT,
       `Unknown rounding mode "${next.rounding}"`,
       { details: { modes: Object.keys(ROUNDING_MODES) } },
@@ -107,13 +107,13 @@ export function configure(next) {
   }
   if (next.precision !== undefined) {
     if (!Number.isInteger(next.precision) || next.precision < 1 || next.precision > 1000) {
-      throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Invalid precision ${next.precision}`);
+      throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, `Invalid precision ${next.precision}`);
     }
     config.precision = next.precision;
   }
   if (next.scale !== undefined) {
     if (!Number.isInteger(next.scale) || next.scale < 0 || next.scale > 20) {
-      throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Invalid scale ${next.scale}`);
+      throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, `Invalid scale ${next.scale}`);
     }
     config.scale = next.scale;
   }
@@ -131,7 +131,7 @@ export function roundingCode(mode) {
   const name = mode ?? config.rounding;
   const code = ROUNDING_MODES[name];
   if (code === undefined) {
-    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Unknown rounding mode "${name}"`);
+    throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, `Unknown rounding mode "${name}"`);
   }
   return code;
 }
@@ -188,7 +188,7 @@ export function normalizeNumeric(input) {
 export function toDecimal(v) {
   const d = coerce(v);
   if (d === undefined) {
-    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Not a numeric value: ${describe(v)}`, {
+    throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, `Not a numeric value: ${describe(v)}`, {
       details: { value: v },
     });
   }

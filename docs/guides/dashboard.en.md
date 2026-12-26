@@ -222,5 +222,5 @@ Dashboards with 12/24/48 widgets (a mix of KPIs and charts, 10,000 shared rows) 
 
 ## Schema
 
-```cc-schema dashboard
+```cv-schema dashboard
 ```

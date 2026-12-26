@@ -2,7 +2,7 @@
 // (tevkifat), income withholding (stopaj) and line/document totals with an exact VAT breakdown.
 // Every amount is rounded once, at the point the law/practice rounds it (line totals to 2 dp).
 
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { Decimal, round, toDecimal } from "./decimal.js";
 import { add, allocate, multiply, percent } from "./money.js";
 
@@ -17,7 +17,7 @@ import { add, allocate, multiply, percent } from "./money.js";
 function required(v, name) {
   const d = toDecimal(v);
   if (d === null) {
-    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `${name} is required`, {
+    throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, `${name} is required`, {
       details: { field: name },
     });
   }
@@ -66,7 +66,7 @@ export function discount(amount, rates, opts = {}) {
   const list = (Array.isArray(rates) ? rates : [rates]).map((r, i) => {
     const d = required(r, `rates[${i}]`);
     if (d.isNeg() || d.gt(100)) {
-      throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Discount rate out of range: ${d}`);
+      throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, `Discount rate out of range: ${d}`);
     }
     return d;
   });
@@ -96,7 +96,7 @@ export function withholdingFraction(ratio) {
     const r = /** @type {{ numerator: unknown, denominator: unknown }} */ (ratio);
     const n = required(r.numerator, "numerator");
     const d = required(r.denominator, "denominator");
-    if (d.isZero()) throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "denominator is 0");
+    if (d.isZero()) throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, "denominator is 0");
     return n.div(d);
   }
   if (typeof ratio === "string" && ratio.includes("/")) {
@@ -106,7 +106,7 @@ export function withholdingFraction(ratio) {
   const v = required(ratio, "ratio");
   const f = v.gt(1) ? v.div(100) : v;
   if (f.isNeg() || f.gt(1)) {
-    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `Withholding ratio out of range: ${v}`);
+    throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, `Withholding ratio out of range: ${v}`);
   }
   return f;
 }
@@ -149,7 +149,7 @@ export function stoppage(gross, rate, opts = {}) {
 export function grossUp(net, rate, opts = {}) {
   const n = required(net, "net");
   const r = required(rate, "rate");
-  if (r.gte(100)) throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "rate must be < 100");
+  if (r.gte(100)) throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, "rate must be < 100");
   const gross = /** @type {Dec} */ (round(n.div(new Decimal(1).minus(r.div(100))), opts));
   return { gross, rate: r, stoppage: gross.minus(n), net: n };
 }
@@ -192,7 +192,7 @@ export function invoiceLine(line, opts = {}) {
   let unitPrice = required(line.unitPrice, "unitPrice");
   const vatRate = toDecimal(line.vatRate ?? 0) ?? new Decimal(0);
   if (vatRate.isNeg()) {
-    throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "vatRate must be >= 0");
+    throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, "vatRate must be >= 0");
   }
   if (line.priceIncludesVat) unitPrice = unitPrice.div(new Decimal(1).plus(vatRate.div(100)));
   const gross = /** @type {Dec} */ (round(multiply(quantity, unitPrice), opts));

@@ -1,6 +1,6 @@
 // Builds the distributable `dist/` folder:
-//   dist/codlook-chart/esm/      minified, code-split ES modules (entry index.js, engines as chunks)
-//   dist/codlook-chart/bundle/   single-file minified ES module (codlook-chart.min.js)
+//   dist/codlook-viz/esm/      minified, code-split ES modules (entry index.js, engines as chunks)
+//   dist/codlook-viz/bundle/   single-file minified ES module (codlook-viz.min.js)
 //   dist/vendor/             copy of vendored third-party builds + licenses (lazy-loaded at runtime)
 //   dist/types/              TypeScript declarations generated from the JSDoc (tsc via npm:typescript)
 //                            plus specs.d.ts: per-component spec types generated from the JSON schemas
@@ -63,7 +63,7 @@ async function gzipSize(bytes) {
 
 const t0 = performance.now();
 await Deno.remove(DIST, { recursive: true }).catch(() => {});
-await Deno.mkdir(new URL("codlook-chart/", DIST), { recursive: true });
+await Deno.mkdir(new URL("codlook-viz/", DIST), { recursive: true });
 
 console.log("1/5 esm (code-split, minified)");
 await deno([
@@ -71,7 +71,7 @@ await deno([
   "--platform=browser",
   "--code-splitting",
   "--minify",
-  "--outdir=dist/codlook-chart/esm",
+  "--outdir=dist/codlook-viz/esm",
   "src/index.js",
 ]);
 
@@ -81,7 +81,7 @@ await deno([
   "--platform=browser",
   "--minify",
   "-o",
-  "dist/codlook-chart/bundle/codlook-chart.min.js",
+  "dist/codlook-viz/bundle/codlook-viz.min.js",
   "src/index.js",
 ]);
 
@@ -105,17 +105,17 @@ else {
     await Deno.writeTextFile(indexDts, idx + 'export * from "./specs.js";\n');
   }
   // Probe: the generated types must type-check and accept real specs.
-  const probeDir = await Deno.makeTempDir({ prefix: "codlook-chart-types-" });
+  const probeDir = await Deno.makeTempDir({ prefix: "codlook-viz-types-" });
   const probe = `${probeDir}/probe.ts`;
   await Deno.writeTextFile(
     probe,
-    `import type { ChartSpec, CodlookChartSpec, PivotSpec, RestDataSourceSpec } from "${
+    `import type { ChartSpec, CodlookVizSpec, PivotSpec, RestDataSourceSpec } from "${
       new URL("types/index.d.ts", DIST).pathname.replace(/^\/([A-Za-z]:)/, "$1")
     }";
 const chart: ChartSpec = { type: "chart", chart: "bar", xField: "ay", yField: "tutar", data: [] };
 const pivot: PivotSpec = { type: "pivot", rows: "bolge", values: [{ field: "tutar", fn: "sum" }] };
 const ds: RestDataSourceSpec = { type: "rest", url: "/api/sales" };
-const all: CodlookChartSpec[] = [chart, pivot];
+const all: CodlookVizSpec[] = [chart, pivot];
 console.log(all.length, ds.url);
 `,
   );
@@ -157,7 +157,7 @@ await Deno.writeTextFile(
   new URL("integrity.json", DIST),
   JSON.stringify(
     {
-      name: "codlook-chart",
+      name: "codlook-viz",
       version,
       generatedAt: new Date().toISOString(),
       algorithm: "sha384",
@@ -168,16 +168,14 @@ await Deno.writeTextFile(
   ) + "\n",
 );
 const kb = (/** @type {number} */ n) => (n / 1024).toFixed(1);
-const esm = Object.entries(files).filter(([k]) => k.startsWith("codlook-chart/esm/"));
+const esm = Object.entries(files).filter(([k]) => k.startsWith("codlook-viz/esm/"));
 const esmBytes = esm.reduce((s, [, v]) => s + v.bytes, 0);
 const esmGz = esm.reduce((s, [, v]) => s + v.gzip, 0);
-const single = files["codlook-chart/bundle/codlook-chart.min.js"];
+const single = files["codlook-viz/bundle/codlook-viz.min.js"];
 const types = Object.keys(files).filter((k) => k.endsWith(".d.ts")).length;
 console.log(`
-dist/codlook-chart/esm      ${esm.length} files   ${kb(esmBytes)} KB   ${kb(esmGz)} KB gzip
-dist/codlook-chart/bundle   codlook-chart.min.js   ${kb(single.bytes)} KB   ${
-  kb(single.gzip)
-} KB gzip
+dist/codlook-viz/esm      ${esm.length} files   ${kb(esmBytes)} KB   ${kb(esmGz)} KB gzip
+dist/codlook-viz/bundle   codlook-viz.min.js   ${kb(single.bytes)} KB   ${kb(single.gzip)} KB gzip
 dist/types              ${types} .d.ts files
 dist (vendor hariç)     ${kb(total)} KB   ${kb(totalGz)} KB gzip
 done in ${Math.round(performance.now() - t0)} ms`);

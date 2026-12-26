@@ -4,7 +4,7 @@
 // - server: one request for the page the component asked for (`scope.query`), server-side
 //   sort/filter/search travel as params or variables.
 
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { isPlainObject } from "../core/safe.js";
 
 /**
@@ -219,7 +219,7 @@ export async function loadPages(pg, query, loadPage) {
     if (!more) break;
   }
   if (index >= pg.maxPages) {
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.DATASOURCE_FAILED,
       `Pagination did not finish within maxPages=${pg.maxPages}; raise pagination.maxPages or fix the hasMore/total mapping`,
       { details: { loaded: rows.length } },

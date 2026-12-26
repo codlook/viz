@@ -1,7 +1,7 @@
 # Sorun Giderme
 
-Hatalar `CodlookChartError` olarak fırlatılır ya da `onError` seçeneğine iletilir; bileşen içi hatalar
-yerinde kırmızı `.cc-error` kutusuyla görünür. Önce `code` alanına bakın.
+Hatalar `CodlookVizError` olarak fırlatılır ya da `onError` seçeneğine iletilir; bileşen içi hatalar
+yerinde kırmızı `.cv-error` kutusuyla görünür. Önce `code` alanına bakın.
 
 ## Hata kodları
 

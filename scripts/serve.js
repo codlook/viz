@@ -65,5 +65,5 @@ export function serve(port) {
 if (import.meta.main) {
   const port = Number(Deno.args[0] ?? Deno.env.get("PORT") ?? 4173);
   const server = serve(port);
-  console.log(`Codlook Chart dev server: http://127.0.0.1:${server.addr.port}/`);
+  console.log(`Codlook VIZ dev server: http://127.0.0.1:${server.addr.port}/`);
 }

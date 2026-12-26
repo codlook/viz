@@ -1,7 +1,7 @@
 // GeoJSON sources: built-in data shipped with the library, http(s) URLs, or inline objects.
 // Results are cached per URL/name so several layers (or re-renders) share one download.
 
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { assertRequestUrl } from "../core/sanitize.js";
 
 /** @typedef {import("./model.js").FeatureCollection} FeatureCollection */
@@ -21,11 +21,11 @@ const cache = new Map();
  */
 export function toFeatureCollection(geo, label = "geo") {
   if (!geo || typeof geo !== "object") {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `${label}: not a GeoJSON object`);
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, `${label}: not a GeoJSON object`);
   }
   if (geo.type === "FeatureCollection") {
     if (!Array.isArray(geo.features)) {
-      throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `${label}: features missing`);
+      throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, `${label}: features missing`);
     }
     return geo;
   }
@@ -36,7 +36,7 @@ export function toFeatureCollection(geo, label = "geo") {
       features: [{ type: "Feature", properties: {}, geometry: geo }],
     };
   }
-  throw new CodlookChartError(
+  throw new CodlookVizError(
     ErrorCodes.SCHEMA_INVALID,
     `${label}: unsupported GeoJSON type "${geo.type}"`,
   );
@@ -51,7 +51,7 @@ export function resolveGeo(ref, opts = {}) {
   if (ref && typeof ref === "object") return Promise.resolve(toFeatureCollection(ref));
   if (typeof ref !== "string" || !ref) {
     return Promise.reject(
-      new CodlookChartError(
+      new CodlookVizError(
         ErrorCodes.SCHEMA_INVALID,
         "geo: expected a name, URL or GeoJSON object",
       ),
@@ -71,7 +71,7 @@ export function resolveGeo(ref, opts = {}) {
     const f = opts.fetch ?? globalThis.fetch;
     p = f(url, { signal: opts.signal }).then(async (res) => {
       if (!res.ok) {
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.DATASOURCE_FAILED,
           `geo: ${res.status} ${res.statusText} for ${url}`,
         );

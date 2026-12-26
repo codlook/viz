@@ -92,10 +92,10 @@ test("formatValue booleans, bytes, prefix/suffix", () => {
 });
 
 test("signClass and parseNumber", () => {
-  assert.equal(signClass(-1), "cc-negative");
-  assert.equal(signClass(0), "cc-zero");
-  assert.equal(signClass("12.5"), "cc-positive");
-  assert.equal(signClass("-0.00"), "cc-zero");
+  assert.equal(signClass(-1), "cv-negative");
+  assert.equal(signClass(0), "cv-zero");
+  assert.equal(signClass("12.5"), "cv-positive");
+  assert.equal(signClass("-0.00"), "cv-zero");
   assert.equal(signClass(null), "");
   assert.equal(parseNumber("1.234,56"), 1234.56);
   assert.equal(parseNumber("1,234.56"), 1234.56);

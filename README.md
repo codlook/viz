@@ -1,16 +1,16 @@
 <p align="center">
-  <img src="docs/assets/brand/logo.svg" alt="Codlook Chart" width="440" />
+  <img src="docs/assets/brand/logo.svg" alt="Codlook VIZ" width="440" />
 </p>
 
-# Codlook Chart
+# Codlook VIZ
 
-[![CI](https://github.com/codlook/codlook-chart/actions/workflows/ci.yml/badge.svg)](https://github.com/codlook/codlook-chart/actions/workflows/ci.yml)
+[![CI](https://github.com/codlook/codlook-viz/actions/workflows/ci.yml/badge.svg)](https://github.com/codlook/codlook-viz/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1d4ed8.svg)](LICENSE)
-[![Docs](https://img.shields.io/badge/docs-TR%20%7C%20EN-0b2447.svg)](https://codlook.github.io/codlook-chart/docs/?lang=en)
+[![Docs](https://img.shields.io/badge/docs-TR%20%7C%20EN-0b2447.svg)](https://codlook.github.io/codlook-viz/docs/?lang=en)
 
 **JSON in, dashboards out.** An open-source (MIT), browser-native reporting, BI and data
 visualization engine. Describe charts, data grids, maps, financial calculations, printable reports
-and dashboards as JSON; Codlook Chart renders them with ES modules straight in the browser. No build
+and dashboards as JSON; Codlook VIZ renders them with ES modules straight in the browser. No build
 step, no Node.js, no server.
 
 Türkçe: [README.tr.md](README.tr.md) · [Docs](docs/?lang=en) (English and Turkish, switchable in the
@@ -18,13 +18,15 @@ portal) · [Release notes](RELEASE-NOTES.md) · [Changelog](CHANGELOG.md)
 
 [![Dashboard example](docs/assets/screenshots/dashboard.png)](examples/dashboard.html)
 
-## Why Codlook Chart
+## Why Codlook VIZ
 
 - **One JSON, every component.** `render(el, spec)` draws `chart` (17 types, 7 financial presets),
   `table` (virtual scrolling, grouping, inline editing, 100k rows), `pivot` (rows × columns ×
   measures on the same grid), `map` (Leaflet / ECharts, 81 Turkish provinces built in), `report`
-  (A4/A3/Letter, PDF/Excel/HTML/CSV), `dashboard` (grid layout, global filters, cross-filtering),
-  `stat`, `text`, `html`, `row`, `column` and a visual `designer`.
+  (banded layout with groups and running totals, parameters, `subreport`, A4/A3/Letter,
+  PDF/Excel/Word/HTML/CSV/PNG), `barcode` (Code128/EAN/UPC/QR), `dashboard` (grid layout, global
+  filters, cross-filtering), `stat`, `text`, `html`, `row`, `column` and a visual `designer` with a
+  band editor.
 - **Money that adds up.** Financial functions run on decimal.js: VAT, discounts, withholding, FX,
   aging, installments, profit/loss, Decimal aggregators. No floating-point cents lost.
 - **Any backend.** REST (pagination, retry, caching, auth providers), GraphQL (Relay connections),
@@ -43,7 +45,7 @@ portal) · [Release notes](RELEASE-NOTES.md) · [Changelog](CHANGELOG.md)
 ```html
 <div id="app"></div>
 <script type="module">
-import { render } from "./codlook-chart/src/index.js";
+import { render } from "./codlook-viz/src/index.js";
 
 render("#app", {
   type: "chart",
@@ -69,10 +71,10 @@ The `vendor/` folder must be published next to `src/`.
 | How                                      | What you get                                                                                                                                             |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Copy `src/` + `vendor/`                  | Readable source, no tooling at all; works from any static host                                                                                           |
-| Git / GitHub release                     | `git clone` or the release tarball (`codlook-chart-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                                                   |
-| `dist/codlook-chart/esm/index.js`            | Minified, code-split ESM built by `deno task build`; ships in every release                                                                              |
-| `dist/codlook-chart/bundle/codlook-chart.min.js` | Single-file ESM                                                                                                                                          |
-| npm                                      | Not published yet. The package is prepared (`package.json`, `deno task pack`); `npm install codlook-chart` will work once the first release is pushed to npm |
+| Git / GitHub release                     | `git clone` or the release tarball (`codlook-viz-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                                                   |
+| `dist/codlook-viz/esm/index.js`            | Minified, code-split ESM built by `deno task build`; ships in every release                                                                              |
+| `dist/codlook-viz/bundle/codlook-viz.min.js` | Single-file ESM                                                                                                                                          |
+| npm                                      | Not published yet. The package is prepared (`package.json`, `deno task pack`); `npm install codlook-viz` will work once the first release is pushed to npm |
 
 Using a framework? See `docs/guides/frameworks.md` (React, Vue, Svelte, Angular, Vite, SSR). How it
 compares with DevExpress and Syncfusion, feature by feature, with scores:

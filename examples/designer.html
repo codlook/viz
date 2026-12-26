@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook Chart – Designer</title>
+    <title>Codlook VIZ – Designer</title>
     <style>
     html,
     body {
@@ -73,7 +73,7 @@
   </head>
   <body>
     <header>
-      <h1>Codlook Chart Designer</h1>
+      <h1>Codlook VIZ Designer</h1>
       <span id="count"></span>
       <div class="right">
         <select id="start">
@@ -172,7 +172,7 @@
       handle.on("select", (e) => {
         if (e.path) {
           log.textContent = `Seçili: $.${e.path.join(".")} (${
-            e.node?.type ?? e.node?.component?.type ?? "widget"
+            e.path[0] === "bands" ? "bant" : e.node?.type ?? e.node?.component?.type ?? "widget"
           })`;
         }
       });

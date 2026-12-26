@@ -281,5 +281,5 @@ virtual window 117 ms, 2-level grouping 343 ms – Chromium, `benchmarks/datagri
 
 ## Schema
 
-```cc-schema table
+```cv-schema table
 ```

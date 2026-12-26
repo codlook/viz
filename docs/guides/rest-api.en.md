@@ -162,5 +162,5 @@ const { rows, meta } = await fetchRest({ spec: { url: "/api/sales" }, scope: {},
 
 ## Schema
 
-```cc-schema datasource:rest
+```cv-schema datasource:rest
 ```

@@ -1,12 +1,12 @@
 # JSON Yapılandırması
 
-Codlook Chart'ta her şey bir JSON tanımıdır. Bu sayfa tüm bileşenlerin paylaştığı **temel şemayı**, veri
-hattı anahtarlarını, ifade şablonlarını ve doğrulama kurallarını anlatır. Bileşene özel anahtarlar
-ilgili motor sayfalarında ve [API Referansı](#/api-reference)'nda listelenir.
+Codlook VIZ'de her şey bir JSON tanımıdır. Bu sayfa tüm bileşenlerin paylaştığı **temel şemayı**,
+veri hattı anahtarlarını, ifade şablonlarını ve doğrulama kurallarını anlatır. Bileşene özel
+anahtarlar ilgili motor sayfalarında ve [API Referansı](#/api-reference)'nda listelenir.
 
 ## Temel şema
 
-```cc-schema base
+```cv-schema base
 ```
 
 `type` zorunludur ve kayıtlı bir bileşen adı olmalıdır. `version` verilmezse güncel spec sürümü

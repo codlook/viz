@@ -1,18 +1,19 @@
 # Export Engine
 
 Dışa aktarma her bileşenin kendi `export(format, opts)` yöntemidir; `handle.export()` buna
-yönlendirir. Ağır kütüphaneler (pdfmake, ExcelJS) yalnızca ilk PDF/Excel çıktısında yüklenir.
+yönlendirir. Ağır kütüphaneler (pdfmake, ExcelJS, docx, html2canvas) yalnızca ilk PDF/Excel/Word/PNG
+çıktısında yüklenir.
 
 ## Biçimler
 
-| Bileşen     | Biçimler                                     | Dönüş                                       |
-| ----------- | -------------------------------------------- | ------------------------------------------- |
-| `report`    | `pdf`, `xlsx`, `html`, `csv`, `json`/`model` | `Blob` (pdf/xlsx/html), `string` (csv/json) |
-| `table`     | `csv`, `tsv`, `json`, `rows`                 | `string` / satır dizisi                     |
-| `chart`     | `png`, `svg`, `option`                       | `Blob` (png), `string` (svg/option)         |
-| `map`       | `png`, `geojson`, `model`/`json`             | `Blob` / `string`                           |
-| `dashboard` | `json` (tanım + yerleşim)                    | `string`                                    |
-| `designer`  | `json`, `spec`                               | `string` / nesne                            |
+| Bileşen     | Biçimler                                                    | Dönüş                                                |
+| ----------- | ----------------------------------------------------------- | ---------------------------------------------------- |
+| `report`    | `pdf`, `xlsx`, `docx`, `html`, `png`, `csv`, `json`/`model` | `Blob` (pdf/xlsx/docx/html/png), `string` (csv/json) |
+| `table`     | `csv`, `tsv`, `json`, `rows`                                | `string` / satır dizisi                              |
+| `chart`     | `png`, `svg`, `option`                                      | `Blob` (png), `string` (svg/option)                  |
+| `map`       | `png`, `geojson`, `model`/`json`                            | `Blob` / `string`                                    |
+| `dashboard` | `json` (tanım + yerleşim)                                   | `string`                                             |
+| `designer`  | `json`, `spec`                                              | `string` / nesne                                     |
 
 ```js
 import { download } from "./src/index.js";
@@ -53,6 +54,49 @@ virgül ondalık ayırıcıdır). Tırnaklama ve kaçışlar RFC 4180'e göredir
 
 Bağımsız bir HTML belgesi: tema değişkenleri ve bileşen stilleri gömülüdür; e-posta eki ya da arşiv
 için uygundur. Grafikler SVG/PNG olarak gömülür.
+
+## Word (DOCX)
+
+Rapor modeli `buildDocxModel(model)` ile kütüphaneden bağımsız bir belge modeline (sayfa kurulumu,
+paragraflar, tablolar, görüntüler, sayfa numarası alanlı başlık/altbilgi) çevrilir;
+`renderDocx(model)` bu modeli vendor'daki `docx` (MIT) derlemesiyle yazar ve bir `Blob` döndürür.
+Sayfa boyutu, yönü ve kenar boşlukları `page`'den gelir; `header`/`footer` şablonlarındaki
+`{{ page }}` ve `{{ pages }}` gerçek Word alanlarına (PAGE / NUMPAGES) dönüşür, filigran açık gri
+bir başlık paragrafı olur. Tablolar başlık satırı gölgeli, grup/ara toplam/toplam satırları kalın,
+sayısal hücreler sağa hizalı yazılır; `cv-negative`/`cv-positive` hücre sınıfları kırmızı/yeşil yazı
+rengine çevrilir. Grafik ve barkodlar PNG olarak içerik genişliğine sığdırılır.
+`handle.export("docx")` bu yolu kullanır; kütüphane yalnızca ilk Word çıktısında yüklenir.
+
+```js
+import { buildDocxModel, renderDocx } from "./src/reports/index.js";
+
+const docx = await handle.export("docx");
+download(docx, "rapor.docx");
+
+// Ya da model üzerinden: ara modeli inceleyip değiştirebilirsiniz.
+const model = await handle.instance.buildModel();
+const doc = buildDocxModel(model);
+download(await renderDocx(doc), "rapor.docx");
+```
+
+## Görüntü (PNG)
+
+`renderImage(html, opts)` bağımsız HTML belgesini (`buildHtml(model)` çıktısı) sayfa genişliğinde
+gizli, aynı kökenli bir `iframe` içinde yerleştirir, vendor'daki `html2canvas` (MIT) ile tuvale
+çizer ve `image/png` (ya da `type: "jpeg"`) bir `Blob` döndürür; çerçeve her durumda kaldırılır.
+Seçenekler: `width` (px, varsayılan 794 ≈ A4), `scale` (varsayılan 2), `type`, `quality`,
+`background`. Bağımsız bir öğeyi görüntüye çevirmek için `elementToImage(el, opts)` kullanılır.
+Tuval boş kalırsa ya da html2canvas başarısız olursa `EXPORT_FAILED` fırlatılır.
+`handle.export("png")` rapor bileşeninde `renderImage(buildHtml(model))` çağırır.
+
+```js
+import { buildHtml, renderImage } from "./src/reports/index.js";
+
+const png = await handle.export("png");
+download(png, "rapor.png");
+
+const jpeg = await renderImage(buildHtml(model), { width: 1000, scale: 1, type: "jpeg" });
+```
 
 ## Rapor araç çubuğu
 

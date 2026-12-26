@@ -1,6 +1,6 @@
 // Security: URL validation used for links, images, tiles, GeoJSON and data sources.
 import { assert, test } from "../harness.js";
-import { assertRequestUrl, CodlookChartError, ErrorCodes, isSafeUrl } from "../../src/index.js";
+import { assertRequestUrl, CodlookVizError, ErrorCodes, isSafeUrl } from "../../src/index.js";
 
 const DANGEROUS = [
   "javascript:alert(1)",
@@ -67,7 +67,7 @@ test("security: request URLs allow only http(s) and relative paths", () => {
   for (const url of [...DANGEROUS, "mailto:a@b.c", "tel:1", "wss://x", "ws://x"]) {
     const err = /** @type {any} */ (assert.throws(
       () => assertRequestUrl(url, "$.datasource.url"),
-      CodlookChartError,
+      CodlookVizError,
     ));
     assert.equal(err.code, ErrorCodes.UNSAFE_URL, `assertRequestUrl(${JSON.stringify(url)})`);
     assert.equal(err.path, "$.datasource.url");
@@ -82,8 +82,8 @@ test("security: request URLs allow only http(s) and relative paths", () => {
   ) {
     assertRequestUrl(url);
   }
-  assert.throws(() => assertRequestUrl(""), CodlookChartError);
-  assert.throws(() => assertRequestUrl("   "), CodlookChartError);
+  assert.throws(() => assertRequestUrl(""), CodlookVizError);
+  assert.throws(() => assertRequestUrl("   "), CodlookVizError);
 });
 
 test("security: lookalike schemes do not bypass the check", () => {

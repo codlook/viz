@@ -1,9 +1,9 @@
-// Designer document model: pure, immutable operations over a Codlook Chart spec tree. Nodes are
+// Designer document model: pure, immutable operations over a Codlook VIZ spec tree. Nodes are
 // addressed by paths (arrays of keys/indices from the document root), so the UI never holds
 // references into the document and every edit yields a new document for undo/redo.
 
 import { cloneJson, isPlainObject, isSafeKey } from "../core/safe.js";
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 
 /** @typedef {(string|number)[]} Path */
 /** @typedef {Record<string, any>} Node */
@@ -106,7 +106,7 @@ export function updateAt(doc, path, fn) {
   if (!path.length) return fn(doc);
   const [head, ...rest] = path;
   if (typeof head === "string" && !isSafeKey(head)) {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `Unsafe path segment "${head}"`);
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, `Unsafe path segment "${head}"`);
   }
   const container = Array.isArray(doc) ? [...doc] : { .../** @type {any} */ (doc ?? {}) };
   /** @type {any} */ (container)[head] = updateAt(
@@ -157,7 +157,7 @@ export function insertNode(doc, parent, index, child) {
   const parentNode = getNode(doc, parent);
   const key = childrenKey(parentNode);
   if (!key) {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "Target node cannot hold children", {
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "Target node cannot hold children", {
       path: `$.${parent.join(".")}`,
     });
   }
@@ -186,7 +186,7 @@ export function adaptChild(parentNode, child, doc) {
   if (key === "widgets") {
     if (kind === "widget") return child;
     if (kind === "page") {
-      throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "Pages cannot nest");
+      throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "Pages cannot nest");
     }
     const size = defaultWidgetSize(child);
     return {
@@ -202,7 +202,7 @@ export function adaptChild(parentNode, child, doc) {
   }
   if (kind === "widget") return child.component;
   if (kind === "page") {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "Pages only live in dashboards");
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "Pages only live in dashboards");
   }
   return child;
 }
@@ -236,7 +236,7 @@ export function defaultWidgetSize(component) {
 export function removeNode(doc, path) {
   const index = path[path.length - 1];
   if (typeof index !== "number") {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "Only array children can be removed");
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "Only array children can be removed");
   }
   return updateAt(doc, parentPath(path), (old) => {
     if (!Array.isArray(old)) return old;
@@ -256,9 +256,9 @@ export function removeNode(doc, path) {
  */
 export function moveNode(doc, from, toParent, toIndex) {
   const node = getNode(doc, from);
-  if (!node) throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "Nothing to move");
+  if (!node) throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "Nothing to move");
   if (samePath(from, toParent) || isAncestorPath(from, toParent)) {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "A node cannot be moved into itself");
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "A node cannot be moved into itself");
   }
   const listPath = parentPath(from);
   const fromIndex = /** @type {number} */ (from[from.length - 1]);
@@ -288,7 +288,7 @@ export function duplicateNode(doc, path) {
   const node = getNode(doc, path);
   const index = path[path.length - 1];
   if (!node || typeof index !== "number") {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "Only array children can be duplicated");
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "Only array children can be duplicated");
   }
   const copy = cloneJson(node);
   if (typeof copy.id === "string") copy.id = uniqueId(doc, copy.id.replace(/-\d+$/, ""));

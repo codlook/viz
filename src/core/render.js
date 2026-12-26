@@ -2,7 +2,7 @@
 
 import { RenderContext } from "./context.js";
 import { el, resolveElement } from "./dom.js";
-import { CodlookChartError, ErrorCodes, toCodlookChartError } from "./errors.js";
+import { CodlookVizError, ErrorCodes, toCodlookVizError } from "./errors.js";
 import { evalExpression } from "./expression/evaluator.js";
 import { migrate } from "./migrate.js";
 import { hasComponent, peekComponent, resolveComponent } from "./registry.js";
@@ -112,10 +112,21 @@ export class Handle {
   /**
    * Updates global filter state and refetches/re-renders.
    * @param {Record<string, unknown>} patch
-   */ setFilters(patch) {
+   */
+  setFilters(patch) {
     this.ctx.setFilters(patch);
     // Mounted components react to the "filters" event themselves (refetch or re-run their
     // pipeline); re-rendering the tree here would destroy widgets mid-fetch.
+    this.ready = this.ready.then(() => this.ctx.settle()).then(() => this);
+    return this.ready;
+  }
+
+  /**
+   * Updates report/datasource parameters (`params.*`) and refetches/re-renders.
+   * @param {Record<string, unknown>} patch
+   */
+  setParams(patch) {
+    this.ctx.setParams(patch);
     this.ready = this.ready.then(() => this.ctx.settle()).then(() => this);
     return this.ready;
   }
@@ -127,7 +138,7 @@ export class Handle {
   async export(format, opts) {
     await this.ready;
     if (!this.instance?.export) {
-      throw new CodlookChartError(
+      throw new CodlookVizError(
         ErrorCodes.EXPORT_FAILED,
         `Component "${String(this.spec.type)}" cannot export`,
       );
@@ -140,9 +151,9 @@ export class Handle {
     this.instance?.destroy();
     this.instance = null;
     this.ctx.destroy();
-    this.el.classList.remove("cc-root");
-    delete this.el.dataset.ccTheme;
-    delete this.el.dataset.ccMode;
+    this.el.classList.remove("cv-root");
+    delete this.el.dataset.cvTheme;
+    delete this.el.dataset.cvMode;
   }
 }
 
@@ -165,7 +176,7 @@ export async function prepareSpec(rawSpec) {
  */
 export function prepareSpecSync(rawSpec) {
   if (!isPlainObject(rawSpec)) {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "Spec must be a plain object", {
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "Spec must be a plain object", {
       path: "$",
     });
   }
@@ -173,7 +184,7 @@ export function prepareSpecSync(rawSpec) {
   const spec = migrate(rawSpec);
   assertValid(BASE_SCHEMA, spec, "spec");
   if (!hasComponent(/** @type {string} */ (spec.type))) {
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.UNKNOWN_COMPONENT,
       `Unknown component type "${String(spec.type)}"`,
       {
@@ -218,7 +229,7 @@ export function isVisible(spec, ctx) {
 export function render(target, spec, options = {}) {
   const element = resolveElement(target);
   if (!element) {
-    throw new CodlookChartError(ErrorCodes.TARGET_NOT_FOUND, `Target not found: ${String(target)}`);
+    throw new CodlookVizError(ErrorCodes.TARGET_NOT_FOUND, `Target not found: ${String(target)}`);
   }
   const prepared = prepareSpecSync(spec);
   const theme = applyTheme(element, /** @type {any} */ (prepared.theme) ?? options.theme);
@@ -257,23 +268,23 @@ async function mountRoot(handle, spec) {
     }
     ctx.events.emit("ready", handle);
   } catch (err) {
-    const ccErr = toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, "$");
+    const cvErr = toCodlookVizError(err, ErrorCodes.COMPONENT_FAILED, "$");
     element.replaceChildren(
       el("div", {
-        class: "cc-error",
+        class: "cv-error",
         attrs: { role: "alert" },
         children: [
           el("div", {
-            class: "cc-error-title",
-            text: `${ccErr.code}${ccErr.path ? ` (${ccErr.path})` : ""}`,
+            class: "cv-error-title",
+            text: `${cvErr.code}${cvErr.path ? ` (${cvErr.path})` : ""}`,
           }),
-          el("div", { text: ccErr.message }),
+          el("div", { text: cvErr.message }),
         ],
       }),
     );
-    ctx.options.onError?.(ccErr);
-    ctx.events.emit("error", ccErr);
-    throw ccErr;
+    ctx.options.onError?.(cvErr);
+    ctx.events.emit("error", cvErr);
+    throw cvErr;
   }
 }
 
@@ -298,22 +309,22 @@ export async function mountChild(ctx, childSpec, target, parent) {
     }
     await instance.mount(target);
   } catch (err) {
-    const ccErr = toCodlookChartError(
+    const cvErr = toCodlookVizError(
       err,
       ErrorCodes.COMPONENT_FAILED,
       spec.id ? `#${spec.id}` : "$.components",
     );
     target.replaceChildren(
       el("div", {
-        class: "cc-error",
+        class: "cv-error",
         attrs: { role: "alert" },
         children: [
-          el("div", { class: "cc-error-title", text: ccErr.code }),
-          el("div", { text: ccErr.message }),
+          el("div", { class: "cv-error-title", text: cvErr.code }),
+          el("div", { text: cvErr.message }),
         ],
       }),
     );
-    ctx.reportError(ccErr);
+    ctx.reportError(cvErr);
   }
   return instance;
 }

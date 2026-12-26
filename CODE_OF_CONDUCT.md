@@ -1,6 +1,6 @@
 # Davranış Kuralları
 
-Codlook Chart topluluğu; yaş, beden, görünür ya da görünmez engel, etnik köken, cinsiyet kimliği ve
+Codlook VIZ topluluğu; yaş, beden, görünür ya da görünmez engel, etnik köken, cinsiyet kimliği ve
 ifadesi, deneyim düzeyi, eğitim, sosyoekonomik durum, milliyet, dış görünüş, ırk, din, cinsel
 kimlik ve yönelimden bağımsız olarak herkes için tacizden uzak bir katılım ortamı sunmayı taahhüt
 eder.

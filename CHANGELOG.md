@@ -6,15 +6,34 @@ Bu proje Semantic Versioning kullanır.
 
 ### Changed
 
-- **Proje adı LookChart → Codlook Chart.** npm paketi `codlook-chart`, depo
-  `github.com/codlook/codlook-chart`, dist yolları `dist/codlook-chart/…`, CSS/ID öneki `lc-` →
-  `cc-`, CSS değişkenleri `--cc-*`, `data-cc-*` öznitelikleri, `CodlookChartError`,
-  `CodlookChartSpec`. Yayınlanmış sürüm olmadığı için geçiş adımı yok.
-- Marka: `docs/assets/brand/` altında ikon (raporlama mavisi lacivert → kobalt, büyüme yeşili),
-  açık/koyu logo, sosyal önizleme ve 512 px PNG; favicon'lar ve portal/açılış sayfası markası.
+- **Proje adı LookChart → Codlook VIZ.** npm paketi `codlook-viz`, depo
+  `github.com/codlook/codlook-viz`, dist yolları `dist/codlook-viz/…`, CSS/ID öneki `lc-` →
+  `cv-`, CSS değişkenleri `--cv-*`, `data-cv-*` öznitelikleri, `CodlookVizError`,
+  `CodlookVizSpec`. Yayınlanmış sürüm olmadığı için geçiş adımı yok.
+- Marka: `docs/assets/brand/` altında sade ikon (C harfi ve yarım beyin, raporlama
+  mavisi #1D4ED8), açık/koyu logo, sosyal önizleme ve 512 px PNG; favicon'lar ve portal/açılış sayfası markası.
 
 ### Added
 
+- **Bantlı rapor düzeni** (`bands`): reportHeader / pageHeader / gruplar (iç içe, ara toplam,
+  başlık yineleme, sayfa sonu, keepTogether) / detay / pageFooter / reportFooter; mm cinsinden mutlak
+  konumlu öğeler (`label`, `field`, `line`, `box`, `image`, `component`), yürüyen toplamlar,
+  `when` koşulu, zebra arka plan; ekranda gerçek sayfalar, PDF/HTML'de aynı konumlar, Excel/CSV'de
+  tablo. Şablonlar: `bandedListReport`, `invoiceReport`.
+- **Rapor parametreleri** (`parameters`): metin/sayı/tarih/boolean/seçim/çoklu seçim formu,
+  zorunlu alan kapısı, `optionsFrom` (veri alanı ya da veri kaynağı), başlıkta özet, `autoApply`;
+  `handle.setParams()` ve `params.*` ifade/veri kaynağı kapsamı; `report:params` olayı.
+- **Alt rapor** (`subreport`): satır içi ya da URL'den rapor, `params` eşlemesi, satır devralma,
+  üst raporun dışa aktarımına katılım.
+- **Designer bant düzenleyici**: Bantlar düğmesi, mm cetvelli kâğıt, öğe sürükle/boyutlandır/
+  ızgara, bant yüksekliği, grup ekleme, öğe paleti (etiket, alan, çizgi, kutu, resim, bileşen,
+  barkod), kütüphaneden banda bırakma, klavye kısayolları, türe göre özellik paneli; "Bantlı
+  liste" şablonu ve Barkod/QR palet girdisi.
+- Dışa aktarma: Word (`docx`) ve görüntü (`png`) biçimleri
+- `barcode` bileşeni: Code128/EAN/UPC/ITF/QR, rapor ve dashboard içinde; PDF/HTML/DOCX dışa
+  aktarımda görüntü olarak
+- Veri kaynakları: `file` (CSV/JSON/XLSX dosyası, `render(..., { files })`) ve `odata` (OData v4;
+  sunucu tarafı filtre/sıralama/sayfalama).
 - Dokümantasyon portalı İngilizce: 28 rehber sayfasının `*.en.md` çevirisi, sağ üstte TR/EN geçişi
   (tercih hatırlanır, `?lang=en` ile paylaşılabilir), arayüz metinleri ve arama dizini dile göre;
   İngilizce sürümü olmayan kök belgeler (changelog, yol haritası …) uyarıyla Türkçe gösterilir.
@@ -30,7 +49,7 @@ Bu proje Semantic Versioning kullanır.
 
 ### Changed
 
-- README'deki `npm install codlook-chart` satırı: paket henüz npm'de yayınlanmadı; depodan/sürüm
+- README'deki `npm install codlook-viz` satırı: paket henüz npm'de yayınlanmadı; depodan/sürüm
   arşivinden kurulum anlatılır. Açılış sayfası `dist/integrity.json` bağlantısını `dist/` yoksa
   gizler.
 
@@ -44,7 +63,7 @@ Bu proje Semantic Versioning kullanır.
   rapor dışa aktarımı hazır. Saf işlem `pivot(rows, spec)` core'dan dışa aktarılır. Designer
   paletinde "Pivot tablo", portal galerisinde örnek, DataGrid rehberinde bölüm.
 - **Şemadan üretilen TypeScript spec tipleri**: `deno task build` artık `dist/types/specs.d.ts`
-  üretir (`ChartSpec`, `TableSpec`, `PivotSpec`, …, `CodlookChartSpec` birleşimi, `RestDataSourceSpec`
+  üretir (`ChartSpec`, `TableSpec`, `PivotSpec`, …, `CodlookVizSpec` birleşimi, `RestDataSourceSpec`
   …) ve `index.d.ts`'ten dışa aktarır; derleme sırasında tsc ile örnek spec'lere karşı doğrulanır
   (`scripts/types-from-schema.js`).
 - **Eklenti rehberi** (`docs/guides/plugins.md`): özel bileşen, veri kaynağı, ifade fonksiyonu,
@@ -77,8 +96,8 @@ sürümü oluşturur.
 
 ### Added
 
-- PHASE 12: Release – `deno task build` (`dist/codlook-chart/esm/` minified kod bölmeli ESM,
-  `dist/codlook-chart/bundle/codlook-chart.min.js` tek dosya, `dist/vendor/` kopyası, `dist/types/`
+- PHASE 12: Release – `deno task build` (`dist/codlook-viz/esm/` minified kod bölmeli ESM,
+  `dist/codlook-viz/bundle/codlook-viz.min.js` tek dosya, `dist/vendor/` kopyası, `dist/types/`
   JSDoc'tan üretilen TypeScript bildirimleri (tsc, yalnızca derleme zamanı), `dist/integrity.json`
   SRI sha384 + boyutlar); `deno task test:browser` (headless Chromium koşucusu, kendi sunucusunu
   açar, görsel baseline kaydı `--record-visual`); `deno task release:check` (sürüm tutarlılığı,
@@ -129,12 +148,12 @@ sürümü oluşturur.
   `layeredScope` (katmanlı ifade kapsamı), `core/cache.js` (`registerCacheClearer`/`clearCaches`),
   `core/shared.js` (`startShared`/`joinShared`: sinyal başına ayrılan paylaşımlı istek),
   `RenderContext.settle()`.
-- PHASE 10: Documentation – `docs/` geliştirici portalı: derlemesiz, Codlook Chart'ın kendi
+- PHASE 10: Documentation – `docs/` geliştirici portalı: derlemesiz, Codlook VIZ'in kendi
   bileşenleriyle (`el`, `render`, `table`, `stat`, `row`, `html`, `designer`) inşa edilen statik
   site; DOM'suz Markdown ayrıştırıcı ve güvenli DOM üretimi (`innerHTML` yok), hash yönlendirme,
   breadcrumbs, scroll-spy TOC, Türkçe duyarlı arama (Ctrl+K), açık/koyu tema, duyarlı yerleşim, kod
-  kopyalama; canlı JSON örnekleri (`json live`), JSON şemasından anlık API referansı (`cc-schema`),
-  bileşen galerisi (`cc-components`), vendor tablosu, sürüm bilgisi; Playground (ön ayarlar, JSON ⇄
+  kopyalama; canlı JSON örnekleri (`json live`), JSON şemasından anlık API referansı (`cv-schema`),
+  bileşen galerisi (`cv-components`), vendor tablosu, sürüm bilgisi; Playground (ön ayarlar, JSON ⇄
   Designer, paylaşım bağlantısı). 29 sayfa + Playground; Changelog/Roadmap/Katkı/Mimari kök
   dosyalardan yüklenir. İçerik testi her JSON örneğini gerçek şemalara karşı (bilinmeyen anahtarlar
   dâhil) doğrular. Kütüphane: `map` modülü DOM'suz ortamda yüklenebilir, kısayol `format` desteği;

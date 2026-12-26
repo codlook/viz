@@ -65,9 +65,28 @@ Soldaki paletten bir bileşeni tuvale sürükleyin ya da tıklayın; sağda öze
 | Sol panel – Bileşenler | İçerik (başlık, metin, HTML), Veri (KPI, tablo), Grafikler (sütun, yatay çubuk, çizgi, alan, pasta, halka, dağılım, gösterge, huni, ısı haritası), Yerleşim (satır, sütun), Harita                                                          |
 | Sol panel – Yapı       | Belge ağacı; tıklayınca seçer                                                                                                                                                                                                               |
 | Sol panel – Veri       | Örnek veri yapıştırma (JSON/CSV) veya dosyadan yükleme; adlandırılmış veri kaynağı ekleme (REST/GraphQL/statik), test etme, silme                                                                                                           |
-| Tuval                  | Rapor/bileşen belgelerinde kâğıt üzerinde blok ağacı; her yaprak gerçek `render()` ile çizilir. Dashboard belgelerinde dashboard'un kendi düzenleme modu                                                                                    |
+| Tuval                  | Rapor/bileşen belgelerinde kâğıt üzerinde blok ağacı; her yaprak gerçek `render()` ile çizilir. Bantlı raporlarda bant düzenleyici (aşağıda). Dashboard belgelerinde dashboard'un kendi düzenleme modu                                      |
 | Özellikler             | Seçili düğümün şemasından üretilen gruplu form: Genel, Veri, Görünüm, Davranış, Yerleşim, Gelişmiş                                                                                                                                          |
 | Durum çubuğu           | Şema geçerliliği ve seçim yolu (`$.components.1`)                                                                                                                                                                                           |
+
+## Bant düzenleyici
+
+Araç çubuğundaki **Bantlar** düğmesi rapora başlangıç bant düzeni ekler (başlık, sütun başlıkları,
+detay, sayfa numarası, toplam) ya da mevcut düzeni kaldırır; **Yeni ▾ › Bantlı liste** şablonu da
+aynı düzeni gruplu kurar. Tuval, kâğıdı mm cetveliyle bant bant çizer:
+
+- **Öğe ekle** çubuğu (Etiket, Alan, Çizgi, Kutu, Resim, Bileşen, Barkod) seçili banda öğe ekler;
+  bant alanına çift tıklamak o noktaya etiket koyar; kütüphaneden sürüklenen grafik/KPI/tablo bant
+  üzerine bırakılınca `component` öğesi olur.
+- Öğeler sürüklenir (başka banda da taşınabilir), sağ alt köşeden boyutlanır, 1 mm ızgaraya oturur;
+  ok tuşları 1 mm (Shift ile 5 mm) kaydırır, `Delete` siler, `Esc` bandı seçer.
+- Bant alt kenarı yüksekliği değiştirir; eksik bantlar "+ Sayfa başlığı" gibi düğmelerle eklenir;
+  **+ Grup** ilk boyut alanına göre grup başlığı/altlığı açar, bant etiketindeki ✕ kaldırır.
+- Özellik paneli öğe türüne göre alanları gösterir: metin/alan/ifade/biçim, konum (mm), yazı tipi,
+  hizalama, renkler, kenarlık, `when` koşulu; bantlar için yükseklik, arka plan, sayfa sonu,
+  "bölünmesin", yineleme; gruplar için alan, sıralama, tarih birimi.
+- **Önizleme** sekmesi gerçek sayfalamayı (`cv-rb-page`) gösterir; dışa aktarma aynı düzeni
+  kullanır.
 
 ## Özellik paneli
 
@@ -80,16 +99,17 @@ otomatik tanır. Kontroller: metin, sayı, onay kutusu, seçim, **alan seçici**
 
 ## Belge türleri
 
-| `document.type`            | Tuval                    | Çocuklar                                                                                                            |
-| -------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `report`                   | Kâğıt + blok ağacı       | `components[]`; `sectionTitle`, `pageBreak` özellik panelinde                                                       |
-| `dashboard`                | Dashboard düzenleme modu | `widgets[]` (`pages[]` ile sayfalar); palete bırakılan bileşen otomatik widget'a sarılır (`id`, `x`, `y`, `w`, `h`) |
-| diğer (ör. `row`, `chart`) | Tek bileşen              | Varsa `components[]`                                                                                                |
+| `document.type`            | Tuval                                              | Çocuklar                                                                                                            |
+| -------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `report`                   | Kâğıt + blok ağacı; `bands` varsa bant düzenleyici | `components[]`; `sectionTitle`, `pageBreak` özellik panelinde; `bands` yolu (`$.bands.detail.items.0`) seçilebilir  |
+| `dashboard`                | Dashboard düzenleme modu                           | `widgets[]` (`pages[]` ile sayfalar); palete bırakılan bileşen otomatik widget'a sarılır (`id`, `x`, `y`, `w`, `h`) |
+| diğer (ör. `row`, `chart`) | Tek bileşen                                        | Varsa `components[]`                                                                                                |
 
 ## Klavye
 
 `Ctrl+Z` / `Ctrl+Y` geri al/yinele, `Delete` seçileni sil, `Ctrl+D` çoğalt, `Esc` seçimi kaldır,
 `Ctrl+Enter` JSON editöründe uygula. Blok başlığındaki ↑ ↓ ⧉ ✕ düğmeleri taşır, çoğaltır, siler.
+Bant öğelerinde ok tuşları 1 mm (Shift: 5 mm) kaydırır.
 
 ## JSON editörü ve doğrulama
 
@@ -145,5 +165,5 @@ Designer çıktısında kimlik bilgisi bulunmaz: veri kaynağı formu yalnızca 
 
 ## Şema
 
-```cc-schema designer
+```cv-schema designer
 ```

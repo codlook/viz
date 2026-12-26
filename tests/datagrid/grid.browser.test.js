@@ -21,9 +21,9 @@ function ledger() {
 }
 
 /** @param {HTMLElement} el */
-const bodyRows = (el) => [...el.querySelectorAll("tbody tr.cc-grid-row")];
+const bodyRows = (el) => [...el.querySelectorAll("tbody tr.cv-grid-row")];
 /** @param {HTMLElement} el @param {number} r @param {number} c */
-const cellText = (el, r, c) => bodyRows(el)[r].querySelectorAll("td.cc-cell")[c].textContent;
+const cellText = (el, r, c) => bodyRows(el)[r].querySelectorAll("td.cv-cell")[c].textContent;
 
 test.browser("table renders inferred columns, formats money, totals and sorts on header click", async () => {
   const el = sandbox();
@@ -34,7 +34,7 @@ test.browser("table renders inferred columns, formats money, totals and sorts on
   assert.equal(bodyRows(el).length, 4);
   assert.equal(cellText(el, 0, 2), "₺1.000,00");
   assert.equal(cellText(el, 1, 2), "", "zero debit blank");
-  assert.ok(bodyRows(el)[2].querySelectorAll("td.cc-cell")[4].classList.contains("cc-negative"));
+  assert.ok(bodyRows(el)[2].querySelectorAll("td.cv-cell")[4].classList.contains("cv-negative"));
   const foot = [...el.querySelectorAll("tfoot td")].map((td) => td.textContent);
   assert.equal(foot[0], "Genel toplam");
   assert.equal(foot[2], "₺1.325,50");
@@ -68,22 +68,22 @@ test.browser("table column filters, search, paging and csv export", async () => 
   });
   await handle.ready;
   assert.equal(bodyRows(el).length, 2);
-  assert.ok(el.querySelector(".cc-grid-pager")?.textContent?.includes("1–2 / 4"));
+  assert.ok(el.querySelector(".cv-grid-pager")?.textContent?.includes("1–2 / 4"));
   const next = /** @type {HTMLElement} */ (el.querySelector(
-    ".cc-grid-pager button[aria-label='Sonraki sayfa']",
+    ".cv-grid-pager button[aria-label='Sonraki sayfa']",
   ));
   next.click();
   assert.equal(cellText(el, 0, 1), "Beta");
   const grid = /** @type {any} */ (handle.instance);
   const filterInput =
-    /** @type {HTMLInputElement} */ (el.querySelectorAll("tr.cc-grid-filters input")[2]);
+    /** @type {HTMLInputElement} */ (el.querySelectorAll("tr.cv-grid-filters input")[2]);
   filterInput.value = "> 100";
   filterInput.dispatchEvent(new Event("input"));
   await new Promise((r) => setTimeout(r, 200));
   assert.equal(bodyRows(el).length, 2);
   assert.deepEqual(grid.getRows().map((/** @type {any} */ r) => r.debit), [1000, 250.5]);
   const search =
-    /** @type {HTMLInputElement} */ (el.querySelector(".cc-grid-toolbar input[type=search]"));
+    /** @type {HTMLInputElement} */ (el.querySelector(".cv-grid-toolbar input[type=search]"));
   search.value = "beta";
   search.dispatchEvent(new Event("input"));
   await new Promise((r) => setTimeout(r, 200));
@@ -111,21 +111,21 @@ test.browser("table groups with collapse, subtotals and grand total", async () =
   await handle.ready;
   const kinds = [...el.querySelectorAll("tbody tr")].map((tr) => tr.className);
   assert.deepEqual(kinds, [
-    "cc-group",
-    "cc-grid-row",
-    "cc-grid-row",
-    "cc-subtotal",
-    "cc-group",
-    "cc-grid-row",
-    "cc-subtotal",
-    "cc-group",
-    "cc-grid-row",
-    "cc-subtotal",
+    "cv-group",
+    "cv-grid-row",
+    "cv-grid-row",
+    "cv-subtotal",
+    "cv-group",
+    "cv-grid-row",
+    "cv-subtotal",
+    "cv-group",
+    "cv-grid-row",
+    "cv-subtotal",
   ]);
-  const group = /** @type {HTMLElement} */ (el.querySelector("tbody tr.cc-group td"));
+  const group = /** @type {HTMLElement} */ (el.querySelector("tbody tr.cv-group td"));
   assert.ok(group.textContent?.includes("Cari: Acme"));
   assert.ok(group.textContent?.includes("(2)"));
-  const sub = [...el.querySelectorAll("tbody tr.cc-subtotal")[0].querySelectorAll("td")].map((td) =>
+  const sub = [...el.querySelectorAll("tbody tr.cv-subtotal")[0].querySelectorAll("td")].map((td) =>
     td.textContent
   );
   assert.equal(sub[0], "Ara toplam – Acme");
@@ -159,18 +159,18 @@ test.browser("table selection: click, ctrl, shift, checkbox header and keyboard"
   handle.on("select", (e) => events.push(e.rows.length));
   const grid = /** @type {any} */ (handle.instance);
   const rows = bodyRows(el);
-  /** @type {HTMLElement} */ (rows[0].querySelector("td.cc-cell")).click();
+  /** @type {HTMLElement} */ (rows[0].querySelector("td.cv-cell")).click();
   assert.equal(grid.getSelected().length, 1);
-  rows[2].querySelector("td.cc-cell")?.dispatchEvent(
+  rows[2].querySelector("td.cv-cell")?.dispatchEvent(
     new MouseEvent("click", { bubbles: true, shiftKey: true }),
   );
   assert.equal(grid.getSelected().length, 3);
-  rows[1].querySelector("td.cc-cell")?.dispatchEvent(
+  rows[1].querySelector("td.cv-cell")?.dispatchEvent(
     new MouseEvent("click", { bubbles: true, ctrlKey: true }),
   );
   assert.equal(grid.getSelected().length, 2);
-  assert.equal(bodyRows(el).filter((r) => r.classList.contains("cc-selected")).length, 2);
-  assert.ok(el.querySelector(".cc-grid-count")?.textContent?.includes("2 seçili"));
+  assert.equal(bodyRows(el).filter((r) => r.classList.contains("cv-selected")).length, 2);
+  assert.ok(el.querySelector(".cv-grid-count")?.textContent?.includes("2 seçili"));
   const head = /** @type {HTMLInputElement} */ (el.querySelector("thead input[type=checkbox]"));
   assert.equal(head.indeterminate, true);
   head.checked = true;
@@ -178,12 +178,12 @@ test.browser("table selection: click, ctrl, shift, checkbox header and keyboard"
   assert.equal(grid.getSelected().length, 4);
   grid.clearSelection();
   assert.equal(grid.getSelected().length, 0);
-  const scroller = /** @type {HTMLElement} */ (el.querySelector(".cc-grid-scroll"));
+  const scroller = /** @type {HTMLElement} */ (el.querySelector(".cv-grid-scroll"));
   grid.setFocus(0, 0);
   scroller.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
   scroller.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
   assert.equal(grid.getSelected()[0].account, "Acme");
-  assert.ok(el.querySelector("td.cc-focus"), "focus painted");
+  assert.ok(el.querySelector("td.cv-focus"), "focus painted");
   scroller.dispatchEvent(new KeyboardEvent("keydown", { key: "a", ctrlKey: true, bubbles: true }));
   assert.equal(grid.getSelected().length, 4);
   assert.deepEqual(events.slice(0, 3), [1, 3, 2]);
@@ -213,11 +213,11 @@ test.browser("table inline editing, validation, paste and copy", async () => {
   const grid = /** @type {any} */ (handle.instance);
   assert.equal(grid.startEdit(0, 0), false, "non-editable column");
   assert.equal(grid.startEdit(0, 1), true);
-  const input = /** @type {HTMLInputElement} */ (el.querySelector("td.cc-editing input"));
+  const input = /** @type {HTMLInputElement} */ (el.querySelector("td.cv-editing input"));
   assert.equal(input.value, "1000");
   input.value = "-5";
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
-  assert.ok(input.classList.contains("cc-invalid"), "validation keeps editor open");
+  assert.ok(input.classList.contains("cv-invalid"), "validation keeps editor open");
   input.value = "1.500,25";
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
   assert.equal(data[0].debit, 1500.25);
@@ -225,7 +225,7 @@ test.browser("table inline editing, validation, paste and copy", async () => {
   assert.equal(edits[0].oldValue, 1000);
   assert.equal(cellText(el, 0, 1), "₺1.500,25");
   assert.equal(el.querySelectorAll("tfoot td")[1].textContent, "₺1.825,75");
-  const cb = /** @type {HTMLInputElement} */ (bodyRows(el)[0].querySelectorAll("td.cc-cell")[3]
+  const cb = /** @type {HTMLInputElement} */ (bodyRows(el)[0].querySelectorAll("td.cv-cell")[3]
     .querySelector("input"));
   cb.checked = true;
   cb.dispatchEvent(new Event("change"));
@@ -263,16 +263,16 @@ test.browser("table master-detail mounts a child component per expanded row", as
   });
   await handle.ready;
   const grid = /** @type {any} */ (handle.instance);
-  const btn = /** @type {HTMLElement} */ (el.querySelector("button.cc-expander"));
+  const btn = /** @type {HTMLElement} */ (el.querySelector("button.cv-expander"));
   btn.click();
   await tick();
   await tick();
-  const detail = el.querySelector("tr.cc-detail .cc-detail-host table.cc-grid");
+  const detail = el.querySelector("tr.cv-detail .cv-detail-host table.cv-grid");
   assert.ok(detail, "nested table rendered");
-  assert.equal(detail?.querySelector("tbody td.cc-cell")?.textContent, "S0");
+  assert.equal(detail?.querySelector("tbody td.cv-cell")?.textContent, "S0");
   assert.equal(grid.detailInstances.size, 1);
-  /** @type {HTMLElement} */ (el.querySelector("button.cc-expander")).click();
-  assert.equal(el.querySelector("tr.cc-detail"), null);
+  /** @type {HTMLElement} */ (el.querySelector("button.cv-expander")).click();
+  assert.equal(el.querySelector("tr.cv-detail"), null);
   assert.equal(grid.detailInstances.size, 0);
   handle.destroy();
 });
@@ -293,7 +293,7 @@ test.browser("table virtualizes 10.000 rows, scrolls, hides and resizes columns"
   await handle.ready;
   const drawn = bodyRows(el).length;
   assert.ok(drawn < 40, `only ${drawn} rows in DOM`);
-  const scroller = /** @type {HTMLElement} */ (el.querySelector(".cc-grid-scroll"));
+  const scroller = /** @type {HTMLElement} */ (el.querySelector(".cv-grid-scroll"));
   assert.ok(scroller.scrollHeight > 10000 * 30, "spacer keeps total height");
   scroller.scrollTop = 150000;
   const grid = /** @type {any} */ (handle.instance);
@@ -301,11 +301,11 @@ test.browser("table virtualizes 10.000 rows, scrolls, hides and resizes columns"
   const first = Number(/** @type {HTMLElement} */ (bodyRows(el)[0]).dataset.index);
   assert.ok(first > 4800 && first < 5000, `window starts at ${first}`);
   assert.ok(cellText(el, 0, 1).startsWith("Row "));
-  assert.ok(el.querySelector("thead th.cc-pin-left"), "pinned header");
+  assert.ok(el.querySelector("thead th.cv-pin-left"), "pinned header");
   assert.equal(el.querySelectorAll("tfoot td")[2].textContent, "₺74.992.500,00");
-  const menu = /** @type {HTMLElement} */ (el.querySelector(".cc-grid-menu > button"));
+  const menu = /** @type {HTMLElement} */ (el.querySelector(".cv-grid-menu > button"));
   menu.click();
-  const boxes = [...el.querySelectorAll(".cc-grid-menu-panel input")];
+  const boxes = [...el.querySelectorAll(".cv-grid-menu-panel input")];
   assert.equal(boxes.length, 3);
   /** @type {HTMLInputElement} */ (boxes[1]).click();
   assert.equal(el.querySelectorAll("thead th").length, 2);

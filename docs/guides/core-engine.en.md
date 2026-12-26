@@ -30,7 +30,7 @@ const handle = render(target, spec, options);
 | `auth`    | `AuthProvider \| Record<string, AuthProvider>` | Authentication providers. **Never written into JSON.**                                    |
 | `fetch`   | `typeof fetch`                                 | Custom `fetch` for test and proxy scenarios.                                              |
 | `baseUrl` | `string`                                       | Base for relative data source URLs.                                                       |
-| `onError` | `(err: CodlookChartError) => void`                | Every error ends up here; if not provided, it is written to the console.                  |
+| `onError` | `(err: CodlookVizError) => void`               | Every error ends up here; if not provided, it is written to the console.                  |
 | `strict`  | `boolean`                                      | Not only show component runtime errors in place but also rethrow them (for tests and CI). |
 
 ### Handle
@@ -49,7 +49,7 @@ const handle = render(target, spec, options);
 
 ## Built-in components
 
-```cc-components
+```cv-components
 ```
 
 ### stat
@@ -163,11 +163,11 @@ Lazy registration loads the module on first use. For data sources, `registerData
 
 ## Errors
 
-All errors are instances of `CodlookChartError`: `code` (`ErrorCodes`), `message`, `details` (such as
+All errors are instances of `CodlookVizError`: `code` (`ErrorCodes`), `message`, `details` (such as
 `path`). Codes: `SCHEMA_INVALID`, `UNSAFE_KEY`, `UNKNOWN_COMPONENT`, `UNKNOWN_DATASOURCE`,
 `UNKNOWN_AGGREGATOR`, `UNKNOWN_FUNCTION`, `EXPRESSION_SYNTAX`, `EXPRESSION_RUNTIME`,
 `TARGET_NOT_FOUND`, `UNSAFE_URL`, `DATASOURCE_FAILED`, `UNSUPPORTED_VERSION`, `COMPONENT_FAILED`,
-`EXPORT_FAILED`, `INVALID_AMOUNT`. Errors inside a component are shown in an `.cc-error` box in the
+`EXPORT_FAILED`, `INVALID_AMOUNT`. Errors inside a component are shown in an `.cv-error` box in the
 component's place and passed to `onError`; no error is silently swallowed.
 
 ## DOM helpers

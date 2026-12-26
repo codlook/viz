@@ -38,7 +38,7 @@ Tarayıcı testleri: `deno task serve` sonrası `http://localhost:4173/tests/` a
 - Yeni bağımlılık eklemeden önce LICENSE-AUDIT.md ve ARCHITECTURE.md güncellenir; MIT ile uyumsuz
   lisans kabul edilmez.
 - `eval`, `new Function`, `innerHTML` ile ham veri yazımı yasaktır.
-- Hatalar yutulmaz; `CodlookChartError` ile fırlatılır veya `error` olayı yayınlanır.
+- Hatalar yutulmaz; `CodlookVizError` ile fırlatılır veya `error` olayı yayınlanır.
 - Commit mesajları Conventional Commits biçimindedir (`feat(core): ...`, `fix(datagrid): ...`).
 
 ## Statik site ve bağlantılar

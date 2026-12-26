@@ -3,7 +3,7 @@
 
 import { Emitter } from "./events.js";
 import { joinShared, startShared } from "./shared.js";
-import { CodlookChartError, ErrorCodes, toCodlookChartError } from "./errors.js";
+import { CodlookVizError, ErrorCodes, toCodlookVizError } from "./errors.js";
 import { interpolateDeep } from "./expression/evaluator.js";
 import { DEFAULT_LOCALE } from "./format.js";
 import { resolveDataSource } from "./registry.js";
@@ -18,7 +18,7 @@ import { validate } from "./schema.js";
  * @property {string|ThemeSpec} [theme]
  * @property {string} [locale]
  * @property {boolean} [strict] Rethrow component runtime errors instead of only rendering them. Default false.
- * @property {(err: CodlookChartError) => void} [onError]
+ * @property {(err: CodlookVizError) => void} [onError]
  * @property {import("../datasource/http.js").AuthProvider} [auth] Credentials for rest/graphql sources: a function returning headers, a `{ type: "bearer"|"apiKey"|"basic"|"custom", ... }` object, or a map of named providers (tokens never live in the spec).
  * @property {typeof fetch} [fetch] Custom fetch implementation.
  * @property {typeof WebSocket} [webSocket] Custom WebSocket implementation (tests, custom transports).
@@ -26,6 +26,7 @@ import { validate } from "./schema.js";
  * @property {Record<string, unknown>} [filters] Initial filter state available as `filters.*`.
  * @property {Record<string, Record<string, unknown>[]>} [data] Named static data sets, referenced by `{ "ref": name }`.
  * @property {string} [baseUrl] Prefix for relative datasource URLs.
+ * @property {Record<string, Blob|ArrayBuffer|Uint8Array|string>} [files] Files the host app hands to `file` datasources (`{ type: "file", name }`), e.g. a File from an `<input type="file">`.
  */
 
 export class RenderContext {
@@ -44,6 +45,8 @@ export class RenderContext {
     this.filters = { ...(options.filters ?? {}) };
     /** @type {Record<string, unknown>} */
     this.params = { ...(options.params ?? {}) };
+    /** @type {Record<string, Blob|ArrayBuffer|Uint8Array|string>} Files for `file` datasources, by name. */
+    this.files = { ...(options.files ?? {}) };
     /** @type {Map<string, Record<string, unknown>>} Named datasource specs declared on the root. */
     this.namedSources =
       new Map(); /** @type {Map<string, import("./shared.js").SharedWork<DataResult>>} */
@@ -86,6 +89,17 @@ export class RenderContext {
   }
 
   /**
+   * Updates global parameters (`params.*` in expressions and datasource templates) and notifies
+   * mounted components, which refetch or re-run their pipeline like they do for filters.
+   * @param {Record<string, unknown>} patch
+   */
+  setParams(patch) {
+    Object.assign(this.params, patch);
+    this.sourceCache.clear();
+    this.events.emit("params", { ...this.params });
+  }
+
+  /**
    * Returns the datasource spec a component spec points at (inline object or named ref), or
    * null when it has none. Throws for unknown refs.
    * @param {Record<string, unknown>} spec
@@ -98,7 +112,7 @@ export class RenderContext {
       const name = typeof ds === "string" ? ds : /** @type {string} */ (ds.ref);
       const named = this.namedSources.get(name);
       if (!named) {
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.UNKNOWN_DATASOURCE,
           `Unknown datasource ref "${name}"`,
           {
@@ -109,7 +123,7 @@ export class RenderContext {
       return { name, source: named };
     }
     if (isPlainObject(ds)) return { name: null, source: ds };
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.SCHEMA_INVALID,
       "datasource must be an object or a ref string",
       {
@@ -243,7 +257,7 @@ export class RenderContext {
     if (adapter.schema) {
       const errors = validate(adapter.schema, interpolated);
       if (errors.length) {
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.SCHEMA_INVALID,
           `Invalid ${type} datasource: ${errors[0].path}: ${errors[0].message}`,
           {
@@ -257,7 +271,7 @@ export class RenderContext {
       return await adapter.fetch({ spec: interpolated, scope, signal, ctx: this });
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") throw err; // caller cancelled
-      throw toCodlookChartError(err, ErrorCodes.DATASOURCE_FAILED, "$.datasource");
+      throw toCodlookVizError(err, ErrorCodes.DATASOURCE_FAILED, "$.datasource");
     }
   }
 
@@ -267,14 +281,14 @@ export class RenderContext {
    * @param {string} [path]
    */
   reportError(err, path) {
-    const ccErr = toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, path);
-    this.options.onError?.(ccErr);
-    const handled = this.events.emit("error", ccErr);
+    const cvErr = toCodlookVizError(err, ErrorCodes.COMPONENT_FAILED, path);
+    this.options.onError?.(cvErr);
+    const handled = this.events.emit("error", cvErr);
     if (this.options.strict || (!handled && !this.options.onError)) {
-      if (this.options.strict) throw ccErr;
-      console.error(ccErr);
+      if (this.options.strict) throw cvErr;
+      console.error(cvErr);
     }
-    return ccErr;
+    return cvErr;
   }
 
   destroy() {

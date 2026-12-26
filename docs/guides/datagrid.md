@@ -281,5 +281,5 @@ Excel/Türkçe uyumlu) ve UTF-8 BOM ile yazılır. Excel ve PDF çıktısı içi
 
 ## Şema
 
-```cc-schema table
+```cv-schema table
 ```

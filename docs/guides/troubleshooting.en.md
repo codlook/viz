@@ -1,7 +1,7 @@
 # Troubleshooting
 
-Errors are thrown as `CodlookChartError` or passed to the `onError` option; errors inside a component
-appear in place as a red `.cc-error` box. Look at the `code` field first.
+Errors are thrown as `CodlookVizError` or passed to the `onError` option; errors inside a component
+appear in place as a red `.cv-error` box. Look at the `code` field first.
 
 ## Error codes
 

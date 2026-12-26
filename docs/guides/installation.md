@@ -1,7 +1,7 @@
 # Kurulum
 
-Codlook Chart derleme gerektirmeyen ES modüllerinden oluşur. Kurulum, dosyaları projenize kopyalayıp bir
-statik sunucudan sunmaktan ibarettir; paket yöneticisi, bundler veya Node.js gerekmez.
+Codlook VIZ derleme gerektirmeyen ES modüllerinden oluşur. Kurulum, dosyaları projenize kopyalayıp
+bir statik sunucudan sunmaktan ibarettir; paket yöneticisi, bundler veya Node.js gerekmez.
 
 ## Gereksinimler
 
@@ -13,40 +13,40 @@ statik sunucudan sunmaktan ibarettir; paket yöneticisi, bundler veya Node.js ge
 
 ## Dağıtım biçimleri
 
-| Biçim                     | Yol                                              | Ne zaman                                                                                                                |
-| ------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Kaynak ES modülleri       | `src/index.js` (+ `vendor/`)                     | Geliştirme, okunabilir kaynak, kendi bundler'ınız                                                                       |
-| Minified, kod bölmeli ESM | `dist/codlook-chart/esm/index.js` (+ `dist/vendor/`) | Üretim; motorlar ayrı parçalar olarak tembel yüklenir (~128 KB gzip tümü)                                               |
-| Tek dosya ESM             | `dist/codlook-chart/bundle/codlook-chart.min.js`         | Tek istek isteyen sayfalar (~118 KB gzip; vendor yine tembel)                                                           |
-| TypeScript bildirimleri   | `dist/types/**/*.d.ts`                           | Editör desteği; `package.json` `exports` `types` alanlarıyla otomatik çözülür                                           |
-| Spec tipleri              | `dist/types/specs.d.ts`                          | JSON şemalarından üretilir: `ChartSpec`, `TableSpec`, `PivotSpec`, …, `CodlookChartSpec` birleşimi, `RestDataSourceSpec` … |
-| Bütünlük                  | `dist/integrity.json`                            | Her dist dosyası için `sha384-…` SRI özeti ve ham/gzip boyut                                                            |
+| Biçim                     | Yol                                                | Ne zaman                                                                                                                 |
+| ------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Kaynak ES modülleri       | `src/index.js` (+ `vendor/`)                       | Geliştirme, okunabilir kaynak, kendi bundler'ınız                                                                        |
+| Minified, kod bölmeli ESM | `dist/codlook-viz/esm/index.js` (+ `dist/vendor/`) | Üretim; motorlar ayrı parçalar olarak tembel yüklenir (~128 KB gzip tümü)                                                |
+| Tek dosya ESM             | `dist/codlook-viz/bundle/codlook-viz.min.js`       | Tek istek isteyen sayfalar (~118 KB gzip; vendor yine tembel)                                                            |
+| TypeScript bildirimleri   | `dist/types/**/*.d.ts`                             | Editör desteği; `package.json` `exports` `types` alanlarıyla otomatik çözülür                                            |
+| Spec tipleri              | `dist/types/specs.d.ts`                            | JSON şemalarından üretilir: `ChartSpec`, `TableSpec`, `PivotSpec`, …, `CodlookVizSpec` birleşimi, `RestDataSourceSpec` … |
+| Bütünlük                  | `dist/integrity.json`                              | Her dist dosyası için `sha384-…` SRI özeti ve ham/gzip boyut                                                             |
 
 `dist/` depoda tutulmaz; `deno task build` ile üretilir ve sürüm arşivine (GitHub Release, npm
-tarball) dâhil edilir. npm paketi (`npm install codlook-chart`; ilk npm yayınına kadar depodan veya
+tarball) dâhil edilir. npm paketi (`npm install codlook-viz`; ilk npm yayınına kadar depodan veya
 sürüm arşivinden kurun) `src/`, `dist/` ve `vendor/` dizinlerini birlikte getirir;
-`import { render } from "codlook-chart"` kaynak ESM'i, `"codlook-chart/dist/codlook-chart/esm/index.js"`
+`import { render } from "codlook-viz"` kaynak ESM'i, `"codlook-viz/dist/codlook-viz/esm/index.js"`
 minified parçaları işaret eder. CDN'den kullanırken paketin `dist/` klasörünü olduğu gibi
 yayınlayın; bundle'lar `dist/vendor/`'ı göreli yolla bulur.
 
 TypeScript ile spec'leri daraltmak için:
 
 ```ts
-import { render } from "codlook-chart";
-import type { CodlookChartSpec, PivotSpec } from "codlook-chart";
+import { render } from "codlook-viz";
+import type { CodlookVizSpec, PivotSpec } from "codlook-viz";
 
 const spec: PivotSpec = { type: "pivot", rows: "bolge", values: [{ field: "tutar", fn: "sum" }] };
-const specs: CodlookChartSpec[] = [spec];
+const specs: CodlookVizSpec[] = [spec];
 render(document.getElementById("app")!, specs[0]);
 ```
 
 ```html
 <script type="module">
-import { render } from "https://cdn.example.com/codlook-chart@0.2.0/dist/codlook-chart/esm/index.js";
+import { render } from "https://cdn.example.com/codlook-viz@0.2.0/dist/codlook-viz/esm/index.js";
 </script>
 ```
 
-Codlook Chart bir tarayıcı kütüphanesidir: CommonJS/Node.js derlemesi bilerek sunulmaz (DOM gerekir);
+Codlook VIZ bir tarayıcı kütüphanesidir: CommonJS/Node.js derlemesi bilerek sunulmaz (DOM gerekir);
 saf katmanlar (ifade motoru, veri hattı, finans) Deno altında çalışır ve test edilir.
 
 ## Dosyaları alın
@@ -56,13 +56,13 @@ altındaki üçüncü parti kütüphaneler (ECharts, Leaflet, decimal.js, ExcelJ
 bileşen kullanıldığında tembel olarak yüklenir ve `vendor/MANIFEST.lock.json` içindeki SHA-256
 özetleriyle kilitlidir.
 
-```cc-vendors
+```cv-vendors
 ```
 
 ```sh
 # Depoyu alın ve yerel sunucuyu başlatın (http://localhost:4173)
-git clone https://example.com/codlook-chart.git
-cd codlook-chart
+git clone https://example.com/codlook-viz.git
+cd codlook-viz
 deno task serve
 ```
 
@@ -75,7 +75,7 @@ kılar. Kendi sunucunuzu kullanıyorsanız `.js` dosyalarının `text/javascript
 ```html
 <div id="app"></div>
 <script type="module">
-import { render } from "./codlook-chart/src/index.js";
+import { render } from "./codlook-viz/src/index.js";
 
 render("#app", {
   type: "chart",
@@ -96,7 +96,7 @@ grafik kullanmayan bir sayfa bu dosyaları hiç indirmez.
 Grafik, tablo veya harita gerekmiyorsa yalnızca çekirdeği içe aktarabilirsiniz:
 
 ```js
-import { registerComponent, render } from "./codlook-chart/src/core/index.js";
+import { registerComponent, render } from "./codlook-viz/src/core/index.js";
 ```
 
 Core; `stat`, `text`, `html`, `row`, `column` bileşenlerini, veri hattını, ifade motorunu, tema
@@ -107,8 +107,8 @@ motorunu ve şema doğrulamayı içerir.
 `vendor/` dizinini `src/` ile aynı kökte tutamıyorsanız yolu kaydedin:
 
 ```js
-import { setVendorBase } from "./codlook-chart/src/index.js";
-setVendorBase("https://cdn.example.com/codlook-chart-vendor/");
+import { setVendorBase } from "./codlook-viz/src/index.js";
+setVendorBase("https://cdn.example.com/codlook-viz-vendor/");
 ```
 
 ## Kaynak boyutları
@@ -132,18 +132,18 @@ KB / 118 KB gzip.
 
 ## İçerik Güvenliği Politikası (CSP)
 
-Codlook Chart `eval` ve `new Function` kullanmaz; `unsafe-eval` gerekmez. Bileşen stilleri `<style>`
+Codlook VIZ `eval` ve `new Function` kullanmaz; `unsafe-eval` gerekmez. Bileşen stilleri `<style>`
 etiketleriyle enjekte edilir; sıkı bir `style-src` kullanıyorsanız `setStyleNonce("…")` ile nonce
 verin.
 
 ```js
-import { setStyleNonce } from "./codlook-chart/src/index.js";
+import { setStyleNonce } from "./codlook-viz/src/index.js";
 setStyleNonce(document.querySelector("meta[name=csp-nonce]").content);
 ```
 
 ## Sürüm bilgisi
 
-```cc-version
+```cv-version
 ```
 
 Kütüphane sürümü `VERSION` sabitinden, JSON spec sürümü `CURRENT_SPEC_VERSION` sabitinden okunur.

@@ -18,6 +18,6 @@ JSON tanımını (gizli veri olmadan) ve mümkünse Playground paylaşım bağla
 
 ## Ortam
 
-- Codlook Chart sürümü (`VERSION`):
+- Codlook VIZ sürümü (`VERSION`):
 - Tarayıcı ve sürümü:
-- Konsoldaki `CodlookChartError` kodu ve yolu (`err.code`, `err.path`):
+- Konsoldaki `CodlookVizError` kodu ve yolu (`err.code`, `err.path`):

@@ -1,7 +1,7 @@
 // Aggregator registry. Core defaults use Number arithmetic; importing the finance module
 // replaces `sum`/`avg` with exact decimal versions.
 
-import { CodlookChartError, ErrorCodes } from "../errors.js";
+import { CodlookVizError, ErrorCodes } from "../errors.js";
 import { num } from "../expression/functions.js";
 import { isSafeKey, safeGet } from "../safe.js";
 
@@ -31,7 +31,7 @@ export function registerAggregator(name, fn) {
 export function getAggregator(name) {
   const fn = aggregators.get(name);
   if (!fn) {
-    throw new CodlookChartError(ErrorCodes.UNKNOWN_AGGREGATOR, `Unknown aggregator "${name}"`);
+    throw new CodlookVizError(ErrorCodes.UNKNOWN_AGGREGATOR, `Unknown aggregator "${name}"`);
   }
   return fn;
 }
@@ -134,7 +134,7 @@ export function aggregate(rows, specs, opts = {}) {
     const fn = getAggregator(spec.fn);
     const key = aggregateKey(spec);
     if (!isSafeKey(key)) {
-      throw new CodlookChartError(ErrorCodes.UNSAFE_KEY, `Unsafe aggregate name "${key}"`);
+      throw new CodlookVizError(ErrorCodes.UNSAFE_KEY, `Unsafe aggregate name "${key}"`);
     }
     let values;
     if (spec.expr && opts.evaluate) {

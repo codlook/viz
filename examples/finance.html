@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook Chart – Finans Motoru Örnekleri</title>
+    <title>Codlook VIZ – Finans Motoru Örnekleri</title>
     <style>
     body {
       margin: 0;
@@ -53,7 +53,7 @@
       font-family: ui-monospace, monospace;
       white-space: pre-wrap;
     }
-    .cc-root {
+    .cv-root {
       border-radius: 8px;
       padding: 12px;
     }
@@ -78,7 +78,7 @@
   </head>
   <body>
     <header>
-      <h1>Codlook Chart finans motoru örnekleri</h1>
+      <h1>Codlook VIZ finans motoru örnekleri</h1>
       <span id="count"></span>
       <button id="toggle">Koyu tema</button>
     </header>
@@ -447,7 +447,7 @@
         custom(host, done) {
           const grid = document.createElement("div");
           grid.className = "compare";
-          grid.append(...["İşlem", "JavaScript Number", "Codlook Chart finance"].map((t) => {
+          grid.append(...["İşlem", "JavaScript Number", "Codlook VIZ finance"].map((t) => {
             const d = document.createElement("div");
             d.textContent = t;
             d.style.fontWeight = "600";

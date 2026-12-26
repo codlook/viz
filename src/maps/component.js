@@ -3,7 +3,7 @@
 
 import { Component } from "../core/component.js";
 import { clear, el, ensureStyles } from "../core/dom.js";
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { interpolate } from "../core/expression/evaluator.js";
 import { formatValue } from "../core/format.js";
 import { sanitizeHtml } from "../core/sanitize.js";
@@ -53,29 +53,29 @@ import { buildMapModel, layerSpecs, summarize } from "./model.js";
  */
 
 const CSS = `
-.cc-map .cc-map-wrap{position:relative}
-.cc-map .cc-map-canvas{width:100%;min-height:160px;background:var(--cc-color-surface);border-radius:var(--cc-radius-md);overflow:hidden;z-index:0}
-.cc-map .cc-map-canvas.cc-map-notiles{background:color-mix(in srgb,var(--cc-color-primary) 4%,var(--cc-color-surface))}
-.cc-map .cc-map-toolbar{position:absolute;top:10px;right:10px;z-index:800;display:flex;gap:4px}
-.cc-map .cc-map-toolbar button{width:30px;height:30px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);color:var(--cc-color-text);cursor:pointer;font:inherit;font-size:14px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.cc-map .cc-map-toolbar button:hover{background:var(--cc-color-surface)}
-.cc-map .cc-map-legend{position:absolute;z-index:800;background:color-mix(in srgb,var(--cc-color-background) 92%,transparent);color:var(--cc-color-text);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);padding:6px 8px;font-size:.8em;max-width:220px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.cc-map .cc-map-legend.cc-pos-bottomright{right:10px;bottom:28px}
-.cc-map .cc-map-legend.cc-pos-bottomleft{left:10px;bottom:28px}
-.cc-map .cc-map-legend.cc-pos-topright{right:10px;top:48px}
-.cc-map .cc-map-legend.cc-pos-topleft{left:50px;top:10px}
-.cc-map .cc-map-legend .cc-map-legend-title{font-weight:600;margin-bottom:4px}
-.cc-map .cc-map-legend div.cc-map-legend-item{display:flex;align-items:center;gap:6px;line-height:1.5}
-.cc-map .cc-map-legend .cc-map-swatch{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.15)}
-.cc-map .cc-map-legend .cc-map-legend-item.cc-active{font-weight:600}
-.cc-map .cc-map-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:700;color:var(--cc-color-muted);pointer-events:none}
-.cc-map:fullscreen{background:var(--cc-color-background);padding:8px}
-.cc-map:fullscreen .cc-map-canvas{height:calc(100vh - 16px)!important}
-.cc-map .leaflet-container{font:inherit}
-.cc-map .leaflet-popup-content-wrapper,.cc-map .leaflet-popup-tip{background:var(--cc-color-background);color:var(--cc-color-text)}
-.cc-map .leaflet-control-layers,.cc-map .leaflet-bar a{background:var(--cc-color-background);color:var(--cc-color-text)}
-.cc-map .leaflet-tooltip{background:var(--cc-color-background);color:var(--cc-color-text);border-color:var(--cc-color-border)}
-.cc-map .cc-map-divicon{display:flex;align-items:center;justify-content:center}
+.cv-map .cv-map-wrap{position:relative}
+.cv-map .cv-map-canvas{width:100%;min-height:160px;background:var(--cv-color-surface);border-radius:var(--cv-radius-md);overflow:hidden;z-index:0}
+.cv-map .cv-map-canvas.cv-map-notiles{background:color-mix(in srgb,var(--cv-color-primary) 4%,var(--cv-color-surface))}
+.cv-map .cv-map-toolbar{position:absolute;top:10px;right:10px;z-index:800;display:flex;gap:4px}
+.cv-map .cv-map-toolbar button{width:30px;height:30px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-background);color:var(--cv-color-text);cursor:pointer;font:inherit;font-size:14px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.cv-map .cv-map-toolbar button:hover{background:var(--cv-color-surface)}
+.cv-map .cv-map-legend{position:absolute;z-index:800;background:color-mix(in srgb,var(--cv-color-background) 92%,transparent);color:var(--cv-color-text);border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);padding:6px 8px;font-size:.8em;max-width:220px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.cv-map .cv-map-legend.cv-pos-bottomright{right:10px;bottom:28px}
+.cv-map .cv-map-legend.cv-pos-bottomleft{left:10px;bottom:28px}
+.cv-map .cv-map-legend.cv-pos-topright{right:10px;top:48px}
+.cv-map .cv-map-legend.cv-pos-topleft{left:50px;top:10px}
+.cv-map .cv-map-legend .cv-map-legend-title{font-weight:600;margin-bottom:4px}
+.cv-map .cv-map-legend div.cv-map-legend-item{display:flex;align-items:center;gap:6px;line-height:1.5}
+.cv-map .cv-map-legend .cv-map-swatch{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.15)}
+.cv-map .cv-map-legend .cv-map-legend-item.cv-active{font-weight:600}
+.cv-map .cv-map-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:700;color:var(--cv-color-muted);pointer-events:none}
+.cv-map:fullscreen{background:var(--cv-color-background);padding:8px}
+.cv-map:fullscreen .cv-map-canvas{height:calc(100vh - 16px)!important}
+.cv-map .leaflet-container{font:inherit}
+.cv-map .leaflet-popup-content-wrapper,.cv-map .leaflet-popup-tip{background:var(--cv-color-background);color:var(--cv-color-text)}
+.cv-map .leaflet-control-layers,.cv-map .leaflet-bar a{background:var(--cv-color-background);color:var(--cv-color-text)}
+.cv-map .leaflet-tooltip{background:var(--cv-color-background);color:var(--cv-color-text);border-color:var(--cv-color-border)}
+.cv-map .cv-map-divicon{display:flex;align-items:center;justify-content:center}
 `;
 
 export class MapComponent extends Component {
@@ -99,7 +99,7 @@ export class MapComponent extends Component {
 
   /** @param {HTMLElement} target */
   async mount(target) {
-    ensureStyles("cc-map", CSS);
+    ensureStyles("cv-map", CSS);
     await this.prepare();
     super.mount(target);
     const onFs = () => this.adapter?.resize();
@@ -126,7 +126,7 @@ export class MapComponent extends Component {
     specs.forEach((layer, i) => {
       if (layer.type !== "geojson" && layer.type !== "choropleth") return;
       if (layer.geo === undefined) {
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.SCHEMA_INVALID,
           `layers[${i}]: ${layer.type} needs "geo"`,
         );
@@ -173,9 +173,9 @@ export class MapComponent extends Component {
       dark: theme.name === "dark",
     });
     const height = this.spec.height ?? 400;
-    const wrap = el("div", { class: "cc-map-wrap" });
+    const wrap = el("div", { class: "cv-map-wrap" });
     this.canvas = el("div", {
-      class: "cc-map-canvas",
+      class: "cv-map-canvas",
       style: { height: typeof height === "number" ? `${height}px` : String(height) },
     });
     wrap.append(this.canvas);
@@ -186,7 +186,7 @@ export class MapComponent extends Component {
     if (this.model.count === 0 && !this.model.layers.some((l) => l.kind === "geojson")) {
       wrap.append(
         el("div", {
-          class: "cc-map-empty",
+          class: "cv-map-empty",
           text: this.text(this.spec.emptyText) || "Gösterilecek konum yok",
         }),
       );
@@ -196,7 +196,7 @@ export class MapComponent extends Component {
   /** @param {HTMLElement} wrap */
   renderToolbar(wrap) {
     const controls = /** @type {Record<string, boolean|undefined>} */ (this.spec.controls ?? {});
-    const bar = el("div", { class: "cc-map-toolbar" });
+    const bar = el("div", { class: "cv-map-toolbar" });
     if (controls.fullscreen !== false && typeof document.exitFullscreen === "function") {
       const b = el("button", {
         text: "⛶",
@@ -231,14 +231,14 @@ export class MapComponent extends Component {
         ? this.spec.legend
         : null);
     const pos = legendSpec?.position || "bottomright";
-    const box = el("div", { class: `cc-map-legend cc-pos-${pos}`, attrs: { role: "list" } });
-    if (legend.title) box.append(el("div", { class: "cc-map-legend-title", text: legend.title }));
+    const box = el("div", { class: `cv-map-legend cv-pos-${pos}`, attrs: { role: "list" } });
+    if (legend.title) box.append(el("div", { class: "cv-map-legend-title", text: legend.title }));
     for (const item of legend.items) {
       box.append(el("div", {
-        class: "cc-map-legend-item",
+        class: "cv-map-legend-item",
         attrs: { role: "listitem" },
         children: [
-          el("span", { class: "cc-map-swatch", style: { background: item.color } }),
+          el("span", { class: "cv-map-swatch", style: { background: item.color } }),
           el("span", { text: item.label }),
         ],
       }));
@@ -272,7 +272,7 @@ export class MapComponent extends Component {
    */
   async export(format = "png") {
     if (!this.adapter || !this.model) {
-      throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, "Map is not rendered");
+      throw new CodlookVizError(ErrorCodes.EXPORT_FAILED, "Map is not rendered");
     }
     switch (format) {
       case "png": {
@@ -284,7 +284,7 @@ export class MapComponent extends Component {
       case "geojson": {
         const layers = this.model.layers.filter((l) => l.geo);
         if (!layers.length) {
-          throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, "Map has no GeoJSON layer");
+          throw new CodlookVizError(ErrorCodes.EXPORT_FAILED, "Map has no GeoJSON layer");
         }
         const fc = layers.length === 1
           ? layers[0].geo
@@ -295,7 +295,7 @@ export class MapComponent extends Component {
       case "json":
         return JSON.stringify({ ...summarize(this.model), view: this.adapter.getView() }, null, 2);
       default:
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.EXPORT_FAILED,
           `Unsupported map export format "${format}"`,
         );

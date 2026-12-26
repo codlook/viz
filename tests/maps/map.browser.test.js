@@ -41,12 +41,12 @@ test.browser("markers map renders with Leaflet, tooltips, legend and click event
   await handle.ready;
   assert.ok(el.querySelector(".leaflet-container"), "leaflet container");
   assert.ok(el.querySelector(".leaflet-overlay-pane canvas"), "canvas renderer for circle markers");
-  const legend = [...el.querySelectorAll(".cc-map-legend-item span:last-child")].map((s) =>
+  const legend = [...el.querySelectorAll(".cv-map-legend-item span:last-child")].map((s) =>
     s.textContent
   );
   assert.deepEqual(legend, ["Marmara", "Ege", "İç Anadolu"]);
   assert.equal(
-    el.querySelectorAll(".cc-map-toolbar button").length,
+    el.querySelectorAll(".cv-map-toolbar button").length,
     2,
     "fullscreen + export buttons",
   );
@@ -115,7 +115,7 @@ test.browser("cluster, heat, circles, polyline and geojson layers render with a 
   await handle.ready;
   await new Promise((r) => setTimeout(r, 100));
   assert.ok(el.querySelector(".marker-cluster"), "cluster bubbles rendered");
-  assert.ok(el.querySelector("canvas.cc-heat-layer"), "heat canvas");
+  assert.ok(el.querySelector("canvas.cv-heat-layer"), "heat canvas");
   assert.ok(el.querySelector(".leaflet-control-layers"), "layers control for multiple layers");
   const inst = /** @type {any} */ (handle.instance);
   assert.equal(
@@ -171,9 +171,9 @@ test.browser("choropleth of Türkiye provinces with legend and click filtering",
   handle.on("select", (e) => selects.push(e));
   await handle.ready;
   assert.ok(el.querySelector(".leaflet-overlay-pane canvas"), "polygons drawn on canvas");
-  assert.equal(el.querySelector(".cc-map-legend-title")?.textContent, "Satış");
-  assert.ok(el.querySelector(".cc-map-legend.cc-pos-topright"));
-  assert.equal(el.querySelectorAll(".cc-map-legend-item").length, 4);
+  assert.equal(el.querySelector(".cv-map-legend-title")?.textContent, "Satış");
+  assert.ok(el.querySelector(".cv-map-legend.cv-pos-topright"));
+  assert.equal(el.querySelectorAll(".cv-map-legend-item").length, 4);
   const inst = /** @type {any} */ (handle.instance);
   const group = inst.adapter.layerHandles.get("layer-0");
   /** @type {any} */
@@ -217,7 +217,7 @@ test.browser("echarts provider renders a tile-less choropleth with scatter point
   });
   await handle.ready;
   await new Promise((r) => setTimeout(r, 100));
-  assert.ok(el.querySelector(".cc-map-canvas canvas"), "echarts canvas");
+  assert.ok(el.querySelector(".cv-map-canvas canvas"), "echarts canvas");
   const inst = /** @type {any} */ (handle.instance);
   assert.equal(inst.adapter.option.series.length, 2);
   assert.equal(inst.adapter.option.series[0].type, "map");
@@ -225,7 +225,7 @@ test.browser("echarts provider renders a tile-less choropleth with scatter point
   assert.equal(inst.adapter.option.series[0].data.length, 81);
   const em = await inst.exportModel();
   assert.ok(em.dataUrl.length > 5000, "png data url has content");
-  assert.equal(el.querySelectorAll(".cc-map-legend-item").length, 5);
+  assert.equal(el.querySelectorAll(".cv-map-legend-item").length, 5);
   handle.destroy();
   el.remove();
 });
@@ -241,7 +241,7 @@ test.browser("map with no locations shows the empty message; invalid layer fails
     lngField: "lng",
   });
   await handle.ready;
-  assert.equal(el.querySelector(".cc-map-empty")?.textContent, "Gösterilecek konum yok");
+  assert.equal(el.querySelector(".cv-map-empty")?.textContent, "Gösterilecek konum yok");
   handle.destroy();
   /** @type {any[]} */
   const errors = [];
@@ -252,7 +252,7 @@ test.browser("map with no locations shows the empty message; invalid layer fails
     layers: [{ type: "choropleth", keyField: "city" }],
   }, { onError: (e) => errors.push(e) });
   await bad.ready.catch(() => {});
-  assert.ok(errors.length >= 1 || el.querySelector(".cc-error"), "missing geo reported");
+  assert.ok(errors.length >= 1 || el.querySelector(".cv-error"), "missing geo reported");
   bad.destroy();
   el.remove();
 });

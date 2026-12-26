@@ -1,7 +1,7 @@
 // Leaflet adapter: renders a MapModel onto a Leaflet map. Only this file (and heat.js) talk to
 // Leaflet; the component and model stay provider independent.
 
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { loadVendorScript, loadVendorStyle } from "../core/vendor.js";
 import { createHeatLayer } from "./heat.js";
 
@@ -23,7 +23,7 @@ export function useLeaflet(L) {
 }
 
 export function getLeaflet() {
-  if (!leaflet) throw new CodlookChartError(ErrorCodes.COMPONENT_FAILED, "Leaflet is not loaded");
+  if (!leaflet) throw new CodlookVizError(ErrorCodes.COMPONENT_FAILED, "Leaflet is not loaded");
   return leaflet;
 }
 
@@ -40,7 +40,7 @@ export async function ensureCluster() {
   loadVendorStyle("leaflet.markercluster/MarkerCluster.Default.css");
   await loadVendorScript("leaflet.markercluster/leaflet.markercluster.js");
   if (typeof g.L.markerClusterGroup !== "function") {
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.COMPONENT_FAILED,
       "leaflet.markercluster did not register",
     );
@@ -85,7 +85,7 @@ export class LeafletAdapter {
         crossOrigin: "anonymous",
       }).addTo(map);
     } else {
-      container.classList.add("cc-map-notiles");
+      container.classList.add("cv-map-notiles");
     }
     this.setView(model, opts);
     /** @type {Record<string, any>} */
@@ -173,7 +173,7 @@ export class LeafletAdapter {
             const icon = s.icon.html !== undefined
               ? L.divIcon({
                 html: opts.sanitize(s.icon.html),
-                className: s.icon.className ?? "cc-map-divicon",
+                className: s.icon.className ?? "cv-map-divicon",
                 iconSize: s.icon.size,
                 iconAnchor: s.icon.anchor,
               })
@@ -399,7 +399,7 @@ export class LeafletAdapter {
   composeImage() {
     const container = this.container;
     if (!container || !this.map) {
-      throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, "Map is not rendered");
+      throw new CodlookVizError(ErrorCodes.EXPORT_FAILED, "Map is not rendered");
     }
     const size = this.map.getSize();
     const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
@@ -421,7 +421,7 @@ export class LeafletAdapter {
     ctx.rect(0, 0, size.x, size.y);
     ctx.clip();
     const nodes = container.querySelectorAll(
-      "img.leaflet-tile-loaded, .leaflet-overlay-pane canvas, canvas.cc-heat-layer, img.leaflet-marker-icon",
+      "img.leaflet-tile-loaded, .leaflet-overlay-pane canvas, canvas.cv-heat-layer, img.leaflet-marker-icon",
     );
     for (const node of nodes) {
       const img = /** @type {HTMLImageElement|HTMLCanvasElement} */ (node);
@@ -435,7 +435,7 @@ export class LeafletAdapter {
     try {
       return { dataUrl: canvas.toDataURL("image/png"), width: size.x, height: size.y };
     } catch (err) {
-      throw new CodlookChartError(
+      throw new CodlookVizError(
         ErrorCodes.EXPORT_FAILED,
         'Map export blocked: the tile server does not allow cross-origin canvas reads (CORS); use a CORS-enabled tile provider or tiles: "none"',
         { cause: err },

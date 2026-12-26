@@ -66,9 +66,28 @@ the right; switch to the **Preview** and **JSON** tabs at the top.
 | Left panel – Components | Content (heading, text, HTML), Data (KPI, table), Charts (column, horizontal bar, line, area, pie, donut, scatter, gauge, funnel, heatmap), Layout (row, column), Map                                                                         |
 | Left panel – Structure  | Document tree; click to select                                                                                                                                                                                                                |
 | Left panel – Data       | Paste sample data (JSON/CSV) or load it from a file; add a named data source (REST/GraphQL/static), test it, delete it                                                                                                                        |
-| Canvas                  | For report/component documents, a block tree on paper; each leaf is drawn with a real `render()`. For dashboard documents, the dashboard's own edit mode                                                                                      |
+| Canvas                  | For report/component documents, a block tree on paper; each leaf is drawn with a real `render()`. For banded reports, the band editor (below). For dashboard documents, the dashboard's own edit mode                                         |
 | Properties              | Grouped form generated from the selected node's schema: General, Data, Appearance, Behavior, Layout, Advanced                                                                                                                                 |
 | Status bar              | Schema validity and selection path (`$.components.1`)                                                                                                                                                                                         |
+
+## Band editor
+
+The **Bands** button in the toolbar adds a starter band layout to the report (title, column headers,
+detail, page number, total) or removes the existing one; the **New ▾ › Banded list** template builds
+the same layout with a group. The canvas draws the paper band by band with a mm ruler:
+
+- The **Add item** bar (Label, Field, Line, Box, Image, Component, Barcode) adds an item to the
+  selected band; double-clicking a band area places a label at that point; a chart/KPI/table dragged
+  from the library onto a band becomes a `component` item.
+- Items are dragged (also into another band), resized from the bottom-right corner and snap to a 1
+  mm grid; arrow keys move 1 mm (5 mm with Shift), `Delete` removes, `Esc` selects the band.
+- The bottom edge of a band changes its height; missing bands are added with buttons such as "+ Page
+  header"; **+ Group** opens a group header/footer for the first dimension field, ✕ in the band
+  label removes it.
+- The property panel shows fields by item kind: text/field/expression/format, position (mm), font,
+  alignment, colors, border, `when` condition; for bands height, background, page break, keep
+  together, repeat; for groups field, sort, date unit.
+- The **Preview** tab shows the real pagination (`cv-rb-page`); exports use the same layout.
 
 ## Property panel
 
@@ -81,17 +100,17 @@ builder**, **data source picker**, theme fields.
 
 ## Document types
 
-| `document.type`             | Canvas              | Children                                                                                                                  |
-| --------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `report`                    | Paper + block tree  | `components[]`; `sectionTitle`, `pageBreak` in the property panel                                                         |
-| `dashboard`                 | Dashboard edit mode | `widgets[]` (pages via `pages[]`); a component dropped from the palette is wrapped in a widget (`id`, `x`, `y`, `w`, `h`) |
-| other (e.g. `row`, `chart`) | Single component    | `components[]`, if any                                                                                                    |
+| `document.type`             | Canvas                                              | Children                                                                                                                   |
+| --------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `report`                    | Paper + block tree; band editor when `bands` exists | `components[]`; `sectionTitle`, `pageBreak` in the property panel; `bands` paths (`$.bands.detail.items.0`) are selectable |
+| `dashboard`                 | Dashboard edit mode                                 | `widgets[]` (pages via `pages[]`); a component dropped from the palette is wrapped in a widget (`id`, `x`, `y`, `w`, `h`)  |
+| other (e.g. `row`, `chart`) | Single component                                    | `components[]`, if any                                                                                                     |
 
 ## Keyboard
 
 `Ctrl+Z` / `Ctrl+Y` undo/redo, `Delete` deletes the selection, `Ctrl+D` duplicates, `Esc` clears the
 selection, `Ctrl+Enter` applies in the JSON editor. The ↑ ↓ ⧉ ✕ buttons in the block header move,
-duplicate and delete.
+duplicate and delete. On band items the arrow keys move 1 mm (Shift: 5 mm).
 
 ## JSON editor and validation
 
@@ -148,5 +167,5 @@ The Designer's output contains no credentials: the data source form writes only 
 
 ## Schema
 
-```cc-schema designer
+```cv-schema designer
 ```

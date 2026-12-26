@@ -155,5 +155,5 @@ il choropleth'i 10.000 satır birleştirmeyle 17 ms (ayrıntı: [Performans](#/p
 
 ## Şema
 
-```cc-schema map
+```cv-schema map
 ```

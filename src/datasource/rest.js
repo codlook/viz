@@ -2,7 +2,7 @@
 // providers, timeout, retry, request de-duplication, TTL cache, page/offset/cursor pagination
 // (client, all, server modes) and response mapping. Tokens never come from the spec.
 
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { isPlainObject } from "../core/safe.js";
 import {
   appendParams,
@@ -76,7 +76,7 @@ export function encodeBody(body, bodyType, headers) {
  */
 export async function fetchRest({ spec, scope, signal, ctx }) {
   if (typeof spec.url !== "string") {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "rest datasource needs a url", {
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "rest datasource needs a url", {
       path: "$.datasource.url",
     });
   }

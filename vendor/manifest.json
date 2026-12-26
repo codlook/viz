@@ -139,6 +139,70 @@
       ]
     },
     {
+      "name": "docx",
+      "version": "9.21.0",
+      "license": "MIT",
+      "homepage": "https://docx.js.org/",
+      "files": [
+        {
+          "from": "dist/index.iife.js",
+          "to": "docx/index.iife.js"
+        },
+        {
+          "from": "LICENSE",
+          "to": "docx/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "jsbarcode",
+      "version": "3.12.3",
+      "license": "MIT",
+      "homepage": "https://github.com/lindell/JsBarcode",
+      "files": [
+        {
+          "from": "dist/JsBarcode.all.min.js",
+          "to": "jsbarcode/JsBarcode.all.min.js"
+        },
+        {
+          "from": "MIT-LICENSE.txt",
+          "to": "jsbarcode/MIT-LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "qrcode-svg",
+      "version": "1.1.0",
+      "license": "MIT",
+      "homepage": "https://github.com/papnkukn/qrcode-svg",
+      "files": [
+        {
+          "from": "dist/qrcode.min.js",
+          "to": "qrcode-svg/qrcode.min.js"
+        },
+        {
+          "from": "LICENSE",
+          "to": "qrcode-svg/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "html2canvas",
+      "version": "1.4.1",
+      "license": "MIT",
+      "homepage": "https://html2canvas.hertzen.com/",
+      "files": [
+        {
+          "from": "dist/html2canvas.min.js",
+          "to": "html2canvas/html2canvas.min.js"
+        },
+        {
+          "from": "LICENSE",
+          "to": "html2canvas/LICENSE"
+        }
+      ]
+    },
+    {
       "name": "alpers/Turkey-Maps-GeoJSON",
       "version": "8bbe6554c83c45dbe3605b470d0948f499478dbc",
       "license": "Apache-2.0",

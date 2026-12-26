@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T20:08:39.275Z",
+  "generatedAt": "2026-12-26T13:56:16.105Z",
   "files": {
     "echarts/echarts.esm.min.mjs": {
       "package": "echarts",
@@ -176,6 +176,70 @@
       "source": "https://cdn.jsdelivr.net/npm/pdfmake@0.3.16/LICENSE",
       "bytes": 1113,
       "sha256": "ab919430421c2e244dbb8694d70916eae16235b75c0ea07e9a6c67cd4265c954"
+    },
+    "docx/index.iife.js": {
+      "package": "docx",
+      "version": "9.21.0",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/docx@9.21.0/dist/index.iife.js",
+      "bytes": 1150998,
+      "sha256": "6d71e9eb1e0893b40ecf4dc09f5687570a8468602983c3b28c401e8f9dccd73b"
+    },
+    "docx/LICENSE": {
+      "package": "docx",
+      "version": "9.21.0",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/docx@9.21.0/LICENSE",
+      "bytes": 1072,
+      "sha256": "b5b2364c0c95a26b2a2399d7e706a61acac680be1d5b180b00592ee85830bffb"
+    },
+    "jsbarcode/JsBarcode.all.min.js": {
+      "package": "jsbarcode",
+      "version": "3.12.3",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js",
+      "bytes": 66420,
+      "sha256": "e11355f2e9f644d1486d5778d27f96d2bbac41a68e31c966596db3a0ba722b1d"
+    },
+    "jsbarcode/MIT-LICENSE.txt": {
+      "package": "jsbarcode",
+      "version": "3.12.3",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/MIT-LICENSE.txt",
+      "bytes": 1083,
+      "sha256": "e34674e4ef4ed987f7a21a3040a1bdce83f08cc07eedfacbba1ffe53b0633734"
+    },
+    "qrcode-svg/qrcode.min.js": {
+      "package": "qrcode-svg",
+      "version": "1.1.0",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/qrcode-svg@1.1.0/dist/qrcode.min.js",
+      "bytes": 18683,
+      "sha256": "6afbe1ebc2ba9b4bb0833f9f55c4eb80edb582903ea9611a9be49633a7aa3b09"
+    },
+    "qrcode-svg/LICENSE": {
+      "package": "qrcode-svg",
+      "version": "1.1.0",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/qrcode-svg@1.1.0/LICENSE",
+      "bytes": 1075,
+      "sha256": "49995d1c8dd511197214d4ef36a47466b3bde7fb5ced06d69641595dda62c3e1"
+    },
+    "html2canvas/html2canvas.min.js": {
+      "package": "html2canvas",
+      "version": "1.4.1",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+      "bytes": 198689,
+      "sha256": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb"
+    },
+    "html2canvas/LICENSE": {
+      "package": "html2canvas",
+      "version": "1.4.1",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/LICENSE",
+      "bytes": 1061,
+      "sha256": "86200ce4e92d9a22c41c8647a55f7a5fddff304ff89b4d36ecc699ed8c123d2c"
     },
     "turkey-geojson/tr-cities.json": {
       "package": "alpers/Turkey-Maps-GeoJSON",

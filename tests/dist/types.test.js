@@ -33,11 +33,14 @@ test("generated spec types cover every component and data source", async () => {
       new RegExp(`export interface ${name} extends BaseSpec \\{\\n  type: "${type}";`),
     );
   }
-  assert.match(text, /export type CodlookChartSpec = ChartSpec \| ColumnSpec \| DashboardSpec/);
+  assert.match(
+    text,
+    /export type CodlookVizSpec = (?:\w+Spec \| )*ChartSpec \| ColumnSpec \| DashboardSpec/,
+  );
   assert.match(text, /export interface RestDataSourceSpec \{\n {2}type: "rest";/);
   assert.match(
     text,
-    /export type DataSourceSpec = GraphqlDataSourceSpec \| RestDataSourceSpec \| WebsocketDataSourceSpec;/,
+    /export type DataSourceSpec = FileDataSourceSpec \| GraphqlDataSourceSpec \| OdataDataSourceSpec \| RestDataSourceSpec \| WebsocketDataSourceSpec;/,
   );
   assert.match(
     text,

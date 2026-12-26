@@ -201,7 +201,7 @@ pipeline. The example below uses the mock API in this repository (it comes with 
 `render()` returns a **Handle**. Subscribe to events, change the data, export, destroy:
 
 ```js
-import { render } from "./codlook-chart/src/index.js";
+import { render } from "./codlook-viz/src/index.js";
 
 const handle = render("#app", spec, {
   theme: "dark",

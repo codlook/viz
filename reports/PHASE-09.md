@@ -93,5 +93,5 @@ satır).
 
 ## 6. Sonraki faz: PHASE 10 – Documentation
 
-Codlook Chart bileşenleriyle inşa edilen statik geliştirici portalı, canlı playground (designer + JSON
+Codlook VIZ bileşenleriyle inşa edilen statik geliştirici portalı, canlı playground (designer + JSON
 editörü), 29 dokümantasyon sayfası, API referansı, örnek galerisi.

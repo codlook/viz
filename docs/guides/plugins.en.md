@@ -1,8 +1,8 @@
 # Plugins
 
-Every extension point in Codlook Chart is a register function; the core components, data sources and
+Every extension point in Codlook VIZ is a register function; the core components, data sources and
 finance functions go through the same doors. A plugin can be a separate package: it imports
-`codlook-chart`, calls the register functions and touches nothing else. Specs carry only names; code
+`codlook-viz`, calls the register functions and touches nothing else. Specs carry only names; code
 never lives inside the JSON.
 
 | Extension point     | Function                              | What is added                                           |
@@ -16,7 +16,7 @@ never lives inside the JSON.
 | Migration           | `registerMigration(fromVersion, fn)`  | A spec version upgrade step                             |
 | Cache               | `registerCacheClearer(fn)`            | Your own cache, to be cleared on `clearCaches()`        |
 
-All functions are exported from the `codlook-chart` entry point (`src/index.js`).
+All functions are exported from the `codlook-viz` entry point (`src/index.js`).
 
 ## Custom component
 
@@ -25,7 +25,7 @@ runs in the base class; the subclass draws into `this.body` inside `renderConten
 return `exportModel()`, the component is also exported to PDF/Excel/HTML in reports.
 
 ```js
-import { Component, el, registerComponent } from "./codlook-chart/src/index.js";
+import { Component, el, registerComponent } from "./codlook-viz/src/index.js";
 
 class ProgressComponent extends Component {
   static type = "progress";
@@ -36,10 +36,10 @@ class ProgressComponent extends Component {
     const pct = Math.max(0, Math.min(100, (value / max) * 100));
     this.body?.append(
       el("div", {
-        class: "cc-progress",
+        class: "cv-progress",
         attrs: { role: "progressbar", "aria-valuenow": String(pct) },
         children: [
-          el("div", { class: "cc-progress-bar", style: { width: `${pct}%` } }),
+          el("div", { class: "cv-progress-bar", style: { width: `${pct}%` } }),
           el("span", { text: `${pct.toFixed(0)} %` }),
         ],
       }),
@@ -69,7 +69,7 @@ property panel. The component accesses its context through `this.ctx.scope` (fil
 ## Custom data source
 
 ```js
-import { registerDataSource } from "./codlook-chart/src/index.js";
+import { registerDataSource } from "./codlook-viz/src/index.js";
 
 registerDataSource("indexeddb", {
   schema: { type: "object", required: ["store"], properties: { store: { type: "string" } } },
@@ -92,7 +92,7 @@ registerDataSource("indexeddb", {
 ## Expression function and aggregator
 
 ```js
-import { registerAggregator, registerFunction } from "./codlook-chart/src/index.js";
+import { registerAggregator, registerFunction } from "./codlook-viz/src/index.js";
 
 registerFunction("kdvli", (tutar, oran = 20) => (Number(tutar) * (100 + Number(oran))) / 100);
 registerAggregator("medyan", (values) => {
@@ -110,7 +110,7 @@ only their arguments; `this`, `globalThis` and the prototype chain are not acces
 ## Theme and migration
 
 ```js
-import { lightTheme, registerMigration, registerTheme } from "./codlook-chart/src/index.js";
+import { lightTheme, registerMigration, registerTheme } from "./codlook-viz/src/index.js";
 
 registerTheme("kurumsal", { ...lightTheme, colors: { ...lightTheme.colors, primary: "#0e7490" } });
 registerMigration(1, (spec) => ({ ...spec, version: 2 })); // spec version 1 → 2 (for future versions)
@@ -120,7 +120,7 @@ registerMigration(1, (spec) => ({ ...spec, version: 2 })); // spec version 1 →
 
 - Plugin code imports the entry point, not the internal modules under `src/`; internal paths may
   change between versions.
-- The plugin loads any third-party library itself (`import()`) and does not touch Codlook Chart's
+- The plugin loads any third-party library itself (`import()`) and does not touch Codlook VIZ's
   `vendor/` directory.
 - The security model is preserved: if you generate HTML, clean it with `sanitizeHtml`; if you use a
   URL, check its scheme with `assertRequestUrl`.

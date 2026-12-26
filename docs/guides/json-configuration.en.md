@@ -1,12 +1,12 @@
 # JSON Configuration
 
-In Codlook Chart everything is a JSON definition. This page explains the **base schema** shared by all
+In Codlook VIZ everything is a JSON definition. This page explains the **base schema** shared by all
 components, the data pipeline keys, expression templates and validation rules. Component-specific
 keys are listed on the related engine pages and in the [API Reference](#/api-reference).
 
 ## Base schema
 
-```cc-schema base
+```cv-schema base
 ```
 
 `type` is required and must be a registered component name. If `version` is not given, the current

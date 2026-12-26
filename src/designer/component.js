@@ -1,4 +1,4 @@
-// "designer": a visual editor for Codlook Chart specs. Three panes (library/outline/data,
+// "designer": a visual editor for Codlook VIZ specs. Three panes (library/outline/data,
 // design canvas, properties) around an immutable document with undo/redo. The canvas renders
 // every leaf through the public `render()` so the designer depends on components only via
 // the registry; dashboards reuse the dashboard component's own edit mode.
@@ -6,7 +6,7 @@
 import { Component } from "../core/component.js";
 import { clear, download, el, ensureStyles } from "../core/dom.js";
 import { cloneJson, isPlainObject } from "../core/safe.js";
-import { CodlookChartError, ErrorCodes, toCodlookChartError } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes, toCodlookVizError } from "../core/errors.js";
 import { peekComponent, resolveComponent } from "../core/registry.js";
 import { BASE_SCHEMA, prepareSpec, render } from "../core/render.js";
 import { listThemes } from "../core/theme.js";
@@ -37,6 +37,8 @@ import {
   walk,
 } from "./model.js";
 import { inferFields, rowsFromText } from "./data.js";
+import { BandEditor, bandFormFor, defaultBands, isBandPath } from "./bands.js";
+import { pageGeometry } from "../core/page.js";
 import { CATEGORIES, libraryEntry, libraryFor, templateById, TEMPLATES } from "./library.js";
 import {
   coerceInput,
@@ -57,63 +59,105 @@ import {
 /** @typedef {import("../core/render.js").Handle} Handle */
 
 const CSS = `
-.cc-designer{display:flex;flex-direction:column;background:var(--cc-color-background);color:var(--cc-color-text);font-family:var(--cc-font-family);font-size:13px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);overflow:hidden;outline:none}
-.cc-designer>.cc-body{display:flex;flex-direction:column;flex:1;min-height:0}
-.lcd-toolbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--cc-color-border);background:var(--cc-color-surface);flex-wrap:wrap}
-.lcd-toolbar .lcd-sep{width:1px;height:20px;background:var(--cc-color-border);margin:0 4px}
+.cv-designer{display:flex;flex-direction:column;background:var(--cv-color-background);color:var(--cv-color-text);font-family:var(--cv-font-family);font-size:13px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-md);overflow:hidden;outline:none}
+.cv-designer>.cv-body{display:flex;flex-direction:column;flex:1;min-height:0}
+.lcd-toolbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--cv-color-border);background:var(--cv-color-surface);flex-wrap:wrap}
+.lcd-toolbar .lcd-sep{width:1px;height:20px;background:var(--cv-color-border);margin:0 4px}
 .lcd-toolbar .lcd-grow{flex:1}
-.lcd-btn{font:inherit;font-size:12px;padding:4px 9px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);color:inherit;cursor:pointer;line-height:1.3;white-space:nowrap}
-.lcd-btn:hover{border-color:var(--cc-color-primary)}
+.lcd-btn{font:inherit;font-size:12px;padding:4px 9px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-background);color:inherit;cursor:pointer;line-height:1.3;white-space:nowrap}
+.lcd-btn:hover{border-color:var(--cv-color-primary)}
 .lcd-btn:disabled{opacity:.45;cursor:default}
-.lcd-btn.lcd-on{background:var(--cc-color-primary);border-color:var(--cc-color-primary);color:#fff}
+.lcd-btn.lcd-on{background:var(--cv-color-primary);border-color:var(--cv-color-primary);color:#fff}
 .lcd-btn.lcd-icon{padding:4px 7px}
-.lcd-seg{display:inline-flex;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);overflow:hidden}
+.lcd-seg{display:inline-flex;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);overflow:hidden}
 .lcd-seg .lcd-btn{border:0;border-radius:0}
-.lcd-seg .lcd-btn+.lcd-btn{border-left:1px solid var(--cc-color-border)}
+.lcd-seg .lcd-btn+.lcd-btn{border-left:1px solid var(--cv-color-border)}
 .lcd-menu{position:relative}
-.lcd-menu-list{position:absolute;top:100%;left:0;z-index:30;min-width:220px;margin-top:4px;background:var(--cc-color-background);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);box-shadow:var(--cc-shadow-md);padding:4px;display:none}
+.lcd-menu-list{position:absolute;top:100%;left:0;z-index:30;min-width:220px;margin-top:4px;background:var(--cv-color-background);border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-md);box-shadow:var(--cv-shadow-md);padding:4px;display:none}
 .lcd-menu.lcd-open .lcd-menu-list{display:block}
-.lcd-menu-list button{display:block;width:100%;text-align:left;font:inherit;font-size:12px;padding:6px 8px;border:0;background:none;color:inherit;cursor:pointer;border-radius:var(--cc-radius-sm)}
-.lcd-menu-list button:hover{background:var(--cc-color-surface)}
-.lcd-menu-list small{display:block;color:var(--cc-color-muted);font-size:11px}
+.lcd-menu-list button{display:block;width:100%;text-align:left;font:inherit;font-size:12px;padding:6px 8px;border:0;background:none;color:inherit;cursor:pointer;border-radius:var(--cv-radius-sm)}
+.lcd-menu-list button:hover{background:var(--cv-color-surface)}
+.lcd-menu-list small{display:block;color:var(--cv-color-muted);font-size:11px}
 .lcd-main{display:grid;grid-template-columns:250px minmax(0,1fr) 320px;flex:1;min-height:0}
 .lcd-main.lcd-no-left{grid-template-columns:minmax(0,1fr) 320px}
 .lcd-main.lcd-no-right{grid-template-columns:250px minmax(0,1fr)}
 .lcd-main.lcd-no-left.lcd-no-right{grid-template-columns:minmax(0,1fr)}
-.lcd-side{display:flex;flex-direction:column;min-height:0;background:var(--cc-color-surface);border-right:1px solid var(--cc-color-border)}
-.lcd-side.lcd-right{border-right:0;border-left:1px solid var(--cc-color-border)}
-.lcd-tabs{display:flex;border-bottom:1px solid var(--cc-color-border)}
-.lcd-tabs button{flex:1;font:inherit;font-size:12px;padding:7px 4px;border:0;background:none;color:var(--cc-color-muted);cursor:pointer;border-bottom:2px solid transparent}
-.lcd-tabs button.lcd-on{color:var(--cc-color-primary);border-bottom-color:var(--cc-color-primary)}
+.lcd-side{display:flex;flex-direction:column;min-height:0;background:var(--cv-color-surface);border-right:1px solid var(--cv-color-border)}
+.lcd-side.lcd-right{border-right:0;border-left:1px solid var(--cv-color-border)}
+.lcd-tabs{display:flex;border-bottom:1px solid var(--cv-color-border)}
+.lcd-tabs button{flex:1;font:inherit;font-size:12px;padding:7px 4px;border:0;background:none;color:var(--cv-color-muted);cursor:pointer;border-bottom:2px solid transparent}
+.lcd-tabs button.lcd-on{color:var(--cv-color-primary);border-bottom-color:var(--cv-color-primary)}
 .lcd-pane{flex:1;overflow:auto;padding:8px;min-height:0}
 .lcd-cat{margin:4px 0 8px}
-.lcd-cat h4{margin:4px 2px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--cc-color-muted);font-weight:600}
+.lcd-cat h4{margin:4px 2px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--cv-color-muted);font-weight:600}
 .lcd-items{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.lcd-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);cursor:grab;user-select:none;touch-action:none;font-size:12px}
-.lcd-item:hover{border-color:var(--cc-color-primary)}
-.lcd-item .lcd-ico{width:22px;height:22px;display:grid;place-items:center;border-radius:4px;background:var(--cc-color-surface);font-size:13px;color:var(--cc-color-primary);flex:none}
+.lcd-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-background);cursor:grab;user-select:none;touch-action:none;font-size:12px}
+.lcd-item:hover{border-color:var(--cv-color-primary)}
+.lcd-item .lcd-ico{width:22px;height:22px;display:grid;place-items:center;border-radius:4px;background:var(--cv-color-surface);font-size:13px;color:var(--cv-color-primary);flex:none}
 .lcd-tree{list-style:none;margin:0;padding:0}
-.lcd-tree li{padding:4px 6px;border-radius:var(--cc-radius-sm);cursor:pointer;display:flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lcd-tree li:hover{background:var(--cc-color-background)}
-.lcd-tree li.lcd-on{background:var(--cc-color-primary);color:#fff}
-.lcd-tree li .lcd-type{color:var(--cc-color-muted);font-size:11px;margin-left:auto}
+.lcd-tree li{padding:4px 6px;border-radius:var(--cv-radius-sm);cursor:pointer;display:flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd-tree li:hover{background:var(--cv-color-background)}
+.lcd-tree li.lcd-on{background:var(--cv-color-primary);color:#fff}
+.lcd-tree li .lcd-type{color:var(--cv-color-muted);font-size:11px;margin-left:auto}
 .lcd-tree li.lcd-on .lcd-type{color:rgba(255,255,255,.8)}
-.lcd-canvas{position:relative;overflow:auto;padding:16px;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(100,116,139,.04) 12px 24px),var(--cc-color-surface);min-height:0}
-.lcd-canvas.lcd-mode-json,.lcd-canvas.lcd-mode-preview{padding:0;background:var(--cc-color-background)}
-.lcd-paper{max-width:900px;margin:0 auto;background:var(--cc-color-background);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);box-shadow:var(--cc-shadow-sm);padding:16px;min-height:200px}
-.lcd-paper.lcd-root-selected{outline:2px solid var(--cc-color-primary)}
-.lcd-paper-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px 10px;border-bottom:2px solid var(--cc-color-text);margin-bottom:10px;cursor:pointer}
+.lcd-canvas{position:relative;overflow:auto;padding:16px;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(100,116,139,.04) 12px 24px),var(--cv-color-surface);min-height:0}
+.lcd-canvas.lcd-mode-json,.lcd-canvas.lcd-mode-preview{padding:0;background:var(--cv-color-background)}
+.lcd-paper{max-width:900px;margin:0 auto;background:var(--cv-color-background);border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-md);box-shadow:var(--cv-shadow-sm);padding:16px;min-height:200px}
+.lcd-paper.lcd-root-selected{outline:2px solid var(--cv-color-primary)}
+.lcd-paper-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px 10px;border-bottom:2px solid var(--cv-color-text);margin-bottom:10px;cursor:pointer}
 .lcd-paper-head h2{margin:0;font-size:18px}
-.lcd-paper-head small{color:var(--cc-color-muted)}
+.lcd-paper-head small{color:var(--cv-color-muted)}
+.lcd-paper.lcd-has-bands{max-width:none;padding:0;overflow:hidden}
+.lcd-flow-title{margin:14px 16px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--cv-color-muted);font-weight:600}
+.lcd-paper.lcd-has-bands>.lcd-children{padding:0 16px 16px}
+.lcd-bands{outline:none;overflow:auto;background:var(--cv-color-surface);border-radius:var(--cv-radius-md) var(--cv-radius-md) 0 0}
+.lcd-bands:focus-visible{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--cv-color-primary) 40%,transparent)}
+.lcd-bands-bar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid var(--cv-color-border);background:var(--cv-color-background);position:sticky;left:0}
+.lcd-bands-bar .lcd-grow{flex:1}
+.lcd-bands-title,.lcd-bands-zoom{font-size:11px;color:var(--cv-color-muted);padding:0 4px;min-width:38px;text-align:center}
+.lcd-bands-snap{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--cv-color-muted)}
+.lcd-bands-paper{padding:0 0 12px}
+.lcd-ruler{position:relative;height:16px;border-bottom:1px solid var(--cv-color-border);font-size:9px;color:var(--cv-color-muted);background:var(--cv-color-background)}
+.lcd-ruler .lcd-tick{position:absolute;top:0;padding-left:2px;border-left:1px solid var(--cv-color-border);height:100%;line-height:16px}
+.lcd-ruler .lcd-margin{position:absolute;top:0;height:100%;background:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,var(--cv-color-muted) 25%,transparent) 3px 4px)}
+.lcd-band{display:flex;align-items:stretch;position:relative;border-bottom:1px solid var(--cv-color-border)}
+.lcd-band-label{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 6px;font-size:11px;color:var(--cv-color-muted);background:var(--cv-color-background);border-right:1px solid var(--cv-color-border);cursor:pointer;position:relative;flex:none}
+.lcd-band-label strong{font-weight:600;color:var(--cv-color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd-band-label small{font-size:10px}
+.lcd-band-del{position:absolute;right:3px;top:3px;border:0;background:none;color:var(--cv-color-muted);cursor:pointer;font-size:10px;padding:1px 3px;border-radius:3px;opacity:0}
+.lcd-band-label:hover .lcd-band-del{opacity:1}
+.lcd-band-del:hover{background:var(--cv-color-surface);color:var(--cv-color-negative,#b91c1c)}
+.lcd-band-missing .lcd-band-label{justify-content:center;padding:2px 6px}
+.lcd-band-add{border:1px dashed var(--cv-color-border);background:none;color:var(--cv-color-muted);font:inherit;font-size:10px;padding:2px 6px;border-radius:4px;cursor:pointer;text-align:left}
+.lcd-band-add:hover{border-color:var(--cv-color-primary);color:var(--cv-color-primary)}
+.lcd-band.lcd-selected>.lcd-band-label{background:color-mix(in srgb,var(--cv-color-primary) 12%,var(--cv-color-background));border-right-color:var(--cv-color-primary)}
+.lcd-band-area{position:relative;box-sizing:border-box;background-color:#fff;background-image:linear-gradient(to right,rgba(148,163,184,.18) 1px,transparent 1px),linear-gradient(to bottom,rgba(148,163,184,.18) 1px,transparent 1px);flex:none;color:#0f172a}
+.lcd-band-inner{position:relative;box-sizing:border-box}
+.lcd-band-rs{position:absolute;left:0;right:0;bottom:-3px;height:6px;cursor:ns-resize;z-index:2}
+.lcd-band-rs:hover{background:color-mix(in srgb,var(--cv-color-primary) 40%,transparent)}
+.lcd-bi{position:absolute;box-sizing:border-box;display:flex;overflow:hidden;line-height:1.15;border:1px dashed rgba(100,116,139,.45);cursor:move;user-select:none;padding:1px 2px;font-family:system-ui,sans-serif}
+.lcd-bi>span{display:block;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.lcd-bi-field>span{color:#1d4ed8}
+.lcd-bi-component{background:repeating-linear-gradient(45deg,rgba(29,78,216,.06) 0 6px,transparent 6px 12px);color:#1d4ed8;font-size:11px!important}
+.lcd-bi-image{background:rgba(148,163,184,.12);justify-content:center;align-items:center!important}
+.lcd-bi-line{border:0;cursor:move}
+.lcd-bi-box{border-style:solid;border-color:rgba(100,116,139,.6)}
+.lcd-bi:hover{border-color:var(--cv-color-primary)}
+.lcd-bi.lcd-selected{border:1px solid var(--cv-color-primary);box-shadow:0 0 0 1px var(--cv-color-primary);z-index:3}
+.lcd-bi-overflow{box-shadow:inset 0 0 0 1px var(--cv-color-negative,#b91c1c)}
+.lcd-bi-rs{position:absolute;right:-3px;bottom:-3px;width:8px;height:8px;background:var(--cv-color-primary);border-radius:2px;cursor:nwse-resize;opacity:0}
+.lcd-bi.lcd-selected .lcd-bi-rs,.lcd-bi:hover .lcd-bi-rs{opacity:1}
+.cv-designer.lcd-dragging .lcd-band-area{outline:1px dashed color-mix(in srgb,var(--cv-color-primary) 50%,transparent);outline-offset:-1px}
+.cv-designer.lcd-dragging .lcd-band-area.lcd-drop-active{background-color:color-mix(in srgb,var(--cv-color-primary) 10%,#fff)}
 .lcd-children{display:flex;flex-direction:column;min-height:28px}
 .lcd-children.lcd-dir-row{flex-direction:row;flex-wrap:wrap;align-items:stretch}
 .lcd-children.lcd-dir-row>.lcd-block{flex:1 1 220px;min-width:0}
-.lcd-block{position:relative;border:1px dashed transparent;border-radius:var(--cc-radius-sm);margin:2px 0;background:var(--cc-color-background)}
-.lcd-block:hover{border-color:var(--cc-color-border)}
-.lcd-block.lcd-selected{border:1px solid var(--cc-color-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--cc-color-primary) 25%,transparent)}
-.lcd-block.lcd-has-error{border-color:var(--cc-color-negative)}
-.lcd-block-head{display:flex;align-items:center;gap:6px;padding:2px 6px;font-size:11px;color:var(--cc-color-muted);background:var(--cc-color-surface);border-bottom:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm) var(--cc-radius-sm) 0 0;user-select:none}
-.lcd-block.lcd-selected>.lcd-block-head{background:var(--cc-color-primary);color:#fff}
+.lcd-block{position:relative;border:1px dashed transparent;border-radius:var(--cv-radius-sm);margin:2px 0;background:var(--cv-color-background)}
+.lcd-block:hover{border-color:var(--cv-color-border)}
+.lcd-block.lcd-selected{border:1px solid var(--cv-color-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--cv-color-primary) 25%,transparent)}
+.lcd-block.lcd-has-error{border-color:var(--cv-color-negative)}
+.lcd-block-head{display:flex;align-items:center;gap:6px;padding:2px 6px;font-size:11px;color:var(--cv-color-muted);background:var(--cv-color-surface);border-bottom:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm) var(--cv-radius-sm) 0 0;user-select:none}
+.lcd-block.lcd-selected>.lcd-block-head{background:var(--cv-color-primary);color:#fff}
 .lcd-grip{cursor:grab;touch-action:none;font-size:13px;padding:0 2px}
 .lcd-block-label{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lcd-block-type{opacity:.7}
@@ -124,70 +168,70 @@ const CSS = `
 .lcd-block.lcd-container>.lcd-block-body{padding:6px 8px 8px}
 .lcd-cover{position:absolute;inset:0;cursor:pointer;z-index:2}
 .lcd-leaf{min-height:32px}
-.lcd-leaf .cc-root{padding:0}
+.lcd-leaf .cv-root{padding:0}
 .lcd-drop{height:8px;margin:0;border-radius:4px;transition:height .1s,background .1s;flex:none}
 .lcd-children.lcd-dir-row>.lcd-drop{height:auto;width:8px;align-self:stretch}
-.cc-designer.lcd-dragging .lcd-drop{height:18px;background:color-mix(in srgb,var(--cc-color-primary) 12%,transparent);border:1px dashed color-mix(in srgb,var(--cc-color-primary) 40%,transparent)}
-.cc-designer.lcd-dragging .lcd-children.lcd-dir-row>.lcd-drop{height:auto;width:18px}
-.cc-designer.lcd-dragging .lcd-drop.lcd-drop-active,.cc-designer.lcd-dragging .lcd-canvas.lcd-drop-active .lcd-dash-target{background:color-mix(in srgb,var(--cc-color-primary) 35%,transparent);border-style:solid}
-.lcd-empty{padding:28px 12px;text-align:center;color:var(--cc-color-muted);border:1px dashed var(--cc-color-border);border-radius:var(--cc-radius-md);font-size:12px}
-.lcd-ghost{position:fixed;z-index:1000;pointer-events:none;padding:6px 10px;border-radius:var(--cc-radius-sm);background:var(--cc-color-primary);color:#fff;font-size:12px;box-shadow:var(--cc-shadow-md);opacity:.9;transform:translate(-50%,-50%)}
-.lcd-dash-target{border:2px dashed transparent;border-radius:var(--cc-radius-md);min-height:200px}
-.lcd-dash-target .cc-dash-filterbar{pointer-events:none;opacity:.7}
+.cv-designer.lcd-dragging .lcd-drop{height:18px;background:color-mix(in srgb,var(--cv-color-primary) 12%,transparent);border:1px dashed color-mix(in srgb,var(--cv-color-primary) 40%,transparent)}
+.cv-designer.lcd-dragging .lcd-children.lcd-dir-row>.lcd-drop{height:auto;width:18px}
+.cv-designer.lcd-dragging .lcd-drop.lcd-drop-active,.cv-designer.lcd-dragging .lcd-canvas.lcd-drop-active .lcd-dash-target{background:color-mix(in srgb,var(--cv-color-primary) 35%,transparent);border-style:solid}
+.lcd-empty{padding:28px 12px;text-align:center;color:var(--cv-color-muted);border:1px dashed var(--cv-color-border);border-radius:var(--cv-radius-md);font-size:12px}
+.lcd-ghost{position:fixed;z-index:1000;pointer-events:none;padding:6px 10px;border-radius:var(--cv-radius-sm);background:var(--cv-color-primary);color:#fff;font-size:12px;box-shadow:var(--cv-shadow-md);opacity:.9;transform:translate(-50%,-50%)}
+.lcd-dash-target{border:2px dashed transparent;border-radius:var(--cv-radius-md);min-height:200px}
+.lcd-dash-target .cv-dash-filterbar{pointer-events:none;opacity:.7}
 .lcd-props h3{margin:0;font-size:13px;display:flex;align-items:center;gap:6px}
-.lcd-props .lcd-crumbs{font-size:11px;color:var(--cc-color-muted);margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:2px}
-.lcd-props .lcd-crumbs button{font:inherit;font-size:11px;border:0;background:none;color:var(--cc-color-primary);cursor:pointer;padding:0}
-.lcd-props details{border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);margin-bottom:8px;background:var(--cc-color-background)}
+.lcd-props .lcd-crumbs{font-size:11px;color:var(--cv-color-muted);margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:2px}
+.lcd-props .lcd-crumbs button{font:inherit;font-size:11px;border:0;background:none;color:var(--cv-color-primary);cursor:pointer;padding:0}
+.lcd-props details{border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);margin-bottom:8px;background:var(--cv-color-background)}
 .lcd-props summary{padding:6px 8px;font-weight:600;font-size:12px;cursor:pointer;list-style:none;display:flex;align-items:center}
-.lcd-props summary::before{content:"▸";margin-right:6px;font-size:10px;color:var(--cc-color-muted)}
+.lcd-props summary::before{content:"▸";margin-right:6px;font-size:10px;color:var(--cv-color-muted)}
 .lcd-props details[open]>summary::before{content:"▾"}
 .lcd-props .lcd-fields{padding:4px 8px 8px;display:grid;gap:6px}
 .lcd-field{display:grid;grid-template-columns:1fr;gap:2px;font-size:12px}
-.lcd-field>label{color:var(--cc-color-muted);font-size:11px;display:flex;justify-content:space-between;gap:6px}
+.lcd-field>label{color:var(--cv-color-muted);font-size:11px;display:flex;justify-content:space-between;gap:6px}
 .lcd-field>label abbr{text-decoration:none;cursor:help;border-bottom:1px dotted currentColor}
-.lcd-field input[type=text],.lcd-field input[type=number],.lcd-field select,.lcd-field textarea{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);color:inherit;width:100%;box-sizing:border-box}
+.lcd-field input[type=text],.lcd-field input[type=number],.lcd-field select,.lcd-field textarea{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-background);color:inherit;width:100%;box-sizing:border-box}
 .lcd-field textarea{min-height:56px;resize:vertical}
-.lcd-field textarea.lcd-code{font-family:var(--cc-font-mono);font-size:11.5px;min-height:80px}
-.lcd-field input[type=color]{width:36px;height:24px;padding:0;border:1px solid var(--cc-color-border);border-radius:4px;background:none}
+.lcd-field textarea.lcd-code{font-family:var(--cv-font-mono);font-size:11.5px;min-height:80px}
+.lcd-field input[type=color]{width:36px;height:24px;padding:0;border:1px solid var(--cv-color-border);border-radius:4px;background:none}
 .lcd-field .lcd-inline{display:flex;gap:6px;align-items:center}
 .lcd-field .lcd-inline>*{min-width:0}
 .lcd-field .lcd-inline>input[type=text]{flex:1}
 .lcd-field.lcd-check{grid-template-columns:auto 1fr;align-items:center}
-.lcd-field .lcd-err{color:var(--cc-color-negative);font-size:11px}
+.lcd-field .lcd-err{color:var(--cv-color-negative);font-size:11px}
 .lcd-rows{display:grid;gap:4px}
 .lcd-row{display:grid;gap:4px;align-items:center}
 .lcd-row.lcd-filter-row{grid-template-columns:1fr 1fr 1fr auto}
 .lcd-row.lcd-sort-row{grid-template-columns:1fr 1fr auto}
-.lcd-row button.lcd-x{font:inherit;font-size:12px;border:0;background:none;color:var(--cc-color-muted);cursor:pointer;padding:2px 4px}
-.lcd-row button.lcd-x:hover{color:var(--cc-color-negative)}
-.lcd-list-item{border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);padding:6px;display:grid;gap:4px;background:var(--cc-color-surface)}
-.lcd-list-item .lcd-list-head{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--cc-color-muted)}
-.lcd-list-item .lcd-list-head b{color:var(--cc-color-text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcd-row button.lcd-x{font:inherit;font-size:12px;border:0;background:none;color:var(--cv-color-muted);cursor:pointer;padding:2px 4px}
+.lcd-row button.lcd-x:hover{color:var(--cv-color-negative)}
+.lcd-list-item{border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);padding:6px;display:grid;gap:4px;background:var(--cv-color-surface)}
+.lcd-list-item .lcd-list-head{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--cv-color-muted)}
+.lcd-list-item .lcd-list-head b{color:var(--cv-color-text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lcd-list-item .lcd-list-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.lcd-add{font:inherit;font-size:11px;border:1px dashed var(--cc-color-border);background:none;color:var(--cc-color-primary);cursor:pointer;padding:4px;border-radius:var(--cc-radius-sm)}
-.lcd-add:hover{border-color:var(--cc-color-primary)}
+.lcd-add{font:inherit;font-size:11px;border:1px dashed var(--cv-color-border);background:none;color:var(--cv-color-primary);cursor:pointer;padding:4px;border-radius:var(--cv-radius-sm)}
+.lcd-add:hover{border-color:var(--cv-color-primary)}
 .lcd-json{display:flex;flex-direction:column;height:100%}
-.lcd-json textarea{flex:1;font-family:var(--cc-font-mono);font-size:12px;padding:12px;border:0;resize:none;background:var(--cc-color-background);color:inherit;outline:none;tab-size:2}
-.lcd-json .lcd-json-bar{display:flex;gap:6px;align-items:center;padding:6px 10px;border-top:1px solid var(--cc-color-border);background:var(--cc-color-surface)}
-.lcd-json .lcd-json-msg{font-size:12px;color:var(--cc-color-muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lcd-json .lcd-json-msg.lcd-bad{color:var(--cc-color-negative)}
+.lcd-json textarea{flex:1;font-family:var(--cv-font-mono);font-size:12px;padding:12px;border:0;resize:none;background:var(--cv-color-background);color:inherit;outline:none;tab-size:2}
+.lcd-json .lcd-json-bar{display:flex;gap:6px;align-items:center;padding:6px 10px;border-top:1px solid var(--cv-color-border);background:var(--cv-color-surface)}
+.lcd-json .lcd-json-msg{font-size:12px;color:var(--cv-color-muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcd-json .lcd-json-msg.lcd-bad{color:var(--cv-color-negative)}
 .lcd-preview{padding:16px;height:100%;box-sizing:border-box;overflow:auto}
-.lcd-status{display:flex;gap:12px;align-items:center;padding:4px 10px;border-top:1px solid var(--cc-color-border);background:var(--cc-color-surface);font-size:11px;color:var(--cc-color-muted);min-height:18px}
-.lcd-status .lcd-bad{color:var(--cc-color-negative)}
-.lcd-status .lcd-good{color:var(--cc-color-positive)}
-.lcd-data-box{border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);padding:8px;margin-bottom:8px;background:var(--cc-color-background);font-size:12px}
+.lcd-status{display:flex;gap:12px;align-items:center;padding:4px 10px;border-top:1px solid var(--cv-color-border);background:var(--cv-color-surface);font-size:11px;color:var(--cv-color-muted);min-height:18px}
+.lcd-status .lcd-bad{color:var(--cv-color-negative)}
+.lcd-status .lcd-good{color:var(--cv-color-positive)}
+.lcd-data-box{border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);padding:8px;margin-bottom:8px;background:var(--cv-color-background);font-size:12px}
 .lcd-data-box h4{margin:0 0 6px;font-size:12px}
 .lcd-data-box .lcd-fieldlist{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-.lcd-data-box .lcd-chip{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--cc-color-surface);border:1px solid var(--cc-color-border)}
-.lcd-data-box .lcd-chip.lcd-measure{border-color:color-mix(in srgb,var(--cc-color-primary) 50%,transparent)}
-.lcd-data-box textarea{width:100%;box-sizing:border-box;min-height:70px;font-family:var(--cc-font-mono);font-size:11px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);color:inherit;padding:4px}
-.lcd-data-box .lcd-ds{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--cc-color-border)}
+.lcd-data-box .lcd-chip{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--cv-color-surface);border:1px solid var(--cv-color-border)}
+.lcd-data-box .lcd-chip.lcd-measure{border-color:color-mix(in srgb,var(--cv-color-primary) 50%,transparent)}
+.lcd-data-box textarea{width:100%;box-sizing:border-box;min-height:70px;font-family:var(--cv-font-mono);font-size:11px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-background);color:inherit;padding:4px}
+.lcd-data-box .lcd-ds{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--cv-color-border)}
 .lcd-data-box .lcd-ds:first-of-type{border-top:0}
 .lcd-data-box .lcd-ds b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lcd-data-box .lcd-ds small{color:var(--cc-color-muted)}
+.lcd-data-box .lcd-ds small{color:var(--cv-color-muted)}
 .lcd-data-box .lcd-form{display:grid;gap:4px;margin-top:6px}
-.lcd-data-box .lcd-form input,.lcd-data-box .lcd-form select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-background);color:inherit;width:100%;box-sizing:border-box}
-.lcd-hint{color:var(--cc-color-muted);font-size:11px;margin:4px 0}
+.lcd-data-box .lcd-form input,.lcd-data-box .lcd-form select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-background);color:inherit;width:100%;box-sizing:border-box}
+.lcd-hint{color:var(--cv-color-muted);font-size:11px;margin:4px 0}
 @media (max-width:1100px){.lcd-main{grid-template-columns:220px minmax(0,1fr) 280px}}
 `;
 
@@ -234,6 +278,8 @@ export class DesignerComponent extends Component {
     this.dashHandle = null;
     /** @type {Handle|null} */
     this.previewHandle = null;
+    /** @type {BandEditor|null} */
+    this.bandEditor = null;
     /** @type {Map<string, string>} pathKey → last render error */
     this.leafErrors = new Map();
     /** @type {string|null} */
@@ -283,7 +329,7 @@ export class DesignerComponent extends Component {
 
   /** @param {HTMLElement} el */
   mount(el) {
-    ensureStyles("cc-designer", CSS);
+    ensureStyles("cv-designer", CSS);
     super.mount(el);
     el.tabIndex = 0;
     el.style.height = typeof this.spec.height === "number"
@@ -483,7 +529,7 @@ export class DesignerComponent extends Component {
     if (format === "spec") return Promise.resolve(/** @type {any} */ (doc));
     if (format === "json") return Promise.resolve(JSON.stringify(doc, null, 2));
     return Promise.reject(
-      new CodlookChartError(ErrorCodes.EXPORT_FAILED, `Designer cannot export "${format}"`),
+      new CodlookVizError(ErrorCodes.EXPORT_FAILED, `Designer cannot export "${format}"`),
     );
   }
 
@@ -591,7 +637,7 @@ export class DesignerComponent extends Component {
   buildFromLibrary(id) {
     const entry = libraryEntry(id);
     if (!entry) {
-      throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `Unknown library entry "${id}"`);
+      throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, `Unknown library entry "${id}"`);
     }
     const node = entry.build(this.fieldsFor(null));
     if (this.kind === "dashboard" && entry.size) {
@@ -647,7 +693,7 @@ export class DesignerComponent extends Component {
     }).catch((err) => {
       this.sourceSamples.set(key, { rows: [], fields: [] });
       this.ctx.reportError(
-        toCodlookChartError(err, ErrorCodes.DATASOURCE_FAILED, `datasource ${key}`),
+        toCodlookVizError(err, ErrorCodes.DATASOURCE_FAILED, `datasource ${key}`),
       );
       this.renderDataPanel();
     }).finally(() => this.sourceLoading.delete(key));
@@ -682,7 +728,7 @@ export class DesignerComponent extends Component {
     if (!isPlainObject(st) || typeof st.key !== "string") return null;
     try {
       const area = st.mode === "session" ? globalThis.sessionStorage : globalThis.localStorage;
-      return area ? { area, key: `codlook-chart:designer:${st.key}` } : null;
+      return area ? { area, key: `codlook-viz:designer:${st.key}` } : null;
     } catch {
       return null;
     }
@@ -701,7 +747,7 @@ export class DesignerComponent extends Component {
       }
     } catch (err) {
       this.ctx.reportError(
-        toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, "designer storage"),
+        toCodlookVizError(err, ErrorCodes.COMPONENT_FAILED, "designer storage"),
       );
     }
   }
@@ -716,7 +762,7 @@ export class DesignerComponent extends Component {
       );
     } catch (err) {
       this.ctx.reportError(
-        toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, "designer storage"),
+        toCodlookVizError(err, ErrorCodes.COMPONENT_FAILED, "designer storage"),
       );
     }
   }
@@ -736,7 +782,7 @@ export class DesignerComponent extends Component {
       this.docError = null;
     } catch (err) {
       if (this.doc !== doc) return;
-      this.docError = toCodlookChartError(err, ErrorCodes.SCHEMA_INVALID).message;
+      this.docError = toCodlookVizError(err, ErrorCodes.SCHEMA_INVALID).message;
     }
     this.renderStatus();
   }
@@ -746,7 +792,7 @@ export class DesignerComponent extends Component {
   renderShell() {
     const body = /** @type {HTMLElement} */ (this.body);
     clear(body);
-    this.el?.classList.add("cc-designer");
+    this.el?.classList.add("cv-designer");
     const toolbar = el("div", { class: "lcd-toolbar" });
     const main = el("div", { class: "lcd-main" });
     const panels = isPlainObject(this.spec.panels) ? this.spec.panels : {};
@@ -854,7 +900,7 @@ export class DesignerComponent extends Component {
         );
         this.flash("JSON panoya kopyalandı");
       } catch (err) {
-        this.ctx.reportError(toCodlookChartError(err, ErrorCodes.EXPORT_FAILED, "clipboard"));
+        this.ctx.reportError(toCodlookVizError(err, ErrorCodes.EXPORT_FAILED, "clipboard"));
       }
     }, "copy");
     exportMenu.append(exportBtn, exportList);
@@ -901,6 +947,14 @@ export class DesignerComponent extends Component {
       el("span", { class: "lcd-sep" }),
       themeSel,
     );
+    if (this.kind === "report") {
+      const bandsBtn = btn("Bantlar", () => this.toggleBands(), {
+        "data-action": "bands",
+        title: "Bantlı (DevExpress/Crystal tarzı) düzen ekle veya kaldır",
+      });
+      tb.append(bandsBtn);
+      this.ui.bandsBtn = bandsBtn;
+    }
     if (this.storageArea()) tb.append(reset);
     tb.append(el("span", { class: "lcd-grow" }), el("span", { class: "lcd-doc-info" }), file);
     this.ui.undo = undo;
@@ -910,6 +964,7 @@ export class DesignerComponent extends Component {
   }
 
   renderToolbarState() {
+    this.ui.bandsBtn?.classList.toggle("lcd-on", isPlainObject(this.doc.bands));
     if (!this.ui.toolbar) return;
     /** @type {HTMLButtonElement} */ (this.ui.undo).disabled = !this.history.canUndo;
     /** @type {HTMLButtonElement} */ (this.ui.redo).disabled = !this.history.canRedo;
@@ -949,7 +1004,7 @@ export class DesignerComponent extends Component {
       /[^\p{L}\p{N}_-]+/gu,
       "-",
     ).toLowerCase();
-    download(json, `${name || "codlook-chart"}.json`, "application/json");
+    download(json, `${name || "codlook-viz"}.json`, "application/json");
   }
 
   /** @param {string} text */
@@ -1280,7 +1335,7 @@ export class DesignerComponent extends Component {
       this.loadSample(rows);
       this.flash(`${rows.length} satır yüklendi`);
     } catch (err) {
-      this.ctx.reportError(toCodlookChartError(err, ErrorCodes.SCHEMA_INVALID, "sample data"));
+      this.ctx.reportError(toCodlookVizError(err, ErrorCodes.SCHEMA_INVALID, "sample data"));
       if (this.ui.leftPane) {
         this.showPanelError(this.ui.leftPane, /** @type {Error} */ (err).message);
       }
@@ -1297,7 +1352,7 @@ export class DesignerComponent extends Component {
       el("div", {
         class: "lcd-err",
         text: message,
-        style: { color: "var(--cc-color-negative)", "font-size": "11px" },
+        style: { color: "var(--cv-color-negative)", "font-size": "11px" },
       }),
     );
   }
@@ -1305,6 +1360,8 @@ export class DesignerComponent extends Component {
   /* ----------------------------------- canvas ------------------------------------ */
 
   destroyCanvas() {
+    this.bandEditor?.destroy();
+    this.bandEditor = null;
     this.dashHandle?.destroy();
     this.dashHandle = null;
     this.previewHandle?.destroy();
@@ -1334,7 +1391,25 @@ export class DesignerComponent extends Component {
     clear(canvas);
     const paper = el("div", { class: "lcd-paper" });
     paper.classList.toggle("lcd-root-selected", this.selected === null);
-    if (this.kind === "report") {
+    if (this.kind === "report" && isPlainObject(doc.bands)) {
+      paper.classList.add("lcd-has-bands");
+      this.bandEditor?.destroy();
+      this.bandEditor = new BandEditor(paper, {
+        getDoc: () => this.doc,
+        getFields: () => this.fieldsFor(null),
+        commit: (next, label, coalesce) =>
+          this.commit(next, label, coalesce === undefined ? {} : { coalesce }),
+        select: (path) => this.select(path),
+        getSelected: () => this.selected,
+      });
+      this.bandEditor.render();
+      const flow = el("div", {
+        class: "lcd-flow-title",
+        text: "Akış bölümleri (bantlardan sonra)",
+      });
+      flow.addEventListener("click", () => this.select(null));
+      paper.append(flow, this.renderChildrenList(doc, [], "column"));
+    } else if (this.kind === "report") {
       const head = el("div", { class: "lcd-paper-head", attrs: { "data-role": "root" } });
       head.append(
         el("h2", { text: String(doc.title ?? "Rapor") }),
@@ -1520,13 +1595,14 @@ export class DesignerComponent extends Component {
       "lcd-root-selected",
       this.selected === null,
     );
+    this.bandEditor?.renderSelection();
     if (this.kind === "dashboard" && this.dashHandle) {
       const node = this.selected ? getNode(this.doc, this.selected) : null;
       const id = node && nodeKind(node) === "widget" ? String(node.id) : null;
-      for (const w of canvas.querySelectorAll(".cc-widget")) {
+      for (const w of canvas.querySelectorAll(".cv-widget")) {
         const match = id !== null && /** @type {HTMLElement} */ (w).dataset.widget === id;
         /** @type {HTMLElement} */ (w).style.outline = match
-          ? "2px solid var(--cc-color-primary)"
+          ? "2px solid var(--cv-color-primary)"
           : "";
       }
     }
@@ -1725,14 +1801,14 @@ export class DesignerComponent extends Component {
     try {
       const parsed = JSON.parse(text);
       if (!isPlainObject(parsed) || typeof parsed.type !== "string") {
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.SCHEMA_INVALID,
           "Belge bir `type` alanı olan nesne olmalı",
         );
       }
       const problems = validate(BASE_SCHEMA, parsed);
       if (problems.length) {
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.SCHEMA_INVALID,
           problems.map((p) => `${p.path}: ${p.message}`).join("; "),
         );
@@ -1741,7 +1817,7 @@ export class DesignerComponent extends Component {
       this.docError = null;
       return true;
     } catch (err) {
-      const lc = toCodlookChartError(err, ErrorCodes.SCHEMA_INVALID, "designer json");
+      const lc = toCodlookVizError(err, ErrorCodes.SCHEMA_INVALID, "designer json");
       this.docError = lc.message;
       this.ctx.reportError(lc);
       this.renderStatus();
@@ -1767,7 +1843,13 @@ export class DesignerComponent extends Component {
     const sel = this.selected ? getNode(this.doc, this.selected) : null;
     st.append(
       el("span", {
-        text: sel ? `Seçili: ${nodeLabel(sel)} ($.${this.selected?.join(".")})` : "Seçili: belge",
+        text: sel
+          ? `Seçili: ${
+            isBandPath(this.selected) && this.selected
+              ? bandFormFor(this.selected, sel).title
+              : nodeLabel(sel)
+          } ($.${this.selected?.join(".")})`
+          : "Seçili: belge",
       }),
     );
     if (this.restored) st.append(el("span", { text: "Kaydedilmiş taslak yüklendi" }));
@@ -1784,6 +1866,11 @@ export class DesignerComponent extends Component {
     const node = getNode(this.doc, path);
     if (!node) {
       pane.append(el("p", { class: "lcd-hint", text: "Seçim yok." }));
+      return;
+    }
+    if (isBandPath(path)) {
+      this.renderBandProps(pane, path, node);
+      pane.scrollTop = scroll;
       return;
     }
     const kind = nodeKind(node);
@@ -1803,7 +1890,7 @@ export class DesignerComponent extends Component {
       el("span", { text: nodeLabel(node) }),
       el("small", {
         text: kind === "page" ? "sayfa" : type,
-        style: { color: "var(--cc-color-muted)", "font-weight": "400" },
+        style: { color: "var(--cv-color-muted)", "font-weight": "400" },
       }),
     );
     pane.append(h);
@@ -1877,6 +1964,96 @@ export class DesignerComponent extends Component {
       pane.append(details);
     }
     pane.scrollTop = scroll;
+  }
+
+  /**
+   * Property panel for a band, group or band item.
+   * @param {HTMLElement} pane
+   * @param {Path} path
+   * @param {Node} node
+   */
+  renderBandProps(pane, path, node) {
+    const form = bandFormFor(path, node);
+    const h = el("h3");
+    h.append(
+      el("span", { text: form.title }),
+      el("small", {
+        text: form.subtitle,
+        style: { color: "var(--cv-color-muted)", "font-weight": "400" },
+      }),
+    );
+    pane.append(h);
+    const crumbs = el("div", { class: "lcd-crumbs" });
+    const rootBtn = el("button", {
+      text: typeLabel(String(this.doc.type)),
+      attrs: { type: "button" },
+    });
+    rootBtn.addEventListener("click", () => this.select(null));
+    const bandsBtn = el("button", { text: "Bantlar", attrs: { type: "button" } });
+    bandsBtn.addEventListener("click", () => this.select(["bands"]));
+    crumbs.append(rootBtn, el("span", { text: " › " }), bandsBtn);
+    const itemsAt = path.indexOf("items");
+    if (itemsAt > 0) {
+      const bandPath = path.slice(0, itemsAt);
+      const b = el("button", {
+        text: bandFormFor(bandPath, getNode(this.doc, bandPath) ?? {}).title,
+        attrs: { type: "button" },
+      });
+      b.addEventListener("click", () => this.select(bandPath));
+      crumbs.append(el("span", { text: " › " }), b);
+    }
+    pane.append(crumbs);
+    const editor = this.bandEditor;
+    if (editor && itemsAt > 0) {
+      const bar = el("div", { style: { display: "flex", gap: "4px", "margin-bottom": "8px" } });
+      const mk = (
+        /** @type {string} */ t,
+        /** @type {() => void} */ fn,
+        /** @type {string} */ id,
+      ) => {
+        const b = el("button", {
+          class: "lcd-btn lcd-icon",
+          text: t,
+          attrs: { type: "button", "data-action": id },
+        });
+        b.addEventListener("click", fn);
+        bar.append(b);
+      };
+      mk("⧉ Çoğalt", () => editor.duplicateItem(path), "dup");
+      mk("✕ Kaldır", () => editor.removeItem(path), "del");
+      pane.append(bar);
+    }
+    const fields = this.fieldsFor(null);
+    for (const g of form.groups) {
+      const details =
+        /** @type {HTMLDetailsElement} */ (el("details", { attrs: { "data-group": g.id } }));
+      details.open = g.id === "general" || g.id === "data" || g.id === "layout" ||
+        this.openGroups.has(g.id);
+      details.addEventListener("toggle", () => {
+        if (details.open) this.openGroups.add(g.id);
+        else this.openGroups.delete(g.id);
+      });
+      details.append(el("summary", { text: g.label }));
+      const box = el("div", { class: "lcd-fields" });
+      for (const d of g.fields) box.append(this.renderField(d, path, fields));
+      details.append(box);
+      pane.append(details);
+    }
+  }
+
+  /** Adds a starter band layout to a report document, or removes it. */
+  toggleBands() {
+    if (this.kind !== "report") return;
+    if (isPlainObject(this.doc.bands)) {
+      const { bands: _b, ...rest } = this.doc;
+      this.commit(/** @type {Node} */ (rest), "Bant düzeni kaldırıldı");
+      this.select(null);
+      return;
+    }
+    const g = pageGeometry(isPlainObject(this.doc.page) ? this.doc.page : {});
+    const bands = defaultBands(this.fieldsFor(null), { contentWidth: g.contentWidth });
+    this.commit({ ...this.doc, bands }, "Bant düzeni eklendi");
+    this.select(["bands"]);
   }
 
   /**
@@ -2466,6 +2643,18 @@ export class DesignerComponent extends Component {
       this.updateDropTarget(ev.clientX, ev.clientY);
       const target = d.target;
       this.clearDropTarget();
+      if (target?.classList.contains("lcd-band-area") && d.entryId && this.bandEditor) {
+        const entry = libraryEntry(d.entryId);
+        if (entry) {
+          this.bandEditor.dropComponent(
+            target,
+            entry.build(this.fieldsFor(null)),
+            ev.clientX,
+            ev.clientY,
+          );
+        }
+        return;
+      }
       if (target) this.drop(d, target);
     };
     document.addEventListener("pointermove", move);
@@ -2485,7 +2674,9 @@ export class DesignerComponent extends Component {
     let target = null;
     if (hit) {
       const zone = /** @type {HTMLElement|null} */ (hit.closest(".lcd-drop"));
+      const area = /** @type {HTMLElement|null} */ (hit.closest(".lcd-band-area"));
       if (zone && this.ui.canvas.contains(zone)) target = zone;
+      else if (area && d.kind === "new" && this.ui.canvas.contains(area)) target = area;
       else if (this.kind === "dashboard" && this.ui.canvas.contains(hit)) target = this.ui.canvas;
     }
     if (target === d.target) return;
@@ -2530,7 +2721,7 @@ export class DesignerComponent extends Component {
         this.select(path);
       } catch (err) {
         this.ctx.reportError(
-          toCodlookChartError(err, ErrorCodes.COMPONENT_FAILED, "designer move"),
+          toCodlookVizError(err, ErrorCodes.COMPONENT_FAILED, "designer move"),
         );
       }
     }
@@ -2556,6 +2747,8 @@ export class DesignerComponent extends Component {
       this.redo();
     } else if (typing) {
       return;
+    } else if (isBandPath(this.selected)) {
+      return; // the band editor handles its own keys
     } else if ((e.key === "Delete" || e.key === "Backspace") && this.selected) {
       e.preventDefault();
       this.removeComponent();

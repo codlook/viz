@@ -33,7 +33,7 @@ async function until(cond, timeout = 3000) {
 /** @param {HTMLElement} target */
 const widgetsOf = (
   target,
-) => /** @type {HTMLElement[]} */ ([...target.querySelectorAll(".cc-widget")]);
+) => /** @type {HTMLElement[]} */ ([...target.querySelectorAll(".cv-widget")]);
 /** @param {HTMLElement} w */
 const pos = (w) => ({ col: w.style.gridColumn, row: w.style.gridRow });
 
@@ -101,14 +101,14 @@ test.browser("dashboard renders widgets on a CSS grid with templates, filters an
   const h = render(target, dashSpec());
   await h.ready;
   await tick(60);
-  const grid = /** @type {HTMLElement} */ (target.querySelector(".cc-dash-grid"));
-  assert.equal(grid.style.getPropertyValue("--cc-dash-cols"), "12");
+  const grid = /** @type {HTMLElement} */ (target.querySelector(".cv-dash-grid"));
+  assert.equal(grid.style.getPropertyValue("--cv-dash-cols"), "12");
   const widgets = widgetsOf(target);
   assert.equal(widgets.length, 4);
   const total = /** @type {HTMLElement} */ (target.querySelector('[data-widget="total"]'));
   assert.deepEqual(pos(total), { col: "1 / span 3", row: "1 / span 2" });
   assert.equal(
-    total.querySelector(".cc-stat-value")?.textContent,
+    total.querySelector(".cv-stat-value")?.textContent,
     "1.500",
     "template field substituted and summed",
   );
@@ -116,49 +116,49 @@ test.browser("dashboard renders widgets on a CSS grid with templates, filters an
     pos(/** @type {HTMLElement} */ (target.querySelector('[data-widget="table"]'))),
     { col: "1 / span 12", row: "3 / span 4" },
   );
-  assert.equal(target.querySelectorAll("table.cc-grid tbody tr").length, 5);
-  assert.equal(target.querySelectorAll(".cc-dash-filter").length, 3);
+  assert.equal(target.querySelectorAll("table.cv-grid tbody tr").length, 5);
+  assert.equal(target.querySelectorAll(".cv-dash-filter").length, 3);
   assert.equal(
-    target.querySelectorAll(".cc-dash-filter:first-of-type select option").length,
+    target.querySelectorAll(".cv-dash-filter:first-of-type select option").length,
     4,
     "distinct regions + Tümü",
   );
   assert.ok(
-    /** @type {HTMLElement|null} */ (target.querySelector(".cc-widget-handle"))?.hidden !== false,
+    /** @type {HTMLElement|null} */ (target.querySelector(".cv-widget-handle"))?.hidden !== false,
     "handles hidden when not editable",
   );
 
-  const select = /** @type {HTMLSelectElement} */ (target.querySelector(".cc-dash-filter select"));
+  const select = /** @type {HTMLSelectElement} */ (target.querySelector(".cv-dash-filter select"));
   select.value = "Ege";
   select.dispatchEvent(new Event("change"));
   await tick();
   assert.equal(h.ctx.filters.region, "Ege");
   assert.equal(
-    total.querySelector(".cc-stat-value")?.textContent,
+    total.querySelector(".cv-stat-value")?.textContent,
     "300",
     "stat re-ran with the global filter",
   );
-  assert.equal(target.querySelectorAll("table.cc-grid tbody tr").length, 2, "table filtered too");
-  assert.equal(target.querySelectorAll(".cc-chip").length, 1);
-  assert.match(target.querySelector(".cc-chip")?.textContent ?? "", /Bölge: Ege/);
+  assert.equal(target.querySelectorAll("table.cv-grid tbody tr").length, 2, "table filtered too");
+  assert.equal(target.querySelectorAll(".cv-chip").length, 1);
+  assert.match(target.querySelector(".cv-chip")?.textContent ?? "", /Bölge: Ege/);
 
   h.ctx.setFilters({ dateFrom: "2026-02-01", dateTo: "2026-02-28" });
   await tick();
-  assert.equal(total.querySelector(".cc-stat-value")?.textContent, "200");
-  assert.equal(target.querySelectorAll(".cc-chip").length, 2);
-  /** @type {HTMLButtonElement} */ (target.querySelector(".cc-chip button")).click();
+  assert.equal(total.querySelector(".cv-stat-value")?.textContent, "200");
+  assert.equal(target.querySelectorAll(".cv-chip").length, 2);
+  /** @type {HTMLButtonElement} */ (target.querySelector(".cv-chip button")).click();
   await tick();
   assert.equal(h.ctx.filters.region, null);
   assert.equal(
-    total.querySelector(".cc-stat-value")?.textContent,
+    total.querySelector(".cv-stat-value")?.textContent,
     "500",
     "only the date range remains",
   );
-  const clearAll = [...target.querySelectorAll(".cc-dash-chips > button")].pop();
+  const clearAll = [...target.querySelectorAll(".cv-dash-chips > button")].pop();
   /** @type {HTMLButtonElement} */ (clearAll).click();
   await tick();
-  assert.equal(target.querySelectorAll(".cc-chip").length, 0);
-  assert.equal(total.querySelector(".cc-stat-value")?.textContent, "1.500");
+  assert.equal(target.querySelectorAll(".cv-chip").length, 0);
+  assert.equal(total.querySelector(".cv-stat-value")?.textContent, "1.500");
 
   const model = await h.instance?.exportModel?.();
   assert.equal(model?.kind, "group");
@@ -168,7 +168,7 @@ test.browser("dashboard renders widgets on a CSS grid with templates, filters an
 });
 
 test.browser("dashboard edit mode: drag moves, resize grows, static blocks, layout events and storage", async () => {
-  localStorage.removeItem("codlook-chart:dashboard:t-dash");
+  localStorage.removeItem("codlook-viz:dashboard:t-dash");
   const target = host();
   const spec = { ...dashSpec(), editable: true, storage: { key: "t-dash" } };
   const h = render(target, spec);
@@ -178,16 +178,16 @@ test.browser("dashboard edit mode: drag moves, resize grows, static blocks, layo
   /** @type {any[]} */
   const events = [];
   h.on("layout", (e) => events.push(e));
-  const grid = /** @type {HTMLElement} */ (target.querySelector(".cc-dash-grid"));
-  assert.ok(grid.classList.contains("cc-editing"));
+  const grid = /** @type {HTMLElement} */ (target.querySelector(".cv-dash-grid"));
+  assert.ok(grid.classList.contains("cv-editing"));
   const qty = /** @type {HTMLElement} */ (target.querySelector('[data-widget="qty"]'));
-  const handle = /** @type {HTMLElement} */ (qty.querySelector(".cc-widget-handle"));
+  const handle = /** @type {HTMLElement} */ (qty.querySelector(".cv-widget-handle"));
   assert.equal(handle.hidden, false);
   // Drag "qty" one column left onto "total": total is pushed down.
   const colW = (grid.clientWidth - 12 * 11) / 12;
   pointer(handle, "pointerdown", 500, 100);
   pointer(handle, "pointermove", 500 - 3 * (colW + 12), 100);
-  assert.ok(target.querySelector(".cc-dash-ghost"), "ghost shown while dragging");
+  assert.ok(target.querySelector(".cv-dash-ghost"), "ghost shown while dragging");
   pointer(handle, "pointerup", 500 - 3 * (colW + 12), 100);
   await tick();
   const layout = inst.getLayout();
@@ -197,10 +197,10 @@ test.browser("dashboard edit mode: drag moves, resize grows, static blocks, layo
   assert.equal(by.table.y, 4);
   assert.equal(events.length, 1);
   assert.equal(events[0].reason, "move");
-  assert.ok(!target.querySelector(".cc-dash-ghost"));
+  assert.ok(!target.querySelector(".cv-dash-ghost"));
   // Resize the table taller and wider than allowed; width clamps to 12.
   const table = /** @type {HTMLElement} */ (target.querySelector('[data-widget="table"]'));
-  const rh = /** @type {HTMLElement} */ (table.querySelector(".cc-widget-resize"));
+  const rh = /** @type {HTMLElement} */ (table.querySelector(".cv-widget-resize"));
   pointer(rh, "pointerdown", 800, 600);
   pointer(rh, "pointermove", 900, 600 + 2 * 72);
   pointer(rh, "pointerup", 900, 600 + 2 * 72);
@@ -210,9 +210,9 @@ test.browser("dashboard edit mode: drag moves, resize grows, static blocks, layo
   assert.equal(events[1].reason, "resize");
   // Static widget has no handles and cannot be moved.
   const note = /** @type {HTMLElement} */ (target.querySelector('[data-widget="note"]'));
-  assert.equal(/** @type {HTMLElement} */ (note.querySelector(".cc-widget-handle")).hidden, true);
+  assert.equal(/** @type {HTMLElement} */ (note.querySelector(".cv-widget-handle")).hidden, true);
   // Storage: saved automatically; a fresh render restores the edited layout.
-  const saved = JSON.parse(localStorage.getItem("codlook-chart:dashboard:t-dash") ?? "{}");
+  const saved = JSON.parse(localStorage.getItem("codlook-viz:dashboard:t-dash") ?? "{}");
   assert.equal(saved.pages.default.find((/** @type {any} */ it) => it.id === "table").h, 6);
   // Remove via API and add a widget via API.
   inst.removeWidget("note");
@@ -251,7 +251,7 @@ test.browser("dashboard edit mode: drag moves, resize grows, static blocks, layo
       .h,
     4,
   );
-  assert.equal(localStorage.getItem("codlook-chart:dashboard:t-dash"), null);
+  assert.equal(localStorage.getItem("codlook-viz:dashboard:t-dash"), null);
   const json = JSON.parse(String(await h2.export("json")));
   assert.equal(json.widgets.length, 4);
   assert.equal(json.widgets.find((/** @type {any} */ w) => w.id === "table").h, 4);
@@ -334,23 +334,23 @@ test.browser("dashboard responsive columns, pages, cross filter and refresh", as
   await h.ready;
   await tick(80);
   const inst = /** @type {any} */ (h.instance);
-  const grid = /** @type {HTMLElement} */ (target.querySelector(".cc-dash-grid"));
-  assert.equal(grid.style.getPropertyValue("--cc-dash-cols"), "1", "500px wide → 1 column");
+  const grid = /** @type {HTMLElement} */ (target.querySelector(".cv-dash-grid"));
+  assert.equal(grid.style.getPropertyValue("--cv-dash-cols"), "1", "500px wide → 1 column");
   const chart = /** @type {HTMLElement} */ (target.querySelector('[data-widget="chart"]'));
   assert.equal(chart.style.gridColumn, "1 / span 1");
-  assert.equal(target.querySelectorAll(".cc-dash-tabs button").length, 2);
+  assert.equal(target.querySelectorAll(".cv-dash-tabs button").length, 2);
   const remote = /** @type {HTMLElement} */ (target.querySelector('[data-widget="remote"]'));
-  assert.equal(remote.querySelector(".cc-stat-value")?.textContent, "1.500");
+  assert.equal(remote.querySelector(".cv-stat-value")?.textContent, "1.500");
   const before = urls.length;
   assert.ok(before >= 1);
   assert.ok(!urls[0].includes("region="), "empty filter sends no param");
   // Cross filter: a chart click on the region field sets the dashboard filter → REST refetch.
   h.ctx.events.emit("click", { id: "chart", field: "region", name: "Ege", value: 300 });
-  await until(() => remote.querySelector(".cc-stat-value")?.textContent === "300");
+  await until(() => remote.querySelector(".cv-stat-value")?.textContent === "300");
   assert.equal(h.ctx.filters.region, "Ege");
   assert.match(urls[urls.length - 1], /region=Ege/);
-  assert.equal(remote.querySelector(".cc-stat-value")?.textContent, "300");
-  assert.equal(target.querySelectorAll(".cc-chip").length, 1);
+  assert.equal(remote.querySelector(".cv-stat-value")?.textContent, "300");
+  assert.equal(target.querySelectorAll(".cv-chip").length, 1);
   h.ctx.events.emit("click", { id: "chart", field: "region", name: "Ege" });
   await until(() => h.ctx.filters.region === null);
   assert.equal(h.ctx.filters.region, null, "second click toggles off");
@@ -362,13 +362,13 @@ test.browser("dashboard responsive columns, pages, cross filter and refresh", as
   target.style.width = "1212px";
   await tick(120);
   inst.onGridResize(); // ResizeObserver delivers this in the rendering steps; background tabs may defer it.
-  assert.equal(grid.style.getPropertyValue("--cc-dash-cols"), "12");
+  assert.equal(grid.style.getPropertyValue("--cv-dash-cols"), "12");
   assert.equal(chart.style.gridColumn, "1 / span 6");
   // Pages.
-  /** @type {HTMLButtonElement} */ (target.querySelectorAll(".cc-dash-tabs button")[1]).click();
+  /** @type {HTMLButtonElement} */ (target.querySelectorAll(".cv-dash-tabs button")[1]).click();
   await tick(40);
   assert.equal(widgetsOf(target).length, 1);
-  assert.equal(target.querySelector(".cc-widget-title")?.textContent, "");
+  assert.equal(target.querySelector(".cv-widget-title")?.textContent, "");
   assert.match(target.textContent ?? "", /Sayfa B/);
   inst.setPage("a");
   await tick(60);
@@ -429,16 +429,16 @@ test.browser("dashboard: server-side paged table requeries with page, sort and s
   await tick(40);
   const inst = /** @type {any} */ (h.instance);
   assert.equal(
-    target.querySelectorAll("table.cc-grid tbody tr.cc-row, table.cc-grid tbody tr[data-index]")
+    target.querySelectorAll("table.cv-grid tbody tr.cv-row, table.cv-grid tbody tr[data-index]")
       .length || inst.display.length,
     20,
   );
-  assert.match(target.querySelector(".cc-grid-pager")?.textContent ?? "", /1–20 \/ 95/);
+  assert.match(target.querySelector(".cv-grid-pager")?.textContent ?? "", /1–20 \/ 95/);
   assert.equal(calls[0].searchParams.get("page"), "1");
   inst.setPage(3);
   await tick(40);
   assert.equal(calls[calls.length - 1].searchParams.get("page"), "3");
-  assert.match(target.querySelector(".cc-grid-pager")?.textContent ?? "", /41–60 \/ 95/);
+  assert.match(target.querySelector(".cv-grid-pager")?.textContent ?? "", /41–60 \/ 95/);
   assert.equal(inst.display[0].row.id, 41);
   inst.sortBy("amount", false);
   await tick(40);
@@ -446,14 +446,14 @@ test.browser("dashboard: server-side paged table requeries with page, sort and s
   assert.equal(last.searchParams.get("sort"), "amount:asc");
   assert.equal(last.searchParams.get("page"), "3");
   const search =
-    /** @type {HTMLInputElement} */ (target.querySelector(".cc-grid-toolbar input[type=search]"));
+    /** @type {HTMLInputElement} */ (target.querySelector(".cv-grid-toolbar input[type=search]"));
   search.value = "Satır 9";
   search.dispatchEvent(new Event("input"));
   await tick(400);
   const s = calls[calls.length - 1];
   assert.equal(s.searchParams.get("q"), "Satır 9");
   assert.equal(s.searchParams.get("page"), "1", "search resets to page 1");
-  assert.match(target.querySelector(".cc-grid-pager")?.textContent ?? "", /^1–7 \/ 7/);
+  assert.match(target.querySelector(".cv-grid-pager")?.textContent ?? "", /^1–7 \/ 7/);
   h.destroy();
   target.remove();
 });

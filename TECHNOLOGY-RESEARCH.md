@@ -16,7 +16,7 @@ Bu kısıtın teknoloji seçimine etkileri:
 | Bundler | Yok. Her motor ayrı ESM dosyasıdır; tarayıcı yalnızca import edileni yükler. |
 | Geliştirme aracı | Deno 2.9.10 (MIT) tek binary olarak yalnızca test, lint, format, tip denetimi ve yardımcı betikler için kullanılır. Kütüphaneyi kullanan uygulamalar Deno'ya ihtiyaç duymaz. |
 | Test | Aynı test dosyaları hem Deno'da hem tarayıcıda (`tests/index.html`) koşar. DOM gerektiren testler yalnızca tarayıcıda çalışır. |
-| Dokümantasyon | Statik HTML; site üreteci yok. Şartnamenin gereği olarak Codlook Chart'ın kendi bileşenleriyle oluşturulur. |
+| Dokümantasyon | Statik HTML; site üreteci yok. Şartnamenin gereği olarak Codlook VIZ'in kendi bileşenleriyle oluşturulur. |
 
 Bu kısıt, bir bağımlılığın **ESM veya UMD tarayıcı build'i sunmasını** zorunlu seçim kriteri haline getirir.
 
@@ -125,9 +125,9 @@ Değerlendirme:
 | VitePress | 1.6.4 | MIT | Evet | Vue tabanlı |
 | Docusaurus | 3.10.2 | MIT | Evet | React tabanlı |
 | Nextra | 4.6.1 | MIT | Evet | Next.js tabanlı |
-| Özel statik HTML | - | - | Hayır | Codlook Chart bileşenleriyle inşa edilir |
+| Özel statik HTML | - | - | Hayır | Codlook VIZ bileşenleriyle inşa edilir |
 
-**Karar: Özel statik HTML.** Hem Node kısıtı hem de şartnamenin "dokümantasyon kendi kütüphanemizle yapılmalı" şartı bunu zorunlu kılar. Arama, kenar çubuğu, breadcrumb, canlı JSON editörü ve örnek galerisi Codlook Chart bileşenleri ve küçük bir portal betiğiyle yapılır.
+**Karar: Özel statik HTML.** Hem Node kısıtı hem de şartnamenin "dokümantasyon kendi kütüphanemizle yapılmalı" şartı bunu zorunlu kılar. Arama, kenar çubuğu, breadcrumb, canlı JSON editörü ve örnek galerisi Codlook VIZ bileşenleri ve küçük bir portal betiğiyle yapılır.
 
 ## 7. Geliştirme Araçları
 
@@ -142,12 +142,12 @@ Deno tek binary'dir, `node_modules` oluşturmaz, çalışma zamanında gerekmez.
 | Alan | Seçim | Sürüm | Lisans |
 |---|---|---|---|
 | Grafik | Apache ECharts | 6.1.0 | Apache-2.0 |
-| DataGrid | Codlook Chart (kendi) | - | MIT |
+| DataGrid | Codlook VIZ (kendi) | - | MIT |
 | Harita | Leaflet + markercluster + heat | 1.9.4 / 1.5.3 / 1.0.1 | BSD-2 / MIT / BSD-2 |
 | Choropleth (tile'sız) | ECharts geo | 6.1.0 | Apache-2.0 |
 | Finans | decimal.js | 10.6.0 | MIT |
 | PDF | native print + pdfmake | 0.3.16 | MIT |
 | Excel | ExcelJS | 4.4.0 | MIT |
-| CSV/JSON/HTML/PNG/SVG | Codlook Chart (kendi) + ECharts export | - | MIT |
-| Dokümantasyon | Statik HTML (Codlook Chart ile) | - | MIT |
+| CSV/JSON/HTML/PNG/SVG | Codlook VIZ (kendi) + ECharts export | - | MIT |
+| Dokümantasyon | Statik HTML (Codlook VIZ ile) | - | MIT |
 | Geliştirme | Deno | 2.9.10 | MIT |

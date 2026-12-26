@@ -35,7 +35,7 @@ const only = args.only ? args.only.split(",") : Object.keys(SHOTS);
 
 const browser = await findBrowser();
 if (!browser) {
-  console.error("No Chromium-based browser found. Set CODLOOK_CHART_BROWSER=/path/to/chrome.");
+  console.error("No Chromium-based browser found. Set CODLOOK_VIZ_BROWSER=/path/to/chrome.");
   Deno.exit(2);
 }
 const server = serve(0);
@@ -49,7 +49,7 @@ for (const name of only) {
     failed++;
     continue;
   }
-  const profile = await Deno.makeTempDir({ prefix: "codlook-chart-shot-" });
+  const profile = await Deno.makeTempDir({ prefix: "codlook-viz-shot-" });
   const file = shot.out ? new URL(shot.out, import.meta.url) : new URL(`${name}.png`, outDir);
   const url = `http://127.0.0.1:${server.addr.port}${shot.path}`;
   const run = await new Deno.Command(browser, {

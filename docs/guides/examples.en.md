@@ -6,7 +6,7 @@ new tab. Further down this page you will find the component gallery and combined
 
 ## Example pages
 
-```cc-gallery
+```cv-gallery
 [
   { "title": "Core: KPI row and computed fields", "description": "stat, text, html, row, column; filter and expression templates.", "href": "../../examples/index.html", "tags": ["core"] },
   { "title": "Chart Engine", "description": "17 chart types, financial presets, thresholds, drill-down, export.", "href": "../../examples/charts.html", "tags": ["chart"] },
@@ -22,7 +22,7 @@ new tab. Further down this page you will find the component gallery and combined
 
 ## Benchmark pages
 
-```cc-gallery
+```cv-gallery
 [
   { "title": "Charts", "href": "../../benchmarks/charts.html", "description": "First render per type, large series mode." },
   { "title": "DataGrid", "href": "../../benchmarks/datagrid.html", "description": "Render, sorting, filtering, search, grouping, heap." },
@@ -39,7 +39,7 @@ new tab. Further down this page you will find the component gallery and combined
 
 Every registered component type, with its description and a small live example:
 
-```cc-components
+```cv-components
 ```
 
 ## Finance dashboard

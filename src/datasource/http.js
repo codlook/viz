@@ -4,7 +4,7 @@
 
 import { registerCacheClearer } from "../core/cache.js";
 import { joinShared, startShared } from "../core/shared.js";
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { evalExpression } from "../core/expression/evaluator.js";
 import { assertRequestUrl } from "../core/sanitize.js";
 import { getPath, isPlainObject, isSafeKey } from "../core/safe.js";
@@ -95,14 +95,14 @@ export function buildUrl(url, params, baseUrl) {
   try {
     out = /^https?:/i.test(raw) ? new URL(raw) : new URL(raw, base || undefined);
   } catch {
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.DATASOURCE_FAILED,
       base ? `Invalid URL "${raw}"` : `Relative URL "${raw}" needs options.baseUrl`,
       { path: "$.datasource.url" },
     );
   }
   if (!/^https?:$/.test(out.protocol)) {
-    throw new CodlookChartError(ErrorCodes.UNSAFE_URL, `URL not allowed: ${out.href}`, {
+    throw new CodlookVizError(ErrorCodes.UNSAFE_URL, `URL not allowed: ${out.href}`, {
       path: "$.datasource.url",
     });
   }
@@ -146,7 +146,7 @@ export async function resolveAuth(spec, ctx) {
   if (isPlainObject(declared)) {
     for (const secret of ["token", "key", "password", "secret", "apiKey"]) {
       if (secret in declared) {
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.SCHEMA_INVALID,
           `datasource.auth.${secret} must not be in the spec; pass credentials via render options.auth`,
           { path: "$.datasource.auth" },
@@ -158,7 +158,7 @@ export async function resolveAuth(spec, ctx) {
   let provider = ctx?.options?.auth;
   if (typeof declared === "string" && declared !== "default") {
     if (!isPlainObject(provider) || !(declared in provider)) {
-      throw new CodlookChartError(
+      throw new CodlookVizError(
         ErrorCodes.DATASOURCE_FAILED,
         `No auth provider named "${declared}" in render options.auth`,
         { path: "$.datasource.auth" },
@@ -289,7 +289,7 @@ function retryAfterMs(res) {
 }
 
 /**
- * fetch() with timeout, exponential back-off retry and Codlook Chart errors. Resolves with a
+ * fetch() with timeout, exponential back-off retry and Codlook VIZ errors. Resolves with a
  * successful Response; throws DATASOURCE_FAILED (status, url and body excerpt in `details`)
  * after the last attempt, or rethrows the caller's AbortError untouched.
  * @param {string|URL} url
@@ -300,7 +300,7 @@ function retryAfterMs(res) {
 export async function fetchWithPolicy(url, init, policy = {}) {
   const fetchImpl = policy.fetchImpl ?? globalThis.fetch;
   if (typeof fetchImpl !== "function") {
-    throw new CodlookChartError(ErrorCodes.DATASOURCE_FAILED, "fetch is not available");
+    throw new CodlookVizError(ErrorCodes.DATASOURCE_FAILED, "fetch is not available");
   }
   const retry = normalizeRetry(policy.retry);
   const timeout = policy.timeout ?? DEFAULT_TIMEOUT;
@@ -324,14 +324,14 @@ export async function fetchWithPolicy(url, init, policy = {}) {
       t.cleanup();
       if (isAbortError(err) && !t.timedOut()) throw err; // caller cancelled
       lastError = t.timedOut()
-        ? new CodlookChartError(
+        ? new CodlookVizError(
           ErrorCodes.DATASOURCE_FAILED,
           `Request timed out after ${timeout} ms`,
           {
             details: { url: href, reason: "timeout", attempt },
           },
         )
-        : new CodlookChartError(
+        : new CodlookVizError(
           ErrorCodes.DATASOURCE_FAILED,
           `Network error: ${err instanceof Error ? err.message : String(err)}`,
           { details: { url: href, reason: "network", attempt }, cause: err },
@@ -347,7 +347,7 @@ export async function fetchWithPolicy(url, init, policy = {}) {
     const retryable = canRetry && attempt < retry.attempts && retry.statuses.includes(res.status);
     if (!retryable) {
       const body = await res.text().catch(() => "");
-      throw new CodlookChartError(
+      throw new CodlookVizError(
         ErrorCodes.DATASOURCE_FAILED,
         `HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ""} for ${method} ${href}`,
         { details: { url: href, status: res.status, body: body.slice(0, 2000), attempt } },
@@ -361,7 +361,7 @@ export async function fetchWithPolicy(url, init, policy = {}) {
   }
   throw lastError instanceof Error
     ? lastError
-    : new CodlookChartError(ErrorCodes.DATASOURCE_FAILED, `Request failed: ${href}`);
+    : new CodlookVizError(ErrorCodes.DATASOURCE_FAILED, `Request failed: ${href}`);
 }
 
 /**
@@ -382,7 +382,7 @@ export async function parseBody(res, type = "auto") {
   try {
     return JSON.parse(text);
   } catch {
-    throw new CodlookChartError(ErrorCodes.DATASOURCE_FAILED, "Response is not valid JSON", {
+    throw new CodlookVizError(ErrorCodes.DATASOURCE_FAILED, "Response is not valid JSON", {
       details: { url: res.url, body: text.slice(0, 200) },
     });
   }

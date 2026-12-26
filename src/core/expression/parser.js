@@ -44,7 +44,7 @@ const KEYWORDS = new Map([
 ]);
 const RESERVED = new Set(["this", "new", "function", "class", "import", "eval", "arguments"]);
 // Nesting limit: deeper expressions are hostile input, and the recursive parser/evaluator must
-// fail with a CodlookChartError rather than a stack overflow.
+// fail with a CodlookVizError rather than a stack overflow.
 const MAX_DEPTH = 200;
 
 /**

@@ -60,7 +60,7 @@ const table = {
         text: "",
         value: null,
         align: "right",
-      }, { text: "₺40,50", value: "40.5", align: "right", classes: ["cc-credit"] }],
+      }, { text: "₺40,50", value: "40.5", align: "right", classes: ["cv-credit"] }],
     },
     {
       kind: "subtotal",
@@ -90,7 +90,7 @@ const model = () => ({
   header: {
     title: "Cari Ekstre",
     subtitle: "Acme Tekstil",
-    company: { name: "Codlook Chart A.Ş.", taxOffice: "Kadıköy", taxId: "1234567890" },
+    company: { name: "Codlook VIZ A.Ş.", taxOffice: "Kadıköy", taxId: "1234567890" },
     meta: [{ label: "Rapor tarihi", value: "24.12.2026" }, {
       label: "Dönem",
       value: "01.01.2026 – 31.01.2026",
@@ -267,15 +267,15 @@ test("buildHtml renders a self-contained printable document", () => {
   assert.ok(html.includes("<h1>Cari Ekstre</h1>"));
   assert.ok(html.includes("Kadıköy V.D. 1234567890"));
   assert.ok(html.includes("Giriş &lt;notu&gt;"), "text is escaped");
-  assert.ok(html.includes('class="cc-rp-section cc-rp-break-before"'));
+  assert.ok(html.includes('class="cv-rp-section cv-rp-break-before"'));
   assert.ok(html.includes("<h3>Hareketler</h3>"));
   assert.ok(html.includes('<tr class="g"><td colspan="4"'));
   assert.ok(html.includes('<tr class="t">'));
-  assert.ok(html.includes('class="r cc-credit"'));
-  assert.ok(html.includes('<img class="cc-rp-chart" src="data:image/png;base64,iVBORw0KGgo="'));
-  assert.ok(html.includes('cc-rp-wm">TASLAK'));
+  assert.ok(html.includes('class="r cv-credit"'));
+  assert.ok(html.includes('<img class="cv-rp-chart" src="data:image/png;base64,iVBORw0KGgo="'));
+  assert.ok(html.includes('cv-rp-wm">TASLAK'));
   assert.ok(html.includes("<span>Cari Ekstre</span>") && html.includes("Sayfa 1 / 1"));
-  assert.ok(html.includes("cc-rp-stat"));
+  assert.ok(html.includes("cv-rp-stat"));
 });
 
 test("buildPdfDefinition maps page, header, sections, tables and running footer", () => {

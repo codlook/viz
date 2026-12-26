@@ -6,7 +6,7 @@
 import { Component } from "../core/component.js";
 import { runPipeline } from "../core/data/pipeline.js";
 import { clear, el, ensureStyles } from "../core/dom.js";
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { evalExpression, interpolateDeep } from "../core/expression/evaluator.js";
 import { rowScope } from "../core/data/compute.js";
 import { formatValue } from "../core/format.js";
@@ -32,67 +32,67 @@ import { buildOffsets, computeWindow } from "./virtual.js";
 /** @typedef {import("../core/data/pipeline.js").PipelineResult} PipelineResult */
 
 const CSS = `
-.cc-table .cc-body{display:flex;flex-direction:column;gap:8px;min-width:0}
-.cc-grid-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9em}
-.cc-grid-toolbar input[type=search]{padding:5px 8px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-surface);color:inherit;font:inherit;min-width:200px}
-.cc-grid-toolbar .cc-grid-spacer{flex:1}
-.cc-grid-toolbar .cc-grid-count{color:var(--cc-color-muted)}
-.cc-grid-menu{position:relative}
-.cc-grid-menu>button,.cc-grid-pager button{padding:5px 10px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-surface);color:inherit;font:inherit;cursor:pointer}
-.cc-grid-menu>button:hover,.cc-grid-pager button:hover:not(:disabled){border-color:var(--cc-color-primary)}
-.cc-grid-pager button:disabled{opacity:.5;cursor:default}
-.cc-grid-menu-panel{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:var(--cc-color-surface);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);box-shadow:0 8px 24px rgba(0,0,0,.15);padding:8px 12px;min-width:180px;max-height:320px;overflow:auto}
-.cc-grid-menu-panel label{display:flex;gap:8px;align-items:center;padding:3px 0;white-space:nowrap;cursor:pointer}
-.cc-grid-scroll{position:relative;overflow:auto;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);background:var(--cc-color-surface);outline:none;-webkit-overflow-scrolling:touch}
-.cc-grid-scroll:focus-visible{box-shadow:0 0 0 2px color-mix(in srgb,var(--cc-color-primary) 40%,transparent)}
-table.cc-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:100%;font-variant-numeric:tabular-nums}
-table.cc-grid th,table.cc-grid td{padding:0 10px;border-bottom:1px solid var(--cc-color-border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--cc-color-surface);height:var(--cc-grid-row-h)}
-table.cc-grid.cc-grid-wrap td.cc-wrap{white-space:normal}
-table.cc-grid.cc-bordered th,table.cc-grid.cc-bordered td{border-right:1px solid var(--cc-color-border)}
-table.cc-grid thead th{position:sticky;top:0;z-index:3;text-align:left;font-weight:600;background:var(--cc-color-background);user-select:none;height:var(--cc-grid-head-h)}
-table.cc-grid thead tr.cc-grid-filters th{top:var(--cc-grid-head-h);height:var(--cc-grid-head-h);padding:0 4px;font-weight:400}
-table.cc-grid thead tr.cc-grid-filters input{width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);font:inherit;font-size:.9em;background:var(--cc-color-surface);color:inherit}
-table.cc-grid th.cc-sortable{cursor:pointer}
-table.cc-grid th .cc-th-inner{display:flex;align-items:center;gap:4px;min-width:0}
-table.cc-grid th .cc-th-label{flex:1;overflow:hidden;text-overflow:ellipsis}
-table.cc-grid th .cc-sort-ind{font-size:.75em;color:var(--cc-color-primary);white-space:nowrap}
-table.cc-grid th .cc-resize{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize}
-table.cc-grid th .cc-resize:hover,table.cc-grid th .cc-resize.cc-active{background:var(--cc-color-primary)}
-table.cc-grid th.cc-align-right .cc-th-inner{flex-direction:row-reverse}
-table.cc-grid th.cc-align-center .cc-th-inner{justify-content:center}
-table.cc-grid tfoot td{position:sticky;bottom:0;z-index:3;font-weight:600;background:var(--cc-color-background);border-top:2px solid var(--cc-color-border)}
-table.cc-grid .cc-align-right{text-align:right}
-table.cc-grid .cc-align-center{text-align:center}
-table.cc-grid .cc-pin-left{position:sticky;z-index:2}
-table.cc-grid .cc-pin-right{position:sticky;z-index:2}
-table.cc-grid thead .cc-pin-left,table.cc-grid thead .cc-pin-right,table.cc-grid tfoot .cc-pin-left,table.cc-grid tfoot .cc-pin-right{z-index:4}
-table.cc-grid .cc-pin-left.cc-pin-last{box-shadow:2px 0 0 var(--cc-color-border)}
-table.cc-grid .cc-pin-right.cc-pin-first{box-shadow:-2px 0 0 var(--cc-color-border)}
-table.cc-grid.cc-striped tbody tr.cc-grid-row:nth-child(even) td{background:color-mix(in srgb,var(--cc-color-text) 3%,var(--cc-color-surface))}
-table.cc-grid tbody tr.cc-grid-row:hover td{background:color-mix(in srgb,var(--cc-color-primary) 7%,var(--cc-color-surface))}
-table.cc-grid tbody tr.cc-selected td{background:color-mix(in srgb,var(--cc-color-primary) 14%,var(--cc-color-surface))}
-table.cc-grid tbody tr.cc-spacer td{padding:0;border:0;height:auto}
-table.cc-grid td.cc-focus{outline:2px solid var(--cc-color-primary);outline-offset:-2px}
-table.cc-grid td.cc-editing{padding:0}
-table.cc-grid td.cc-editing input,table.cc-grid td.cc-editing select{width:100%;height:100%;box-sizing:border-box;border:2px solid var(--cc-color-primary);padding:0 8px;font:inherit;background:var(--cc-color-surface);color:inherit;outline:none}
-table.cc-grid td.cc-editing input.cc-invalid{border-color:var(--cc-color-negative)}
-table.cc-grid td.cc-editable{cursor:text}
-table.cc-grid tr.cc-group td{font-weight:600;cursor:pointer;background:color-mix(in srgb,var(--cc-color-primary) 8%,var(--cc-color-surface))}
-table.cc-grid tr.cc-group .cc-caret{display:inline-block;width:1em;color:var(--cc-color-muted)}
-table.cc-grid tr.cc-group .cc-group-count{color:var(--cc-color-muted);font-weight:400;margin-left:6px}
-table.cc-grid tr.cc-subtotal td{font-weight:600;background:color-mix(in srgb,var(--cc-color-text) 5%,var(--cc-color-surface));border-top:1px solid var(--cc-color-border)}
-table.cc-grid tr.cc-detail td{padding:0;background:color-mix(in srgb,var(--cc-color-text) 2%,var(--cc-color-surface))}
-table.cc-grid tr.cc-detail .cc-detail-host{height:var(--cc-grid-detail-h);overflow:auto;padding:12px 16px;box-sizing:border-box}
-table.cc-grid td.cc-meta,table.cc-grid th.cc-meta{text-align:center;padding:0 4px;color:var(--cc-color-muted)}
-table.cc-grid .cc-expander{border:0;background:none;cursor:pointer;color:var(--cc-color-primary);font:inherit;padding:0;width:100%}
-table.cc-grid td.cc-empty-cell{text-align:center;color:var(--cc-color-muted);padding:24px}
-table.cc-grid .cc-debit{color:var(--cc-color-negative)}
-table.cc-grid .cc-credit{color:var(--cc-color-positive)}
-.cc-grid-pager{display:flex;gap:8px;align-items:center;font-size:.9em;color:var(--cc-color-muted)}
-.cc-grid-pager select{padding:4px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-surface);color:inherit;font:inherit}
-.cc-grid-pager .cc-grid-spacer{flex:1}
-.cc-mode-dark table.cc-grid th .cc-resize:hover{background:var(--cc-color-primary)}
-@media print{.cc-grid-scroll{overflow:visible;max-height:none!important;height:auto!important}.cc-grid-toolbar,.cc-grid-pager,table.cc-grid th .cc-resize{display:none}}
+.cv-table .cv-body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cv-grid-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9em}
+.cv-grid-toolbar input[type=search]{padding:5px 8px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-surface);color:inherit;font:inherit;min-width:200px}
+.cv-grid-toolbar .cv-grid-spacer{flex:1}
+.cv-grid-toolbar .cv-grid-count{color:var(--cv-color-muted)}
+.cv-grid-menu{position:relative}
+.cv-grid-menu>button,.cv-grid-pager button{padding:5px 10px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-surface);color:inherit;font:inherit;cursor:pointer}
+.cv-grid-menu>button:hover,.cv-grid-pager button:hover:not(:disabled){border-color:var(--cv-color-primary)}
+.cv-grid-pager button:disabled{opacity:.5;cursor:default}
+.cv-grid-menu-panel{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:var(--cv-color-surface);border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-md);box-shadow:0 8px 24px rgba(0,0,0,.15);padding:8px 12px;min-width:180px;max-height:320px;overflow:auto}
+.cv-grid-menu-panel label{display:flex;gap:8px;align-items:center;padding:3px 0;white-space:nowrap;cursor:pointer}
+.cv-grid-scroll{position:relative;overflow:auto;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-md);background:var(--cv-color-surface);outline:none;-webkit-overflow-scrolling:touch}
+.cv-grid-scroll:focus-visible{box-shadow:0 0 0 2px color-mix(in srgb,var(--cv-color-primary) 40%,transparent)}
+table.cv-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:100%;font-variant-numeric:tabular-nums}
+table.cv-grid th,table.cv-grid td{padding:0 10px;border-bottom:1px solid var(--cv-color-border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--cv-color-surface);height:var(--cv-grid-row-h)}
+table.cv-grid.cv-grid-wrap td.cv-wrap{white-space:normal}
+table.cv-grid.cv-bordered th,table.cv-grid.cv-bordered td{border-right:1px solid var(--cv-color-border)}
+table.cv-grid thead th{position:sticky;top:0;z-index:3;text-align:left;font-weight:600;background:var(--cv-color-background);user-select:none;height:var(--cv-grid-head-h)}
+table.cv-grid thead tr.cv-grid-filters th{top:var(--cv-grid-head-h);height:var(--cv-grid-head-h);padding:0 4px;font-weight:400}
+table.cv-grid thead tr.cv-grid-filters input{width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);font:inherit;font-size:.9em;background:var(--cv-color-surface);color:inherit}
+table.cv-grid th.cv-sortable{cursor:pointer}
+table.cv-grid th .cv-th-inner{display:flex;align-items:center;gap:4px;min-width:0}
+table.cv-grid th .cv-th-label{flex:1;overflow:hidden;text-overflow:ellipsis}
+table.cv-grid th .cv-sort-ind{font-size:.75em;color:var(--cv-color-primary);white-space:nowrap}
+table.cv-grid th .cv-resize{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize}
+table.cv-grid th .cv-resize:hover,table.cv-grid th .cv-resize.cv-active{background:var(--cv-color-primary)}
+table.cv-grid th.cv-align-right .cv-th-inner{flex-direction:row-reverse}
+table.cv-grid th.cv-align-center .cv-th-inner{justify-content:center}
+table.cv-grid tfoot td{position:sticky;bottom:0;z-index:3;font-weight:600;background:var(--cv-color-background);border-top:2px solid var(--cv-color-border)}
+table.cv-grid .cv-align-right{text-align:right}
+table.cv-grid .cv-align-center{text-align:center}
+table.cv-grid .cv-pin-left{position:sticky;z-index:2}
+table.cv-grid .cv-pin-right{position:sticky;z-index:2}
+table.cv-grid thead .cv-pin-left,table.cv-grid thead .cv-pin-right,table.cv-grid tfoot .cv-pin-left,table.cv-grid tfoot .cv-pin-right{z-index:4}
+table.cv-grid .cv-pin-left.cv-pin-last{box-shadow:2px 0 0 var(--cv-color-border)}
+table.cv-grid .cv-pin-right.cv-pin-first{box-shadow:-2px 0 0 var(--cv-color-border)}
+table.cv-grid.cv-striped tbody tr.cv-grid-row:nth-child(even) td{background:color-mix(in srgb,var(--cv-color-text) 3%,var(--cv-color-surface))}
+table.cv-grid tbody tr.cv-grid-row:hover td{background:color-mix(in srgb,var(--cv-color-primary) 7%,var(--cv-color-surface))}
+table.cv-grid tbody tr.cv-selected td{background:color-mix(in srgb,var(--cv-color-primary) 14%,var(--cv-color-surface))}
+table.cv-grid tbody tr.cv-spacer td{padding:0;border:0;height:auto}
+table.cv-grid td.cv-focus{outline:2px solid var(--cv-color-primary);outline-offset:-2px}
+table.cv-grid td.cv-editing{padding:0}
+table.cv-grid td.cv-editing input,table.cv-grid td.cv-editing select{width:100%;height:100%;box-sizing:border-box;border:2px solid var(--cv-color-primary);padding:0 8px;font:inherit;background:var(--cv-color-surface);color:inherit;outline:none}
+table.cv-grid td.cv-editing input.cv-invalid{border-color:var(--cv-color-negative)}
+table.cv-grid td.cv-editable{cursor:text}
+table.cv-grid tr.cv-group td{font-weight:600;cursor:pointer;background:color-mix(in srgb,var(--cv-color-primary) 8%,var(--cv-color-surface))}
+table.cv-grid tr.cv-group .cv-caret{display:inline-block;width:1em;color:var(--cv-color-muted)}
+table.cv-grid tr.cv-group .cv-group-count{color:var(--cv-color-muted);font-weight:400;margin-left:6px}
+table.cv-grid tr.cv-subtotal td{font-weight:600;background:color-mix(in srgb,var(--cv-color-text) 5%,var(--cv-color-surface));border-top:1px solid var(--cv-color-border)}
+table.cv-grid tr.cv-detail td{padding:0;background:color-mix(in srgb,var(--cv-color-text) 2%,var(--cv-color-surface))}
+table.cv-grid tr.cv-detail .cv-detail-host{height:var(--cv-grid-detail-h);overflow:auto;padding:12px 16px;box-sizing:border-box}
+table.cv-grid td.cv-meta,table.cv-grid th.cv-meta{text-align:center;padding:0 4px;color:var(--cv-color-muted)}
+table.cv-grid .cv-expander{border:0;background:none;cursor:pointer;color:var(--cv-color-primary);font:inherit;padding:0;width:100%}
+table.cv-grid td.cv-empty-cell{text-align:center;color:var(--cv-color-muted);padding:24px}
+table.cv-grid .cv-debit{color:var(--cv-color-negative)}
+table.cv-grid .cv-credit{color:var(--cv-color-positive)}
+.cv-grid-pager{display:flex;gap:8px;align-items:center;font-size:.9em;color:var(--cv-color-muted)}
+.cv-grid-pager select{padding:4px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-surface);color:inherit;font:inherit}
+.cv-grid-pager .cv-grid-spacer{flex:1}
+.cv-mode-dark table.cv-grid th .cv-resize:hover{background:var(--cv-color-primary)}
+@media print{.cv-grid-scroll{overflow:visible;max-height:none!important;height:auto!important}.cv-grid-toolbar,.cv-grid-pager,table.cv-grid th .cv-resize{display:none}}
 `;
 
 /** @typedef {{ kind: "checkbox"|"expander"|"rownum", width: number }} MetaColumn */
@@ -155,7 +155,7 @@ export class DataGridComponent extends Component {
 
   /** @param {HTMLElement} target */
   mount(target) {
-    ensureStyles("cc-table", CSS);
+    ensureStyles("cv-table", CSS);
     super.mount(target);
   }
 
@@ -298,13 +298,13 @@ export class DataGridComponent extends Component {
     this.destroyDetails();
     clear(this.body);
     const spec = this.spec;
-    this.body.style.setProperty("--cc-grid-row-h", `${this.rowHeight}px`);
-    this.body.style.setProperty("--cc-grid-head-h", `${this.headerHeight}px`);
-    this.body.style.setProperty("--cc-grid-detail-h", `${this.detailHeight}px`);
+    this.body.style.setProperty("--cv-grid-row-h", `${this.rowHeight}px`);
+    this.body.style.setProperty("--cv-grid-head-h", `${this.headerHeight}px`);
+    this.body.style.setProperty("--cv-grid-detail-h", `${this.detailHeight}px`);
 
     const showToolbar = spec.toolbar ?? (spec.searchable || spec.columnMenu !== false);
     if (showToolbar) {
-      this.toolbar = el("div", { class: "cc-grid-toolbar" });
+      this.toolbar = el("div", { class: "cv-grid-toolbar" });
       if (spec.searchable) {
         const input = /** @type {HTMLInputElement} */ (el("input", {
           attrs: {
@@ -324,13 +324,13 @@ export class DataGridComponent extends Component {
         });
         this.toolbar.append(input);
       }
-      this.toolbar.append(el("span", { class: "cc-grid-spacer" }));
-      this.toolbar.append(el("span", { class: "cc-grid-count" }));
+      this.toolbar.append(el("span", { class: "cv-grid-spacer" }));
+      this.toolbar.append(el("span", { class: "cv-grid-count" }));
       if (spec.columnMenu !== false) this.toolbar.append(this.buildColumnMenu());
       this.body.append(this.toolbar);
     }
 
-    this.scroller = el("div", { class: "cc-grid-scroll", attrs: { tabindex: "0", role: "grid" } });
+    this.scroller = el("div", { class: "cv-grid-scroll", attrs: { tabindex: "0", role: "grid" } });
     const h = spec.height;
     if (h !== undefined && h !== null) {
       this.scroller.style.height = typeof h === "number" ? `${h}px` : String(h);
@@ -338,10 +338,10 @@ export class DataGridComponent extends Component {
       const mh = spec.maxHeight ?? 480;
       this.scroller.style.maxHeight = typeof mh === "number" ? `${mh}px` : String(mh);
     }
-    this.table = /** @type {HTMLTableElement} */ (el("table", { class: "cc-grid" }));
-    if (spec.striped !== false) this.table.classList.add("cc-striped");
-    if (spec.bordered) this.table.classList.add("cc-bordered");
-    if (this.columns.some((c) => c.wrap)) this.table.classList.add("cc-grid-wrap");
+    this.table = /** @type {HTMLTableElement} */ (el("table", { class: "cv-grid" }));
+    if (spec.striped !== false) this.table.classList.add("cv-striped");
+    if (spec.bordered) this.table.classList.add("cv-bordered");
+    if (this.columns.some((c) => c.wrap)) this.table.classList.add("cv-grid-wrap");
     this.colgroup = el("colgroup");
     this.thead = /** @type {HTMLTableSectionElement} */ (el("thead"));
     this.tbody = /** @type {HTMLTableSectionElement} */ (el("tbody"));
@@ -349,7 +349,7 @@ export class DataGridComponent extends Component {
     this.table.append(this.colgroup, this.thead, this.tbody, this.tfoot);
     this.scroller.append(this.table);
     this.body.append(this.scroller);
-    this.pager = el("div", { class: "cc-grid-pager" });
+    this.pager = el("div", { class: "cv-grid-pager" });
     this.body.append(this.pager);
 
     this.scroller.addEventListener("scroll", () => this.scheduleWindow());
@@ -366,7 +366,7 @@ export class DataGridComponent extends Component {
   }
 
   buildColumnMenu() {
-    const wrap = el("div", { class: "cc-grid-menu" });
+    const wrap = el("div", { class: "cv-grid-menu" });
     const btn = el("button", {
       text: this.text(this.spec.columnMenuLabel) || "Kolonlar",
       attrs: { type: "button" },
@@ -382,7 +382,7 @@ export class DataGridComponent extends Component {
 
   /** @param {HTMLElement} wrap */
   openMenu(wrap) {
-    const panel = el("div", { class: "cc-grid-menu-panel" });
+    const panel = el("div", { class: "cv-grid-menu-panel" });
     for (const col of this.columns) {
       if (col.hideable === false) continue;
       const cb = /** @type {HTMLInputElement} */ (el("input", { attrs: { type: "checkbox" } }));
@@ -460,13 +460,13 @@ export class DataGridComponent extends Component {
    */
   applyPin(cell, col, pins) {
     if (pins.left.has(col.key)) {
-      cell.classList.add("cc-pin-left");
+      cell.classList.add("cv-pin-left");
       cell.style.left = `${pins.left.get(col.key)}px`;
-      if (pins.lastLeft === col.key) cell.classList.add("cc-pin-last");
+      if (pins.lastLeft === col.key) cell.classList.add("cv-pin-last");
     } else if (pins.right.has(col.key)) {
-      cell.classList.add("cc-pin-right");
+      cell.classList.add("cv-pin-right");
       cell.style.right = `${pins.right.get(col.key)}px`;
-      if (pins.firstRight === col.key) cell.classList.add("cc-pin-first");
+      if (pins.firstRight === col.key) cell.classList.add("cv-pin-first");
     }
   }
 
@@ -490,10 +490,10 @@ export class DataGridComponent extends Component {
     const metas = this.metaColumns();
     const cols = this.visibleColumns();
     const pins = this.pinOffsets();
-    const tr = el("tr", { class: "cc-grid-head" });
+    const tr = el("tr", { class: "cv-grid-head" });
     let metaX = 0;
     for (const m of metas) {
-      const th = el("th", { class: "cc-meta cc-pin-left", style: { left: `${metaX}px` } });
+      const th = el("th", { class: "cv-meta cv-pin-left", style: { left: `${metaX}px` } });
       metaX += m.width;
       if (m.kind === "checkbox") {
         const cb = /** @type {HTMLInputElement} */ (el("input", {
@@ -512,13 +512,13 @@ export class DataGridComponent extends Component {
     }
     cols.forEach((col) => {
       const th = el("th", {
-        class: `cc-align-${col.align}`,
+        class: `cv-align-${col.align}`,
         attrs: { "data-col": col.key, scope: "col" },
       });
       this.applyPin(th, col, pins);
-      const inner = el("div", { class: "cc-th-inner" });
+      const inner = el("div", { class: "cv-th-inner" });
       inner.append(
-        el("span", { class: "cc-th-label", text: col.header, attrs: { title: col.header } }),
+        el("span", { class: "cv-th-label", text: col.header, attrs: { title: col.header } }),
       );
       const idx = this.state.sort.findIndex((s) => s.field === col.field);
       if (idx >= 0) {
@@ -526,7 +526,7 @@ export class DataGridComponent extends Component {
         const ind = s.dir === "desc" ? "▼" : "▲";
         inner.append(
           el("span", {
-            class: "cc-sort-ind",
+            class: "cv-sort-ind",
             text: this.state.sort.length > 1 ? `${ind}${idx + 1}` : ind,
           }),
         );
@@ -534,9 +534,9 @@ export class DataGridComponent extends Component {
       }
       th.append(inner);
       if (col.sortable) {
-        th.classList.add("cc-sortable");
+        th.classList.add("cv-sortable");
         th.addEventListener("click", (e) => {
-          if (/** @type {HTMLElement} */ (e.target).classList.contains("cc-resize")) return;
+          if (/** @type {HTMLElement} */ (e.target).classList.contains("cv-resize")) return;
           this.sortBy(col.field, this.spec.multiSort !== false && e.shiftKey);
         });
       }
@@ -553,10 +553,10 @@ export class DataGridComponent extends Component {
    * @param {ReturnType<DataGridComponent["pinOffsets"]>} pins
    */
   renderFilterRow(metas, cols, pins) {
-    const tr = el("tr", { class: "cc-grid-filters" });
+    const tr = el("tr", { class: "cv-grid-filters" });
     let metaX = 0;
     for (const m of metas) {
-      tr.append(el("th", { class: "cc-meta cc-pin-left", style: { left: `${metaX}px` } }));
+      tr.append(el("th", { class: "cv-meta cv-pin-left", style: { left: `${metaX}px` } }));
       metaX += m.width;
     }
     for (const col of cols) {
@@ -592,13 +592,13 @@ export class DataGridComponent extends Component {
 
   /** @param {Column} col */
   resizeHandle(col) {
-    const handle = el("div", { class: "cc-resize", attrs: { "aria-hidden": "true" } });
+    const handle = el("div", { class: "cv-resize", attrs: { "aria-hidden": "true" } });
     handle.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       e.stopPropagation();
       const startX = e.clientX;
       const startW = this.widthOf(col);
-      handle.classList.add("cc-active");
+      handle.classList.add("cv-active");
       handle.setPointerCapture(e.pointerId);
       /** @param {PointerEvent} ev */
       const move = (ev) => {
@@ -609,7 +609,7 @@ export class DataGridComponent extends Component {
         this.setColumnWidth(col, w);
       };
       const up = () => {
-        handle.classList.remove("cc-active");
+        handle.classList.remove("cv-active");
         handle.removeEventListener("pointermove", move);
         handle.removeEventListener("pointerup", up);
         this.ctx.events.emit("columnResize", {
@@ -690,10 +690,10 @@ export class DataGridComponent extends Component {
     clear(this.tbody);
     const span = this.metaColumns().length + this.visibleColumns().length;
     if (!count) {
-      const tr = el("tr", { class: "cc-empty-row" });
+      const tr = el("tr", { class: "cv-empty-row" });
       tr.append(
         el("td", {
-          class: "cc-empty-cell",
+          class: "cv-empty-cell",
           attrs: { colspan: String(span) },
           text: this.text(this.spec.emptyText) || "Gösterilecek veri yok",
         }),
@@ -719,7 +719,7 @@ export class DataGridComponent extends Component {
    * @param {number} span
    */
   spacer(height, span) {
-    const tr = el("tr", { class: "cc-spacer", attrs: { "aria-hidden": "true" } });
+    const tr = el("tr", { class: "cv-spacer", attrs: { "aria-hidden": "true" } });
     tr.append(el("td", { attrs: { colspan: String(span) }, style: { height: `${height}px` } }));
     return tr;
   }
@@ -735,7 +735,7 @@ export class DataGridComponent extends Component {
   renderRow(d, index, cols, metas, pins, span) {
     const tr = el("tr", { attrs: { "data-index": String(index) } });
     if (d.kind === "group" && d.node) {
-      tr.className = "cc-group";
+      tr.className = "cv-group";
       const node = d.node;
       const collapsed = this.state.allCollapsed
         ? !this.state.collapsed.has(node.path)
@@ -744,14 +744,14 @@ export class DataGridComponent extends Component {
         attrs: { colspan: String(span) },
         style: { "padding-left": `${10 + node.level * 18}px` },
       });
-      td.append(el("span", { class: "cc-caret", text: collapsed ? "▸" : "▾" }));
+      td.append(el("span", { class: "cv-caret", text: collapsed ? "▸" : "▾" }));
       const groupSpec = this.groupSpecs()[node.level];
       const label = groupSpec?.label ? `${groupSpec.label}: ` : "";
       td.append(document.createTextNode(`${label}${node.keyText || "(boş)"}`));
       if (this.spec.groupCount !== false) {
         td.append(
           el("span", {
-            class: "cc-group-count",
+            class: "cv-group-count",
             text: `(${formatValue(node.rows.length, "integer", { locale: this.locale })})`,
           }),
         );
@@ -760,11 +760,11 @@ export class DataGridComponent extends Component {
       return tr;
     }
     if (d.kind === "subtotal" && d.node) {
-      tr.className = "cc-subtotal";
+      tr.className = "cv-subtotal";
       const node = d.node;
       let metaX = 0;
       for (const m of metas) {
-        tr.append(el("td", { class: "cc-meta cc-pin-left", style: { left: `${metaX}px` } }));
+        tr.append(el("td", { class: "cv-meta cv-pin-left", style: { left: `${metaX}px` } }));
         metaX += m.width;
       }
       const aggregates = /** @type {any[]} */ (effectiveSpec(
@@ -774,7 +774,7 @@ export class DataGridComponent extends Component {
       ).aggregates ?? []);
       cols.forEach((col, i) => {
         const value = footerValue(col, node.aggregates, aggregates);
-        const td = el("td", { class: `cc-align-${col.align}` });
+        const td = el("td", { class: `cv-align-${col.align}` });
         this.applyPin(td, col, pins);
         if (value !== undefined) td.textContent = formatFooter(col, value, this.locale);
         else if (i === 0) {
@@ -788,15 +788,15 @@ export class DataGridComponent extends Component {
       return tr;
     }
     if (d.kind === "detail" && d.row) {
-      tr.className = "cc-detail";
+      tr.className = "cv-detail";
       const td = el("td", { attrs: { colspan: String(span) } });
       td.append(this.detailHost(d.row));
       tr.append(td);
       return tr;
     }
     const row = /** @type {Record<string, unknown>} */ (d.row);
-    tr.className = "cc-grid-row";
-    if (this.state.selected.has(row)) tr.classList.add("cc-selected");
+    tr.className = "cv-grid-row";
+    if (this.state.selected.has(row)) tr.classList.add("cv-selected");
     tr.setAttribute("aria-selected", String(this.state.selected.has(row)));
     const scope = rowScope(row, this.scope());
     if (this.spec.rowClass) {
@@ -814,7 +814,7 @@ export class DataGridComponent extends Component {
     }
     let metaX = 0;
     for (const m of metas) {
-      const td = el("td", { class: "cc-meta cc-pin-left", style: { left: `${metaX}px` } });
+      const td = el("td", { class: "cv-meta cv-pin-left", style: { left: `${metaX}px` } });
       metaX += m.width;
       if (m.kind === "checkbox") {
         const cb = /** @type {HTMLInputElement} */ (el("input", {
@@ -829,7 +829,7 @@ export class DataGridComponent extends Component {
       } else if (m.kind === "expander") {
         const open = this.state.expanded.has(row);
         const b = el("button", {
-          class: "cc-expander",
+          class: "cv-expander",
           text: open ? "▾" : "▸",
           attrs: { type: "button", "aria-expanded": String(open), "aria-label": "Detay" },
         });
@@ -846,13 +846,13 @@ export class DataGridComponent extends Component {
     cols.forEach((col, c) => {
       const cell = formatCell(col, row, { locale: this.locale, scope: this.scope() });
       const td = el("td", {
-        class: `cc-cell cc-align-${col.align}`,
+        class: `cv-cell cv-align-${col.align}`,
         attrs: { "data-col": String(c) },
       });
-      if (col.type === "debit" || col.type === "credit") td.classList.add(`cc-${col.type}`);
+      if (col.type === "debit" || col.type === "credit") td.classList.add(`cv-${col.type}`);
       if (cell.classes.length) td.classList.add(...cell.classes);
-      if (col.wrap) td.classList.add("cc-wrap");
-      if (col.editable) td.classList.add("cc-editable");
+      if (col.wrap) td.classList.add("cv-wrap");
+      if (col.editable) td.classList.add("cv-editable");
       for (const [k, v] of Object.entries(cell.style)) td.style.setProperty(k, v);
       this.applyPin(td, col, pins);
       if (d.level > 0 && c === 0) td.style.paddingLeft = `${10 + d.level * 18}px`;
@@ -896,14 +896,14 @@ export class DataGridComponent extends Component {
     const values = cols.map((c) => footerValue(c, totals, aggregates));
     if (!values.some((v) => v !== undefined)) return;
     const pins = this.pinOffsets();
-    const tr = el("tr", { class: "cc-totals" });
+    const tr = el("tr", { class: "cv-totals" });
     let metaX = 0;
     for (const m of this.metaColumns()) {
-      tr.append(el("td", { class: "cc-meta cc-pin-left", style: { left: `${metaX}px` } }));
+      tr.append(el("td", { class: "cv-meta cv-pin-left", style: { left: `${metaX}px` } }));
       metaX += m.width;
     }
     cols.forEach((col, i) => {
-      const td = el("td", { class: `cc-align-${col.align}` });
+      const td = el("td", { class: `cv-align-${col.align}` });
       this.applyPin(td, col, pins);
       if (values[i] !== undefined) td.textContent = formatFooter(col, values[i], this.locale);
       else if (i === 0) td.textContent = this.text(this.spec.totalsLabel) || "Genel toplam";
@@ -913,7 +913,7 @@ export class DataGridComponent extends Component {
   }
 
   renderToolbarCount() {
-    const count = this.toolbar?.querySelector(".cc-grid-count");
+    const count = this.toolbar?.querySelector(".cv-grid-count");
     if (!count) return;
     const total = this.isServerSide() && typeof this.meta.total === "number"
       ? this.meta.total
@@ -936,7 +936,7 @@ export class DataGridComponent extends Component {
     const first = p.total ? (p.page - 1) * p.pageSize + 1 : 0;
     const last = Math.min(p.total, p.page * p.pageSize);
     this.pager.append(el("span", { text: `${fmt(first)}–${fmt(last)} / ${fmt(p.total)}` }));
-    this.pager.append(el("span", { class: "cc-grid-spacer" }));
+    this.pager.append(el("span", { class: "cv-grid-spacer" }));
     const sizes = /** @type {number[]} */ (this.spec.pageSizes ??
       (typeof this.spec.pagination === "object" && this.spec.pagination && /** @type {any} */
         (this.spec.pagination).pageSizes) ??
@@ -992,7 +992,7 @@ export class DataGridComponent extends Component {
   /** @param {Event} e */
   onBodyClick(e) {
     const target = /** @type {HTMLElement} */ (e.target);
-    if (target.closest("input,button,select,a,.cc-detail")) return;
+    if (target.closest("input,button,select,a,.cv-detail")) return;
     const tr = /** @type {HTMLElement|null} */ (target.closest("tr"));
     if (!tr || !tr.dataset.index) return;
     const index = Number(tr.dataset.index);
@@ -1096,19 +1096,19 @@ export class DataGridComponent extends Component {
 
   afterSelectionChange() {
     if (this.tbody) {
-      for (const tr of this.tbody.querySelectorAll("tr.cc-grid-row")) {
+      for (const tr of this.tbody.querySelectorAll("tr.cv-grid-row")) {
         const d = this.display[Number(/** @type {HTMLElement} */ (tr).dataset.index)];
         const on = Boolean(d?.row && this.state.selected.has(d.row));
-        tr.classList.toggle("cc-selected", on);
+        tr.classList.toggle("cv-selected", on);
         tr.setAttribute("aria-selected", String(on));
         const cb = /** @type {HTMLInputElement|null} */ (tr.querySelector(
-          "td.cc-meta input[type=checkbox]",
+          "td.cv-meta input[type=checkbox]",
         ));
         if (cb) cb.checked = on;
       }
     }
     const head = /** @type {HTMLInputElement|null} */ (this.thead?.querySelector(
-      "th.cc-meta input[type=checkbox]",
+      "th.cv-meta input[type=checkbox]",
     ));
     if (head) {
       const all = this.result?.allRows ?? [];
@@ -1175,7 +1175,7 @@ export class DataGridComponent extends Component {
   detailHost(row) {
     let host = this.detailHosts.get(row);
     if (host) return host;
-    host = el("div", { class: "cc-detail-host" });
+    host = el("div", { class: "cv-detail-host" });
     this.detailHosts.set(row, host);
     const childSpec = interpolateDeep(
       /** @type {Record<string, unknown>} */ (this.spec.detail),
@@ -1211,11 +1211,11 @@ export class DataGridComponent extends Component {
 
   paintFocus() {
     if (!this.tbody) return;
-    for (const td of this.tbody.querySelectorAll("td.cc-focus")) td.classList.remove("cc-focus");
+    for (const td of this.tbody.querySelectorAll("td.cv-focus")) td.classList.remove("cv-focus");
     const f = this.focus;
     if (!f) return;
     const td = this.tbody.querySelector(`tr[data-index="${f.r}"] td[data-col="${f.c}"]`);
-    td?.classList.add("cc-focus");
+    td?.classList.add("cv-focus");
   }
 
   /** Scrolls so display row `r` is inside the viewport. */
@@ -1387,7 +1387,7 @@ export class DataGridComponent extends Component {
       input = inp;
     }
     clear(td);
-    td.classList.add("cc-editing");
+    td.classList.add("cv-editing");
     td.append(input);
     this.editing = { td, input, col, row, r, c };
     input.addEventListener("keydown", (ev) => {
@@ -1424,7 +1424,7 @@ export class DataGridComponent extends Component {
     const raw = ed.input instanceof HTMLSelectElement ? ed.input.value : ed.input.value;
     const parsed = parseEdit(ed.col, raw);
     if (!parsed.ok) {
-      ed.input.classList.add("cc-invalid");
+      ed.input.classList.add("cv-invalid");
       ed.input.title = parsed.message ?? "Geçersiz değer";
       this.ctx.events.emit("editInvalid", {
         id: this.spec.id,
@@ -1441,7 +1441,7 @@ export class DataGridComponent extends Component {
         value: parsed.value,
       });
       if (!ok) {
-        ed.input.classList.add("cc-invalid");
+        ed.input.classList.add("cv-invalid");
         ed.input.title = "Doğrulama başarısız";
         this.ctx.events.emit("editInvalid", {
           id: this.spec.id,
@@ -1464,7 +1464,7 @@ export class DataGridComponent extends Component {
     this.editing = null;
     const cell = formatCell(ed.col, ed.row, { locale: this.locale, scope: this.scope() });
     clear(ed.td);
-    ed.td.classList.remove("cc-editing");
+    ed.td.classList.remove("cv-editing");
     ed.td.textContent = cell.text;
   }
 
@@ -1722,7 +1722,7 @@ export class DataGridComponent extends Component {
         return new Blob([text], { type: "text/csv;charset=utf-8" });
       }
       default:
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.EXPORT_FAILED,
           `Unsupported table export format "${format}"`,
         );
@@ -1747,7 +1747,7 @@ export class DataGridComponent extends Component {
 export function setPath(row, path, value) {
   const parts = splitPath(path);
   if (!parts.length || parts.some((p) => !isSafeKey(String(p)))) {
-    throw new CodlookChartError(ErrorCodes.UNSAFE_KEY, `Unsafe path "${path}"`);
+    throw new CodlookVizError(ErrorCodes.UNSAFE_KEY, `Unsafe path "${path}"`);
   }
   /** @type {any} */
   let obj = row;

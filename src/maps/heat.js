@@ -124,7 +124,7 @@ export function createHeatLayer(L) {
     _initCanvas() {
       const canvas = this._canvas = L.DomUtil.create(
         "canvas",
-        "cc-heat-layer leaflet-layer leaflet-zoom-animated",
+        "cv-heat-layer leaflet-layer leaflet-zoom-animated",
       );
       canvas.style.position = "absolute";
       canvas.style.pointerEvents = "none";

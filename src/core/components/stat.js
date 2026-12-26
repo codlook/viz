@@ -9,14 +9,14 @@ import { formatValue, signClass } from "../format.js";
 import { getPath } from "../safe.js";
 
 const CSS = `
-.cc-stat .cc-body{display:flex;flex-direction:column;gap:4px}
-.cc-stat .cc-stat-value{font-size:1.9em;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.cc-stat .cc-stat-label{color:var(--cc-color-muted);font-size:.9em}
-.cc-stat .cc-stat-delta{font-size:.9em;font-variant-numeric:tabular-nums}
-.cc-stat .cc-stat-delta::before{content:"";display:inline-block;width:0;height:0;margin-right:4px;border-left:4px solid transparent;border-right:4px solid transparent;vertical-align:middle}
-.cc-stat .cc-stat-delta.cc-positive::before{border-bottom:6px solid currentColor}
-.cc-stat .cc-stat-delta.cc-negative::before{border-top:6px solid currentColor}
-.cc-stat .cc-stat-delta.cc-zero::before{display:none}
+.cv-stat .cv-body{display:flex;flex-direction:column;gap:4px}
+.cv-stat .cv-stat-value{font-size:1.9em;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cv-stat .cv-stat-label{color:var(--cv-color-muted);font-size:.9em}
+.cv-stat .cv-stat-delta{font-size:.9em;font-variant-numeric:tabular-nums}
+.cv-stat .cv-stat-delta::before{content:"";display:inline-block;width:0;height:0;margin-right:4px;border-left:4px solid transparent;border-right:4px solid transparent;vertical-align:middle}
+.cv-stat .cv-stat-delta.cv-positive::before{border-bottom:6px solid currentColor}
+.cv-stat .cv-stat-delta.cv-negative::before{border-top:6px solid currentColor}
+.cv-stat .cv-stat-delta.cv-zero::before{display:none}
 `;
 
 export const schema = {
@@ -62,8 +62,8 @@ export class StatComponent extends Component {
 
   /** @param {HTMLElement} target */
   mount(target) {
-    ensureStyles("cc-stat", CSS);
-    if (this.spec.card !== false) target.classList.add("cc-card");
+    ensureStyles("cv-stat", CSS);
+    if (this.spec.card !== false) target.classList.add("cv-card");
     super.mount(target);
   }
 
@@ -87,7 +87,7 @@ export class StatComponent extends Component {
   exportModel() {
     if (!this.result) return null;
     const value = this.resolveValue(/** @type {any} */ (this.spec), this.result);
-    const delta = this.body?.querySelector(".cc-stat-delta")?.textContent ?? undefined;
+    const delta = this.body?.querySelector(".cv-stat-delta")?.textContent ?? undefined;
     return {
       kind: "stat",
       title: this.text(this.spec.title) || undefined,
@@ -104,14 +104,14 @@ export class StatComponent extends Component {
     const value = this.resolveValue(/** @type {any} */ (this.spec), result);
     const format = /** @type {any} */ (this.spec.format);
     const valueEl = el("div", {
-      class: "cc-stat-value",
+      class: "cv-stat-value",
       text: formatValue(value, format, { locale: this.ctx.locale }),
     });
     const sign = this.spec.colorBySign ? signClass(value) : "";
     if (sign) valueEl.classList.add(sign);
     this.body.append(valueEl);
     const label = this.text(this.spec.label);
-    if (label) this.body.append(el("div", { class: "cc-stat-label", text: label }));
+    if (label) this.body.append(el("div", { class: "cv-stat-label", text: label }));
 
     const compare = /** @type {any} */ (this.spec.compare);
     if (compare) {
@@ -136,11 +136,11 @@ export class StatComponent extends Component {
             });
         }
         const sign = delta === null ? "" : signClass(compare.invert ? -delta : delta);
-        const deltaEl = el("div", { class: `cc-stat-delta ${sign}`.trim(), text });
+        const deltaEl = el("div", { class: `cv-stat-delta ${sign}`.trim(), text });
         if (compare.label) {
           deltaEl.append(
             " ",
-            el("span", { class: "cc-stat-label", text: this.text(compare.label) }),
+            el("span", { class: "cv-stat-label", text: this.text(compare.label) }),
           );
         }
         this.body.append(deltaEl);

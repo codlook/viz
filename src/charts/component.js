@@ -4,7 +4,7 @@
 import { Component } from "../core/component.js";
 import { filter } from "../core/data/filter.js";
 import { clear, el, ensureStyles } from "../core/dom.js";
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { safeGet } from "../core/safe.js";
 import { buildOption } from "./option-builder.js";
 import { applyPreset } from "./presets.js";
@@ -13,11 +13,11 @@ import { toEChartsTheme } from "./theme.js";
 /** @typedef {import("../core/data/pipeline.js").PipelineResult} PipelineResult */
 
 const CSS = `
-.cc-chart .cc-chart-canvas{width:100%;min-height:120px}
-.cc-chart .cc-breadcrumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.85em;color:var(--cc-color-muted);margin-bottom:4px}
-.cc-chart .cc-breadcrumb button{background:none;border:0;padding:2px 4px;color:var(--cc-color-primary);cursor:pointer;font:inherit;border-radius:var(--cc-radius-sm)}
-.cc-chart .cc-breadcrumb button:hover{background:var(--cc-color-surface)}
-.cc-chart .cc-breadcrumb span.cc-sep{opacity:.6}
+.cv-chart .cv-chart-canvas{width:100%;min-height:120px}
+.cv-chart .cv-breadcrumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.85em;color:var(--cv-color-muted);margin-bottom:4px}
+.cv-chart .cv-breadcrumb button{background:none;border:0;padding:2px 4px;color:var(--cv-color-primary);cursor:pointer;font:inherit;border-radius:var(--cv-radius-sm)}
+.cv-chart .cv-breadcrumb button:hover{background:var(--cv-color-surface)}
+.cv-chart .cv-breadcrumb span.cv-sep{opacity:.6}
 `;
 
 /** @type {any} */
@@ -34,7 +34,7 @@ export function useECharts(lib) {
 
 export function getECharts() {
   if (!echartsLib) {
-    throw new CodlookChartError(ErrorCodes.COMPONENT_FAILED, "ECharts is not loaded");
+    throw new CodlookVizError(ErrorCodes.COMPONENT_FAILED, "ECharts is not loaded");
   }
   return echartsLib;
 }
@@ -62,14 +62,14 @@ export class ChartComponent extends Component {
 
   /** @param {HTMLElement} target */
   mount(target) {
-    ensureStyles("cc-chart", CSS);
+    ensureStyles("cv-chart", CSS);
     super.mount(target);
   }
 
-  /** The theme name registered with ECharts for the current Codlook Chart theme. */
+  /** The theme name registered with ECharts for the current Codlook VIZ theme. */
   themeName() {
     const echarts = getECharts();
-    const name = `cc-${this.ctx.theme.name ?? "custom"}`;
+    const name = `cv-${this.ctx.theme.name ?? "custom"}`;
     if (!registeredThemes.has(name)) {
       echarts.registerTheme(name, toEChartsTheme(this.ctx.theme));
       registeredThemes.add(name);
@@ -80,10 +80,10 @@ export class ChartComponent extends Component {
   ensureChart() {
     if (this.chart || !this.body) return;
     const height = this.spec.height ?? 320;
-    this.breadcrumb = el("div", { class: "cc-breadcrumb" });
+    this.breadcrumb = el("div", { class: "cv-breadcrumb" });
     this.breadcrumb.hidden = true;
     this.canvas = el("div", {
-      class: "cc-chart-canvas",
+      class: "cv-chart-canvas",
       style: { height: typeof height === "number" ? `${height}px` : String(height) },
     });
     this.body.append(this.breadcrumb, this.canvas);
@@ -139,7 +139,7 @@ export class ChartComponent extends Component {
       this.chart.clear();
       this.canvas?.replaceChildren(
         el("div", {
-          class: "cc-empty",
+          class: "cv-empty",
           text: this.text(this.spec.emptyText) || "Gösterilecek veri yok",
         }),
       );
@@ -167,7 +167,7 @@ export class ChartComponent extends Component {
     root.addEventListener("click", () => this.drillTo(0));
     this.breadcrumb.append(root);
     this.drillStack.forEach((level, i) => {
-      this.breadcrumb?.append(el("span", { class: "cc-sep", text: "›" }));
+      this.breadcrumb?.append(el("span", { class: "cv-sep", text: "›" }));
       const b = el("button", { text: level.label, attrs: { type: "button" } });
       b.addEventListener("click", () => this.drillTo(i + 1));
       this.breadcrumb?.append(b);
@@ -266,7 +266,7 @@ export class ChartComponent extends Component {
     }
     if (format === "png" || format === "jpeg") {
       if (!this.chart) {
-        throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, "Chart is not mounted");
+        throw new CodlookVizError(ErrorCodes.EXPORT_FAILED, "Chart is not mounted");
       }
       const url = this.chart.getDataURL({
         type: format,
@@ -276,7 +276,7 @@ export class ChartComponent extends Component {
       const res = await fetch(url);
       return res.blob();
     }
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.EXPORT_FAILED,
       `Unsupported chart export format "${format}"`,
     );

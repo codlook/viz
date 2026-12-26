@@ -1,7 +1,7 @@
 // ECharts geo adapter: tile-less choropleth/scatter rendering. Useful for offline PDF reports
 // and dashboards without a tile provider. Supports choropleth, points and paths layers.
 
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { loadVendor } from "../core/vendor.js";
 
 /** @typedef {import("./model.js").MapModel} MapModel */
@@ -32,7 +32,7 @@ function registerGeo(geo, nameProperty) {
   }`;
   let name = registered.get(key);
   if (name) return name;
-  name = `cc-geo-${registered.size + 1}`;
+  name = `cv-geo-${registered.size + 1}`;
   const copy = {
     type: "FeatureCollection",
     features: geo.features.map((f) => ({
@@ -63,14 +63,14 @@ export class EChartsGeoAdapter {
    */
   render(container, model, opts) {
     if (!echartsLib) {
-      throw new CodlookChartError(ErrorCodes.COMPONENT_FAILED, "ECharts is not loaded");
+      throw new CodlookVizError(ErrorCodes.COMPONENT_FAILED, "ECharts is not loaded");
     }
     this.destroy();
     this.container = container;
     const choropleth = model.layers.find((l) => l.kind === "choropleth" && l.geo);
     const geoLayer = choropleth ?? model.layers.find((l) => l.kind === "geojson" && l.geo);
     if (!geoLayer?.geo) {
-      throw new CodlookChartError(
+      throw new CodlookVizError(
         ErrorCodes.SCHEMA_INVALID,
         'provider "echarts" needs a choropleth or geojson layer for the base map',
       );
@@ -171,7 +171,7 @@ export class EChartsGeoAdapter {
           })),
         });
       } else {
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.SCHEMA_INVALID,
           `provider "echarts" does not support "${layer.spec.type}" layers (use provider "leaflet")`,
         );
@@ -234,7 +234,7 @@ export class EChartsGeoAdapter {
    * @param {boolean} _visible
    */
   setLayerVisible(_id, _visible) {
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.COMPONENT_FAILED,
       'Layer toggling needs a re-render with provider "echarts"',
     );
@@ -250,7 +250,7 @@ export class EChartsGeoAdapter {
 
   /** @returns {Promise<{ dataUrl: string, width: number, height: number }>} */
   exportImage() {
-    if (!this.chart) throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, "Map is not rendered");
+    if (!this.chart) throw new CodlookVizError(ErrorCodes.EXPORT_FAILED, "Map is not rendered");
     return Promise.resolve({
       dataUrl: this.chart.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#fff" }),
       width: this.chart.getWidth(),

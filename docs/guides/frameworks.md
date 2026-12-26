@@ -1,6 +1,6 @@
 # Framework Entegrasyonu
 
-Codlook Chart saf ES modülüdür: `render(el, spec, options)` bir DOM elemanına çizer ve bir `Handle`
+Codlook VIZ saf ES modülüdür: `render(el, spec, options)` bir DOM elemanına çizer ve bir `Handle`
 döndürür. Hiçbir framework'e bağımlı değildir; React, Vue, Svelte, Angular veya düz JavaScript ile
 aynı üç adım geçerlidir:
 
@@ -18,9 +18,9 @@ aynı üç adım geçerlidir:
 
 ```jsx
 import { useEffect, useRef } from "react";
-import { render } from "codlook-chart"; // veya "./codlook-chart/src/index.js"
+import { render } from "codlook-viz"; // veya "./codlook-viz/src/index.js"
 
-export function Codlook Chart({ spec, options, onReady }) {
+export function Codlook VIZ({ spec, options, onReady }) {
   const host = useRef(null);
   const handle = useRef(null);
 
@@ -46,10 +46,10 @@ export function Codlook Chart({ spec, options, onReady }) {
 ```
 
 Kullanım:
-`<Codlook Chart spec={{ type: "chart", chart: "line", data, xField: "ay", yField: "satis" }} />`. `spec`
-nesnesini `useMemo` ile sabitleyin; her render'da yeni nesne üretmek gereksiz `update` çağrısına yol
-açar (zararsız ama boşa iş). Olaylar için `onReady` içinde `handle.on("select", fn)` bağlayın;
-`destroy()` abonelikleri de kaldırır.
+`<Codlook VIZ spec={{ type: "chart", chart: "line", data, xField: "ay", yField: "satis" }} />`.
+`spec` nesnesini `useMemo` ile sabitleyin; her render'da yeni nesne üretmek gereksiz `update`
+çağrısına yol açar (zararsız ama boşa iş). Olaylar için `onReady` içinde `handle.on("select", fn)`
+bağlayın; `destroy()` abonelikleri de kaldırır.
 
 React 18 Strict Mode geliştirme sırasında efekti iki kez çalıştırır: yukarıdaki temizlik fonksiyonu
 bunu doğru şekilde karşılar (ilk handle yok edilir, ikincisi kalır).
@@ -59,7 +59,7 @@ bunu doğru şekilde karşılar (ilk handle yok edilir, ikincisi kalır).
 ```vue
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { render } from "codlook-chart";
+import { render } from "codlook-viz";
 
 const props = defineProps({ spec: { type: Object, required: true }, options: Object });
 const host = ref(null);
@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="host" class="codlook-chart-host"></div>
+  <div ref="host" class="codlook-viz-host"></div>
 </template>
 ```
 
@@ -87,7 +87,7 @@ tutup `handle.setData(rows)` çağırın.
 
 ```svelte
 <script>
-  import { render } from "codlook-chart";
+  import { render } from "codlook-viz";
   let { spec, options } = $props();
   let host;
 
@@ -116,15 +116,15 @@ import {
   OnDestroy,
   ViewChild,
 } from "@angular/core";
-import { render } from "codlook-chart";
-import type { Handle } from "codlook-chart";
+import { render } from "codlook-viz";
+import type { Handle } from "codlook-viz";
 
 @Component({
-  selector: "app-codlook-chart",
+  selector: "app-codlook-viz",
   standalone: true,
-  template: `<div #host class="codlook-chart-host"></div>`,
+  template: `<div #host class="codlook-viz-host"></div>`,
 })
-export class CodlookChartComponent implements AfterViewInit, OnChanges, OnDestroy {
+export class CodlookVizComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({ required: true })
   spec!: Record<string, unknown>;
   @ViewChild("host", { static: true })
@@ -143,7 +143,7 @@ export class CodlookChartComponent implements AfterViewInit, OnChanges, OnDestro
 }
 ```
 
-Angular'ın değişiklik algılaması Codlook Chart'ın DOM'una dokunmaz; ağır veri akışlarında `render()`
+Angular'ın değişiklik algılaması Codlook VIZ'in DOM'una dokunmaz; ağır veri akışlarında `render()`
 çağrısını `NgZone.runOutsideAngular` içinde yapmak gereksiz tetiklenmeleri önler.
 
 ## Düz JavaScript ve Web Components
@@ -151,7 +151,7 @@ Angular'ın değişiklik algılaması Codlook Chart'ın DOM'una dokunmaz; ağır
 Framework yoksa doğrudan çağırın:
 
 ```js
-import { render } from "./codlook-chart/src/index.js";
+import { render } from "./codlook-viz/src/index.js";
 const handle = render("#app", spec);
 await handle.ready;
 ```
@@ -159,9 +159,9 @@ await handle.ready;
 Yeniden kullanılabilir bir özel eleman istiyorsanız:
 
 ```js
-import { render } from "./codlook-chart/src/index.js";
+import { render } from "./codlook-viz/src/index.js";
 
-class CodlookChartElement extends HTMLElement {
+class CodlookVizElement extends HTMLElement {
   static observedAttributes = ["spec"];
   #handle = null;
   connectedCallback() {
@@ -181,7 +181,7 @@ class CodlookChartElement extends HTMLElement {
     this.#handle = render(this, this.#spec());
   }
 }
-customElements.define("look-chart", CodlookChartElement);
+customElements.define("look-chart", CodlookVizElement);
 ```
 
 ```html
@@ -198,10 +198,10 @@ Not: `spec` özniteliğinde kimlik bilgisi taşımayın; kimlik doğrulama sağl
   içindeki dinamik içe aktarımları ayrı parçalara böler; bu normaldir.
 - `vendor/` dosyaları `new URL("../../vendor/", import.meta.url)` ile bulunur. Bundler bu dizini
   kopyalamazsa `setVendorBase("/vendor/")` ile yolu söyleyin ve dizini statik varlık olarak
-  yayınlayın (Vite: `public/vendor/`, kaynak `node_modules/codlook-chart/vendor/`).
-- Kolay yol: `vendor/` dizinini kopyalamak yerine `dist/codlook-chart/esm/index.js`'i doğrudan statik
+  yayınlayın (Vite: `public/vendor/`, kaynak `node_modules/codlook-viz/vendor/`).
+- Kolay yol: `vendor/` dizinini kopyalamak yerine `dist/codlook-viz/esm/index.js`'i doğrudan statik
   dosya olarak sunun; `dist/vendor/` yanında gelir ve göreli yol değişmez.
-- TypeScript: `import type { ChartSpec, PivotSpec, CodlookChartSpec } from "codlook-chart"` (bkz.
+- TypeScript: `import type { ChartSpec, PivotSpec, CodlookVizSpec } from "codlook-viz"` (bkz.
   [Kurulum](installation.md)).
 
 ## Next.js, Nuxt, SvelteKit (SSR)
@@ -212,10 +212,10 @@ Bileşen DOM ister; sunucuda `render()` çağrılmaz. Yalnızca istemcide yükle
 // Next.js (App Router)
 "use client";
 import dynamic from "next/dynamic";
-const Codlook Chart = dynamic(() => import("./Codlook Chart"), { ssr: false });
+const Codlook VIZ = dynamic(() => import("./Codlook VIZ"), { ssr: false });
 ```
 
-Nuxt'ta `<ClientOnly>`, SvelteKit'te `onMount` içinde `await import("codlook-chart")` aynı işi görür.
+Nuxt'ta `<ClientOnly>`, SvelteKit'te `onMount` içinde `await import("codlook-viz")` aynı işi görür.
 Sunucu tarafı HTML/PDF üretimi bilinçli olarak kapsam dışıdır; rapor çıktıları tarayıcıda
 `handle.export("pdf" | "xlsx" | "html" | "csv")` ile alınır.
 

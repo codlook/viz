@@ -93,7 +93,7 @@ Durum göstergeleri: `[ ]` planlandı, `[~]` devam ediyor, `[x]` tamamlandı ve 
 
 ## PHASE 10 – Documentation `[x]`
 
-- [x] Codlook Chart bileşenleriyle inşa edilen statik geliştirici portalı (markdown AST, arama, TOC,
+- [x] Codlook VIZ bileşenleriyle inşa edilen statik geliştirici portalı (markdown AST, arama, TOC,
       açık/koyu, duyarlı)
 - [x] Canlı playground (JSON ⇄ Designer, ön ayarlar, paylaşım bağlantısı) ve sayfa içi canlı JSON
       örnekleri
@@ -145,12 +145,12 @@ Durum göstergeleri: `[ ]` planlandı, `[~]` devam ediyor, `[x]` tamamlandı ve 
 
 ## 0.3.0 – Rakip boşlukları (bkz. [reports/COMPARISON.md](reports/COMPARISON.md))
 
-- [ ] Banded rapor tasarımcısı (grup başlığı/detay/altlık, alan sürükleme, mutlak konum)
-- [ ] Alt rapor (`subreport`) ve rapor parametre paneli
-- [ ] Barkod/QR bileşeni
-- [ ] DOCX ve görüntü dışa aktarma
+- [x] Banded rapor tasarımcısı (grup başlığı/detay/altlık, alan sürükleme, mutlak konum)
+- [x] Alt rapor (`subreport`) ve rapor parametre paneli
+- [x] Barkod/QR bileşeni
+- [x] DOCX ve görüntü dışa aktarma
 - [ ] Kolon grupları ve ağaç grid
 - [ ] İngilizce arayüz metinleri (`strings` sözlüğü), RTL, WCAG denetimi
-- [ ] CSV/XLSX dosya veri kaynağı
+- [x] CSV/XLSX dosya veri kaynağı ve OData v4
 - [ ] Referans SQL proxy (ayrı küçük servis: SQL → JSON, parametre bağlama, sayfalama)
 - [ ] Starter projeler (React, Vue) ve npm yayını

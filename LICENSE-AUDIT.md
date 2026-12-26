@@ -5,9 +5,9 @@ Tarih: 2026-12-25 (0.1.0 sürümü için güncellendi) Yöntem: Her paketin `pac
 kopyalarının SHA-256 özetleri `vendor/MANIFEST.lock.json` dosyasında tutulur;
 `deno task vendor:verify` ile yeniden doğrulanır.
 
-## 1. Codlook Chart Lisansı
+## 1. Codlook VIZ Lisansı
 
-Codlook Chart **MIT** lisansıyla yayınlanır. Ticari projelerde kullanım, değiştirme ve dağıtım
+Codlook VIZ **MIT** lisansıyla yayınlanır. Ticari projelerde kullanım, değiştirme ve dağıtım
 serbesttir; tek yükümlülük lisans metninin korunmasıdır.
 
 ## 2. Çalışma Zamanı Bağımlılıkları (vendor/)
@@ -22,6 +22,10 @@ serbesttir; tek yükümlülük lisans metninin korunmasıdır.
 | decimal.js                   | 10.6.0         | MIT          | Serbest             | Lisans metni korunur                                                                           | `decimal.mjs`, `LICENCE.md`                                                   |
 | exceljs                      | 4.4.0          | MIT          | Serbest             | Lisans metni korunur                                                                           | `dist/exceljs.min.js`, `LICENSE`                                              |
 | pdfmake                      | 0.3.16         | MIT          | Serbest             | Lisans metni korunur. `vfs_fonts.js` içindeki Roboto yazı tipi Apache-2.0'dır.                 | `build/pdfmake.min.js`, `build/vfs_fonts.js`, `LICENSE`                       |
+| docx                         | 9.21.0         | MIT          | Serbest             | Lisans metni korunur                                                                           | `dist/index.iife.js`, `LICENSE`                                               |
+| jsbarcode                    | 3.12.3         | MIT          | Serbest             | Lisans metni korunur                                                                           | `dist/JsBarcode.all.min.js`, `MIT-LICENSE.txt`                                |
+| qrcode-svg                   | 1.1.0          | MIT          | Serbest             | Lisans metni korunur. npm `qrcode` paketi tarayıcı derlemesi dağıtmadığı için seçildi          | `dist/qrcode.min.js`, `LICENSE`                                               |
+| html2canvas                  | 1.4.1          | MIT          | Serbest             | Lisans metni korunur                                                                           | `dist/html2canvas.min.js`, `LICENSE`                                          |
 
 Tüm lisanslar MIT ile uyumludur (permissive). Copyleft (GPL/LGPL/AGPL) bağımlılık yoktur. Hiçbir
 bağımlılık çift lisanslı veya ücretli katman içermez.
@@ -67,7 +71,7 @@ kullanımda ücretlidir). Kapsam dışı.
 ## 5. Harita Verisi ve Tile Lisansları (kütüphane lisansından ayrıdır)
 
 Harita kütüphanesi (Leaflet) ile harita **verisi** ve **tile hizmeti** farklı lisanslara tabidir.
-Codlook Chart hiçbir tile sağlayıcısına bağlı değildir; sağlayıcı URL'si JSON konfigürasyonunda verilir.
+Codlook VIZ hiçbir tile sağlayıcısına bağlı değildir; sağlayıcı URL'si JSON konfigürasyonunda verilir.
 
 | Kaynak                              | Veri lisansı           | Kullanım koşulu                                                                                                         |
 | ----------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |

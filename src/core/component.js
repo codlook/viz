@@ -2,7 +2,7 @@
 // error display, loading state and resize observation so concrete components focus on content.
 
 import { clear, el, observeResize } from "./dom.js";
-import { CodlookChartError } from "./errors.js";
+import { CodlookVizError } from "./errors.js";
 import { interpolate } from "./expression/evaluator.js";
 import { runPipeline } from "./data/pipeline.js";
 import { isPlainObject } from "./safe.js";
@@ -33,6 +33,8 @@ export class Component {
     /** @type {(() => void)|null} */
     this.offFilters = null;
     /** @type {(() => void)|null} */
+    this.offParams = null;
+    /** @type {(() => void)|null} */
     this.unsubscribeLive = null;
     /** @type {import("./registry.js").DataMeta} Server-side metadata of the last data result. */
     this.meta = {};
@@ -59,22 +61,29 @@ export class Component {
   mount(el) {
     this.el = el;
     el.classList.add(
-      "cc-component",
-      `cc-${/** @type {typeof Component} */ (this.constructor).type}`,
+      "cv-component",
+      `cv-${/** @type {typeof Component} */ (this.constructor).type}`,
     );
-    if (typeof this.spec.id === "string") el.dataset.ccId = this.spec.id;
+    if (typeof this.spec.id === "string") el.dataset.cvId = this.spec.id;
     if (typeof this.spec.class === "string") {
       el.classList.add(...this.spec.class.split(/\s+/).filter(Boolean));
     }
     this.renderHeader();
     this.body = el.appendChild(document.createElement("div"));
-    this.body.className = "cc-body";
+    this.body.className = "cv-body";
     this.mounted = true;
     this.unobserve = observeResize(el, () => this.resize());
     if (this.usesContextFilters()) {
       this.offFilters = this.ctx.events.on("filters", () => {
         if (!this.mounted) return;
         if (this.datasourceUsesFilters()) this.refetch();
+        else this.applyData(this.rows);
+      });
+    }
+    if (this.usesContextParams()) {
+      this.offParams = this.ctx.events.on("params", () => {
+        if (!this.mounted) return;
+        if (this.datasourceUsesParams()) this.refetch();
         else this.applyData(this.rows);
       });
     }
@@ -98,6 +107,17 @@ export class Component {
   datasourceUsesFilters() {
     const ds = this.datasourceSpec();
     return ds !== null && JSON.stringify(ds).includes("filters.");
+  }
+
+  /** True when the datasource interpolates `params.` so a parameter change needs a refetch. */
+  datasourceUsesParams() {
+    const ds = this.datasourceSpec();
+    return ds !== null && JSON.stringify(ds).includes("params.");
+  }
+
+  /** True when the spec reads `params.x`, so the component reacts to `setParams`. */
+  usesContextParams() {
+    return JSON.stringify(this.spec).includes("params.");
   }
 
   /** True when the datasource pages, sorts and filters on the server (`pagination.mode: "server"`). */
@@ -169,8 +189,8 @@ export class Component {
     if (!this.el) return;
     const title = this.text(this.spec.title);
     const subtitle = this.text(this.spec.subtitle);
-    if (title) this.el.append(el("h3", { class: "cc-title", text: title }));
-    if (subtitle) this.el.append(el("p", { class: "cc-subtitle", text: subtitle }));
+    if (title) this.el.append(el("h3", { class: "cv-title", text: title }));
+    if (subtitle) this.el.append(el("p", { class: "cv-subtitle", text: subtitle }));
   }
 
   /**
@@ -212,6 +232,17 @@ export class Component {
   }
 
   /**
+   * Scope the pipeline evaluates filters/computed fields against. Containers that override
+   * `params` (reports with local parameters, subreports) make them visible here too.
+   * @returns {Record<string, unknown>}
+   */
+  pipelineScope() {
+    if (!this.parent && !("params" in this.spec)) return this.ctx.scope;
+    const own = this.scope();
+    return { ...this.ctx.scope, params: own.params ?? this.ctx.params };
+  }
+
+  /**
    * Runs the shared pipeline for this component's spec and renders.
    * @param {Record<string, unknown>[]} rows
    */
@@ -220,7 +251,7 @@ export class Component {
     if (!this.mounted || !this.body) return;
     try {
       this.result = runPipeline(rows, /** @type {any} */ (this.pipelineSpec()), {
-        scope: this.ctx.scope,
+        scope: this.pipelineScope(),
         locale: this.ctx.locale,
       });
       clear(this.body);
@@ -256,7 +287,7 @@ export class Component {
       clear(this.el);
       this.renderHeader();
       this.body = this.el.appendChild(document.createElement("div"));
-      this.body.className = "cc-body";
+      this.body.className = "cv-body";
     }
     this.applyData(rows ?? this.rows);
   }
@@ -269,14 +300,14 @@ export class Component {
   renderError(err) {
     if (!this.body) return;
     clear(this.body);
-    const e = err instanceof CodlookChartError ? err : null;
+    const e = err instanceof CodlookVizError ? err : null;
     this.body.append(
       el("div", {
-        class: "cc-error",
+        class: "cv-error",
         attrs: { role: "alert" },
         children: [
           el("div", {
-            class: "cc-error-title",
+            class: "cv-error-title",
             text: e ? `${e.code}${e.path ? ` (${e.path})` : ""}` : "Error",
           }),
           el("div", { text: err instanceof Error ? err.message : String(err) }),
@@ -289,13 +320,15 @@ export class Component {
     if (!this.body) return;
     clear(this.body);
     this.body.append(
-      el("div", { class: "cc-loading", text: this.text(this.spec.loadingText) || "Yükleniyor…" }),
+      el("div", { class: "cv-loading", text: this.text(this.spec.loadingText) || "Yükleniyor…" }),
     );
   }
   destroy() {
     this.unobserve?.();
     this.offFilters?.();
     this.offFilters = null;
+    this.offParams?.();
+    this.offParams = null;
     this.unsubscribeLive?.();
     this.unsubscribeLive = null;
     this.fetchAbort?.abort();

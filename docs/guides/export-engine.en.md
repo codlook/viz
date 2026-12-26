@@ -1,18 +1,19 @@
 # Export Engine
 
 Exporting is each component's own `export(format, opts)` method; `handle.export()` forwards to it.
-The heavy libraries (pdfmake, ExcelJS) are loaded only on the first PDF/Excel output.
+The heavy libraries (pdfmake, ExcelJS, docx, html2canvas) are loaded only on the first
+PDF/Excel/Word/PNG output.
 
 ## Formats
 
-| Component   | Formats                                      | Returns                                     |
-| ----------- | -------------------------------------------- | ------------------------------------------- |
-| `report`    | `pdf`, `xlsx`, `html`, `csv`, `json`/`model` | `Blob` (pdf/xlsx/html), `string` (csv/json) |
-| `table`     | `csv`, `tsv`, `json`, `rows`                 | `string` / row array                        |
-| `chart`     | `png`, `svg`, `option`                       | `Blob` (png), `string` (svg/option)         |
-| `map`       | `png`, `geojson`, `model`/`json`             | `Blob` / `string`                           |
-| `dashboard` | `json` (definition + layout)                 | `string`                                    |
-| `designer`  | `json`, `spec`                               | `string` / object                           |
+| Component   | Formats                                                     | Returns                                              |
+| ----------- | ----------------------------------------------------------- | ---------------------------------------------------- |
+| `report`    | `pdf`, `xlsx`, `docx`, `html`, `png`, `csv`, `json`/`model` | `Blob` (pdf/xlsx/docx/html/png), `string` (csv/json) |
+| `table`     | `csv`, `tsv`, `json`, `rows`                                | `string` / row array                                 |
+| `chart`     | `png`, `svg`, `option`                                      | `Blob` (png), `string` (svg/option)                  |
+| `map`       | `png`, `geojson`, `model`/`json`                            | `Blob` / `string`                                    |
+| `dashboard` | `json` (definition + layout)                                | `string`                                             |
+| `designer`  | `json`, `spec`                                              | `string` / object                                    |
 
 ```js
 import { download } from "./src/index.js";
@@ -56,6 +57,49 @@ not included.
 
 A standalone HTML document: theme variables and component styles are embedded; suitable for email
 attachments or archiving. Charts are embedded as SVG/PNG.
+
+## Word (DOCX)
+
+The report model is converted with `buildDocxModel(model)` into a library-independent document model
+(page setup, paragraphs, tables, images, header/footer with page-number fields); `renderDocx(model)`
+writes that model with the vendored `docx` (MIT) build and returns a `Blob`. Page size, orientation
+and margins come from `page`; `{{ page }}` and `{{ pages }}` in the `header`/`footer` templates
+become real Word fields (PAGE / NUMPAGES), and the watermark becomes a light grey header paragraph.
+Tables are written with a shaded header row, bold group/subtotal/total rows and right-aligned
+numeric cells; the `cv-negative`/`cv-positive` cell classes map to red/green font colours. Charts
+and barcodes are embedded as PNG scaled to the content width. `handle.export("docx")` uses this
+path; the library loads only on the first Word output.
+
+```js
+import { buildDocxModel, renderDocx } from "./src/reports/index.js";
+
+const docx = await handle.export("docx");
+download(docx, "rapor.docx");
+
+// Or through the model: inspect and adjust the intermediate model first.
+const model = await handle.instance.buildModel();
+const doc = buildDocxModel(model);
+download(await renderDocx(doc), "rapor.docx");
+```
+
+## Image (PNG)
+
+`renderImage(html, opts)` lays the standalone HTML document (the output of `buildHtml(model)`) out
+in a hidden same-origin `iframe` at page width, rasterises it with the vendored `html2canvas` (MIT)
+and returns an `image/png` (or `type: "jpeg"`) `Blob`; the frame is always removed. Options: `width`
+(px, default 794 ≈ A4), `scale` (default 2), `type`, `quality`, `background`. Use
+`elementToImage(el, opts)` to capture any mounted element. When the canvas stays empty or
+html2canvas fails, `EXPORT_FAILED` is thrown. `handle.export("png")` on the report component calls
+`renderImage(buildHtml(model))`.
+
+```js
+import { buildHtml, renderImage } from "./src/reports/index.js";
+
+const png = await handle.export("png");
+download(png, "rapor.png");
+
+const jpeg = await renderImage(buildHtml(model), { width: 1000, scale: 1, type: "jpeg" });
+```
 
 ## Report toolbar
 

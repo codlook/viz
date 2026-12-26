@@ -2,7 +2,7 @@
 // layer models. No DOM, no Leaflet, so every join/scale/bounds rule is unit-tested in Deno.
 
 import { foldCase } from "../core/data/filter.js";
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { formatValue, isDecimalLike } from "../core/format.js";
 import { safeGet } from "../core/safe.js";
 
@@ -112,13 +112,13 @@ export function resolveTiles(tiles) {
   if (typeof tiles === "string") {
     const preset = /** @type {Record<string, MapModel["tiles"]>} */ (TILE_PRESETS)[tiles];
     if (!preset) {
-      throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `Unknown tile preset "${tiles}"`);
+      throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, `Unknown tile preset "${tiles}"`);
     }
     return preset;
   }
   const t = /** @type {Record<string, any>} */ (tiles);
   if (typeof t.url !== "string" || !/^https?:\/\//i.test(t.url)) {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "tiles.url must be an http(s) template");
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "tiles.url must be an http(s) template");
   }
   return {
     url: t.url,
@@ -229,7 +229,7 @@ export function hexToRgb(hex) {
   if (h.length === 3) h = h.split("").map((c) => c + c).join("");
   const n = Number.parseInt(h.slice(0, 6), 16);
   if (!Number.isFinite(n) || h.length < 6) {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `Invalid colour "${hex}"`);
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, `Invalid colour "${hex}"`);
   }
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
@@ -407,7 +407,7 @@ export function aggregateByKey(rows, keyField, valueField, fn = "sum") {
       else if (fn === "avg") value = g.nums.reduce((a, b) => a + b, 0) / g.nums.length;
       else if (fn === "min") value = Math.min(...g.nums);
       else if (fn === "max") value = Math.max(...g.nums);
-      else {throw new CodlookChartError(
+      else {throw new CodlookVizError(
           ErrorCodes.SCHEMA_INVALID,
           `Unknown choropleth aggregate "${fn}"`,
         );}
@@ -427,7 +427,7 @@ export function aggregateByKey(rows, keyField, valueField, fn = "sum") {
  */
 export function joinChoropleth(geo, rows, layer, defaults) {
   if (!geo || geo.type !== "FeatureCollection" || !Array.isArray(geo.features)) {
-    throw new CodlookChartError(
+    throw new CodlookVizError(
       ErrorCodes.SCHEMA_INVALID,
       "choropleth.geo must be a FeatureCollection",
     );
@@ -436,7 +436,7 @@ export function joinChoropleth(geo, rows, layer, defaults) {
   const nameProperty = layer.nameProperty ?? "name";
   const keyField = layer.keyField;
   if (typeof keyField !== "string") {
-    throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, "choropleth layer needs keyField");
+    throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, "choropleth layer needs keyField");
   }
   const groups = aggregateByKey(rows, keyField, layer.valueField, layer.aggregate ?? "sum");
   const format = layer.format ?? (layer.valueField ? "number" : "integer");
@@ -588,7 +588,7 @@ export function buildMapModel(spec, allRows, opts) {
       case "geojson": {
         const geo = opts.geo?.[index];
         if (!geo) {
-          throw new CodlookChartError(
+          throw new CodlookVizError(
             ErrorCodes.SCHEMA_INVALID,
             `geojson layer ${index}: geo not resolved`,
           );
@@ -600,7 +600,7 @@ export function buildMapModel(spec, allRows, opts) {
       case "choropleth": {
         const geo = opts.geo?.[index];
         if (!geo) {
-          throw new CodlookChartError(
+          throw new CodlookVizError(
             ErrorCodes.SCHEMA_INVALID,
             `choropleth layer ${index}: geo not resolved`,
           );
@@ -627,7 +627,7 @@ export function buildMapModel(spec, allRows, opts) {
         break;
       }
       default:
-        throw new CodlookChartError(
+        throw new CodlookVizError(
           ErrorCodes.SCHEMA_INVALID,
           `Unknown map layer type "${layer.type}"`,
         );

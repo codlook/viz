@@ -1,6 +1,6 @@
 // HTML sanitizer (allow-list, DOMParser based) and URL validation.
 
-import { CodlookChartError, ErrorCodes } from "./errors.js";
+import { CodlookVizError, ErrorCodes } from "./errors.js";
 
 const ALLOWED_TAGS = new Set([
   "a",
@@ -97,7 +97,7 @@ export function assertRequestUrl(url, path) {
     !s || /^(javascript|vbscript|file|data|blob):/i.test(s) ||
     (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^https?:/i.test(s))
   ) {
-    throw new CodlookChartError(ErrorCodes.UNSAFE_URL, `URL not allowed: ${s}`, { path });
+    throw new CodlookVizError(ErrorCodes.UNSAFE_URL, `URL not allowed: ${s}`, { path });
   }
 }
 

@@ -1,10 +1,10 @@
 # Güvenlik
 
-Codlook Chart, güvenilmeyen veri ve kısmen güvenilen JSON tanımlarıyla çalışmak üzere tasarlandı. Bu
+Codlook VIZ, güvenilmeyen veri ve kısmen güvenilen JSON tanımlarıyla çalışmak üzere tasarlandı. Bu
 sayfa tehdit modelini, savunmaları ve entegrasyon sırasında sizin sorumluluğunuzda kalan noktaları
 anlatır. Aşağıdaki politika deponun `SECURITY.md` dosyasından doğrudan yüklenir.
 
-```cc-include ../../SECURITY.md
+```cv-include ../../SECURITY.md
 ```
 
 ## Savunmalar ayrıntılı

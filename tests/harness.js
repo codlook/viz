@@ -218,7 +218,7 @@ export async function runInBrowser(root) {
   const ms = Math.round(performance.now() - start);
   const summary =
     `${results.passed} passed, ${results.failed} failed, ${results.total} total (${ms} ms)`;
-  console.log(`Codlook Chart tests: ${summary}`);
+  console.log(`Codlook VIZ tests: ${summary}`);
   if (root) {
     const h = document.createElement("h2");
     h.id = "summary";

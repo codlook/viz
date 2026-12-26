@@ -9,7 +9,7 @@ tasks (tests, lint, type checking) and is not required for people who use the li
 
 ### What is the license? Can I use it in a commercial project?
 
-Codlook Chart is MIT licensed. Its dependencies are permissively licensed too: ECharts (Apache-2.0),
+Codlook VIZ is MIT licensed. Its dependencies are permissively licensed too: ECharts (Apache-2.0),
 Leaflet (BSD-2-Clause), Leaflet.markercluster, decimal.js, ExcelJS, pdfmake (MIT), Turkey GeoJSON
 (Apache-2.0). The full list is on the [Installation](#/installation) page and in the
 `LICENSE-AUDIT.md` file. There are no commercially licensed dependencies.

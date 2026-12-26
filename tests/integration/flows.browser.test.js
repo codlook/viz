@@ -60,7 +60,7 @@ test.browser("integration: REST → table (server paging) → report → CSV and
   });
   await h.ready;
   await tick(100);
-  const table = /** @type {any} */ (el.querySelector(".cc-grid"));
+  const table = /** @type {any} */ (el.querySelector(".cv-grid"));
   assert.ok(table, "table rendered inside report");
   const csv = await /** @type {Blob} */ (await h.export("csv")).text();
   const lines = csv.trim().split("\n");
@@ -134,12 +134,12 @@ test.browser("integration: GraphQL → chart series and stat share one named sou
   assert.ok(chart.rows.length >= 3, `chart rows from GraphQL (${chart.rows.length})`);
   assert.ok(chart.chart, "ECharts instance mounted");
   assert.equal(
-    el.querySelectorAll(".cc-grid tbody tr").length,
+    el.querySelectorAll(".cv-grid tbody tr").length,
     chart.rows.length,
     "table rows match chart points",
   );
   assert.ok(
-    el.querySelector(".cc-stat-value")?.textContent?.includes("₺"),
+    el.querySelector(".cv-stat-value")?.textContent?.includes("₺"),
     "stat formatted as currency",
   );
   h.destroy();
@@ -216,7 +216,7 @@ test.browser("integration: dashboard widgets react to filters, cross filter and 
   await tick(150);
   const count = () =>
     Number(
-      el.querySelector('[data-widget="adet"] .cc-stat-value')?.textContent?.replace(/\D/g, ""),
+      el.querySelector('[data-widget="adet"] .cv-stat-value')?.textContent?.replace(/\D/g, ""),
     );
   /** @param {() => boolean} cond */
   const until = async (cond) => {
@@ -230,7 +230,7 @@ test.browser("integration: dashboard widgets react to filters, cross filter and 
   await until(() => count() > 0 && count() < all);
   const ege = count();
   assert.ok(ege > 0 && ege < all, `Ege rows ${ege} < ${all}`);
-  assert.equal(el.querySelectorAll(".cc-chip").length, 1, "filter chip shown");
+  assert.equal(el.querySelectorAll(".cv-chip").length, 1, "filter chip shown");
   h.setFilters({ region: null });
   await until(() => count() === all);
   assert.equal(count(), all, "filter cleared refetches everything");
@@ -251,7 +251,7 @@ test.browser("integration: report with chart + table exports PDF and XLSX with t
   const h = render(el, {
     type: "report",
     title: "Aylık Özet",
-    company: { name: "Codlook Chart A.Ş." },
+    company: { name: "Codlook VIZ A.Ş." },
     showToolbar: false,
     data,
     components: [
@@ -348,7 +348,7 @@ test.browser("e2e: designer builds a report from the library, the document rende
   const r = render(out, { ...doc, showToolbar: false });
   await r.ready;
   await tick(50);
-  assert.ok(out.querySelector(".cc-grid tbody tr"), "report table rendered");
+  assert.ok(out.querySelector(".cv-grid tbody tr"), "report table rendered");
   assert.ok(out.textContent?.includes("E2E Raporu"));
   const html = await /** @type {Blob} */ (await r.export("html")).text();
   assert.ok(html.includes("E2E Raporu") && html.includes("Ürün 1"));

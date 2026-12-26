@@ -1,10 +1,10 @@
 # Security
 
-Codlook Chart is designed to work with untrusted data and partially trusted JSON definitions. This page
-describes the threat model, the defenses, and the points that remain your responsibility during
+Codlook VIZ is designed to work with untrusted data and partially trusted JSON definitions. This
+page describes the threat model, the defenses, and the points that remain your responsibility during
 integration. The policy below is loaded directly from the repository's `SECURITY.md` file.
 
-```cc-include ../../SECURITY.md
+```cv-include ../../SECURITY.md
 ```
 
 ## Defenses in detail

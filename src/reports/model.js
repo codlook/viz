@@ -2,44 +2,9 @@
 // header/footer templates. No DOM, no vendor code: everything here is unit tested under Deno.
 
 import { formatValue, toDate } from "../core/format.js";
-import { PAGE_SIZES } from "./schema.js";
 
-/** @typedef {{ size: string, orientation: "portrait"|"landscape", width: number, height: number, margins: { top: number, right: number, bottom: number, left: number }, contentWidth: number, contentHeight: number }} PageGeometry */
-
-/**
- * Resolves page size, orientation and margins (all in millimetres).
- * @param {Record<string, unknown>|undefined} page
- * @returns {PageGeometry}
- */
-export function pageGeometry(page = {}) {
-  const sizeName = typeof page.size === "string" && page.size in PAGE_SIZES ? page.size : "A4";
-  const base = PAGE_SIZES[/** @type {keyof typeof PAGE_SIZES} */ (sizeName)];
-  const landscape = page.orientation === "landscape";
-  const width = landscape ? base.height : base.width;
-  const height = landscape ? base.width : base.height;
-  const m = page.margins;
-  const margins = typeof m === "number" ? { top: m, right: m, bottom: m, left: m } : {
-    top: num(/** @type {any} */ (m)?.top, 15),
-    right: num(/** @type {any} */ (m)?.right, 15),
-    bottom: num(/** @type {any} */ (m)?.bottom, 15),
-    left: num(/** @type {any} */ (m)?.left, 15),
-  };
-  return {
-    size: sizeName,
-    orientation: landscape ? "landscape" : "portrait",
-    width,
-    height,
-    margins,
-    contentWidth: width - margins.left - margins.right,
-    contentHeight: height - margins.top - margins.bottom,
-  };
-}
-
-/** @param {unknown} v @param {number} d */
-const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);
-
-/** Millimetres to PDF points. @param {number} mm */
-export const mmToPt = (mm) => (mm * 72) / 25.4;
+export { mmToPt, PAGE_SIZES, pageGeometry } from "../core/page.js";
+/** @typedef {import("../core/page.js").PageGeometry} PageGeometry */
 
 const OPS = /** @type {Record<string, string>} */ ({
   eq: "=",
@@ -92,7 +57,8 @@ function describeOne(f, opts) {
     ).filter(Boolean).join(" veya ") + ")";
   }
   if (f.not) return "değil (" + describeOne(f.not, opts) + ")";
-  if (typeof f.expr === "string") return f.expr;
+  // Parameter-driven expressions are already summarised by the parameter lines.
+  if (typeof f.expr === "string") return f.expr.includes("params.") ? "" : f.expr;
   if (typeof f.field !== "string") return "";
   const label = opts.labels?.[f.field] ?? f.field;
   const op = typeof f.op === "string" ? f.op : "eq";

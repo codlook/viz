@@ -1,0 +1,9 @@
+{
+  "type": "report",
+  "title": "Alt rapor – {{ params.account }}",
+  "date": false,
+  "filters": [{ "expr": "params.account == null || row.account == params.account" }],
+  "components": [
+    { "type": "table", "columns": [{ "field": "doc" }, { "field": "amount", "type": "currency" }] }
+  ]
+}

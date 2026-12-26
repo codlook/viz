@@ -73,5 +73,5 @@ are carried in `details`. HTTP errors and timeouts behave the same as in REST.
 
 ## Schema
 
-```cc-schema datasource:graphql
+```cv-schema datasource:graphql
 ```

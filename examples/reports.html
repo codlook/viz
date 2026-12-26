@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook Chart – Rapor Motoru Örnekleri</title>
+    <title>Codlook VIZ – Rapor Motoru Örnekleri</title>
     <style>
     body {
       margin: 0;
@@ -40,14 +40,14 @@
     main {
       padding: 24px;
     }
-    .cc-root {
+    .cv-root {
       border-radius: 4px;
     }
     </style>
   </head>
   <body>
     <header>
-      <h1>Codlook Chart rapor motoru</h1>
+      <h1>Codlook VIZ rapor motoru</h1>
       <select id="pick"></select>
       <label><input type="checkbox" id="preview" checked /> Sayfa önizleme</label>
       <span id="status" class="spacer"></span>
@@ -156,7 +156,7 @@
     );
 
     const company = {
-      name: "Codlook Chart Demo A.Ş.",
+      name: "Codlook VIZ Demo A.Ş.",
       address: "Bağdat Cd. No:1, Kadıköy / İstanbul",
       taxOffice: "Kadıköy",
       taxId: "1234567890",
@@ -165,7 +165,7 @@
     // Logo drawn at runtime so the example ships no binary asset.
     const logo = (() => {
       const c = document.createElement("canvas");
-      c.width = 160;
+      c.width = 200;
       c.height = 56;
       const g = c.getContext("2d");
       g.fillStyle = "#2563eb";
@@ -173,10 +173,10 @@
       g.fillStyle = "#fff";
       g.font = "bold 28px system-ui, sans-serif";
       g.textBaseline = "middle";
-      g.fillText("CC", 9, 29);
+      g.fillText("CV", 9, 29);
       g.fillStyle = "#2563eb";
       g.font = "600 19px system-ui, sans-serif";
-      g.fillText("Codlook Chart", 66, 29);
+      g.fillText("Codlook VIZ", 66, 29);
       return c.toDataURL("image/png");
     })();
     const common = {
@@ -186,7 +186,7 @@
       period: { from: "2026-01-01", to: "2026-03-31" },
       showToolbar: true,
       footer: {
-        left: "Codlook Chart Demo A.Ş.",
+        left: "Codlook VIZ Demo A.Ş.",
         center: "{{ date }}",
         right: "Sayfa {{ page }} / {{ pages }}",
       },
@@ -231,6 +231,87 @@
       "Kasa raporu": () =>
         templates.cashBookReport({ ...common, rows: cashRows, name: "Merkez kasa", opening: "12500" }),
       "Stok raporu": () => templates.stockReport({ ...common, rows: stock }),
+      "Bantlı satış listesi (gruplu, parametreli)": () => ({
+        ...templates.bandedListReport({
+          ...common,
+          title: "Satış listesi",
+          subtitle: "Bant düzeni: sayfa başlığı her sayfada, müşteri ara toplamları, genel toplam",
+          rows: sales,
+          groupBy: "customer",
+          totals: ["quantity", "amount"],
+          columns: [
+            { field: "date", header: "Tarih", w: 26, format: "date" },
+            { field: "doc", header: "Belge", w: 24 },
+            { field: "product", header: "Ürün", w: 40 },
+            { field: "region", header: "Bölge", w: 34 },
+            { field: "quantity", header: "Miktar", w: 22, format: "integer" },
+            { field: "amount", header: "Tutar", w: 34, format: "currency" },
+          ],
+          parameters: [
+            { name: "region", label: "Bölge", type: "select", optionsFrom: { field: "region" } },
+            { name: "minAmount", label: "Alt tutar", type: "number", default: 0, min: 0, step: 100 },
+          ],
+        }),
+        filters: [{
+          expr:
+            "(params.region == null || row.region == params.region) && row.amount >= params.minAmount",
+        }],
+        aggregates: [{ field: "amount", fn: "sum" }, { field: "quantity", fn: "sum" }],
+      }),
+      "Fatura (bantlı, fatura başına sayfa)": () =>
+        templates.invoiceReport({
+          ...common,
+          title: "Faturalar",
+          logo,
+          rows: sales.slice(0, 9).flatMap((s, i) => {
+            const no = `FT-${3000 + Math.floor(i / 3)}`;
+            return [{
+              invoice: no,
+              customer: s.customer,
+              date: s.date,
+              description: `${s.product} – ${s.region}`,
+              qty: s.quantity,
+              price: Math.round((s.amount / s.quantity) * 100) / 100,
+              vatRate: 20,
+              total: s.amount,
+            }];
+          }),
+        }),
+      "Ekstre + alt rapor (müşteri başına)": () => ({
+        ...common,
+        type: "report",
+        title: "Müşteri ekstreleri",
+        subtitle: "Her müşteri için aynı alt rapor, parametre eşlemesiyle",
+        data: sales,
+        components: accounts.slice(0, 3).map((name) => ({
+          type: "subreport",
+          sectionTitle: name,
+          pageBreak: "after",
+          params: { customer: name },
+          report: {
+            type: "report",
+            title: "{{ params.customer }}",
+            date: false,
+            filters: [{ expr: "row.customer == params.customer" }],
+            aggregates: [{ field: "amount", fn: "sum" }],
+            components: [
+              {
+                type: "text",
+                text: "{{ count }} belge, toplam {{ format(totals.sum_amount, 'currency') }}",
+              },
+              {
+                type: "table",
+                columns: [
+                  { field: "date", header: "Tarih", type: "date" },
+                  { field: "doc", header: "Belge" },
+                  { field: "product", header: "Ürün" },
+                  { field: "amount", header: "Tutar", type: "currency", aggregate: "sum" },
+                ],
+              },
+            ],
+          },
+        })),
+      }),
       "Yönetici özeti (özel)": () => ({
         type: "report",
         ...common,

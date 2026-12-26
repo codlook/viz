@@ -201,7 +201,7 @@ Aşağıdaki örnek bu depodaki sahte API'yi (`deno task serve` ile birlikte gel
 `render()` bir **Handle** döndürür. Olaylara abone olun, veriyi değiştirin, dışa aktarın, yok edin:
 
 ```js
-import { render } from "./codlook-chart/src/index.js";
+import { render } from "./codlook-viz/src/index.js";
 
 const handle = render("#app", spec, {
   theme: "dark",

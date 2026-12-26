@@ -1,6 +1,6 @@
 # Testing
 
-In Codlook Chart, an untested feature is not considered "done". The pure (DOM-free) layer of every
+In Codlook VIZ, an untested feature is not considered "done". The pure (DOM-free) layer of every
 module is tested under Deno and the DOM-dependent layer in a real browser; the same test files run
 in both environments.
 
@@ -75,7 +75,7 @@ scenarios deterministically; browser tests work with real `fetch` and `WebSocket
 
 `tests/docs/content.test.js` validates **every** JSON example in this portal (including nested
 components) against the real schemas, and checks that every internal link leads to a page and a
-heading, and that every `cc-schema` block points to a registered type. As a result, the
+heading, and that every `cv-schema` block points to a registered type. As a result, the
 documentation cannot show a feature that the library does not support.
 
 ## Visual regression

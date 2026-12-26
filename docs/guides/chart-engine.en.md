@@ -213,5 +213,5 @@ ECharts is lazy-loaded once (about 1.1 MB uncompressed). For measured values see
 
 ## Schema
 
-```cc-schema chart
+```cv-schema chart
 ```

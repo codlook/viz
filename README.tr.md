@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/assets/brand/logo.svg" alt="Codlook Chart" width="440" />
+  <img src="docs/assets/brand/logo.svg" alt="Codlook VIZ" width="440" />
 </p>
 
-# Codlook Chart
+# Codlook VIZ
 
-[![CI](https://github.com/codlook/codlook-chart/actions/workflows/ci.yml/badge.svg)](https://github.com/codlook/codlook-chart/actions/workflows/ci.yml)
+[![CI](https://github.com/codlook/codlook-viz/actions/workflows/ci.yml/badge.svg)](https://github.com/codlook/codlook-viz/actions/workflows/ci.yml)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-1d4ed8.svg)](LICENSE)
-[![Belgeler](https://img.shields.io/badge/belgeler-TR%20%7C%20EN-0b2447.svg)](https://codlook.github.io/codlook-chart/docs/)
+[![Belgeler](https://img.shields.io/badge/belgeler-TR%20%7C%20EN-0b2447.svg)](https://codlook.github.io/codlook-viz/docs/)
 
 English: [README.md](README.md) · DevExpress/Syncfusion karşılaştırması:
 [reports/COMPARISON.md](reports/COMPARISON.md) · Portal İngilizce ve Türkçe (sağ üstten geçiş,
@@ -50,10 +50,10 @@ Yerel geliştirme için depo bir statik sunucuyla sunulmalıdır (`deno task ser
 
 | Yol                                      | Açıklama                                                                                                                     |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Git / GitHub sürümü                      | `git clone` veya sürüm arşivi (`codlook-chart-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                            |
-| npm                                      | Henüz yayınlanmadı; paket hazır (`package.json`, `deno task pack`). İlk npm yayınından sonra `npm install codlook-chart` çalışır |
-| `dist/codlook-chart/esm/index.js`            | Minified, kod bölmeli ESM; `deno task build` üretir, sürüm arşivinde gelir                                                   |
-| `dist/codlook-chart/bundle/codlook-chart.min.js` | Tek dosya ESM                                                                                                                |
+| Git / GitHub sürümü                      | `git clone` veya sürüm arşivi (`codlook-viz-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                            |
+| npm                                      | Henüz yayınlanmadı; paket hazır (`package.json`, `deno task pack`). İlk npm yayınından sonra `npm install codlook-viz` çalışır |
+| `dist/codlook-viz/esm/index.js`            | Minified, kod bölmeli ESM; `deno task build` üretir, sürüm arşivinde gelir                                                   |
+| `dist/codlook-viz/bundle/codlook-viz.min.js` | Tek dosya ESM                                                                                                                |
 | `src/index.js`                           | Derlemesiz kaynak; `vendor/` ile birlikte yayınlanır                                                                         |
 
 `vendor/` (ECharts, Leaflet, decimal.js, ExcelJS, pdfmake) yalnızca ilgili bileşen kullanıldığında
@@ -67,7 +67,7 @@ yüklenir. Ayrıntı: `docs/guides/installation.md`, sürüm notları:
 - [LICENSE-AUDIT.md](LICENSE-AUDIT.md) – bağımlılık lisansları
 - [ROADMAP.md](ROADMAP.md) – geliştirme aşamaları
 - [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md)
-- `docs/` – geliştirici portalı (Codlook Chart'ın kendi bileşenleriyle inşa edilir): `deno task serve`
+- `docs/` – geliştirici portalı (Codlook VIZ'in kendi bileşenleriyle inşa edilir): `deno task serve`
   sonrası `http://localhost:4173/docs/` – canlı örnekler, Playground, şemadan üretilen API referansı
 
 ## Durum

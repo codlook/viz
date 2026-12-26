@@ -5,7 +5,7 @@
 
 import { Component } from "../core/component.js";
 import { clear, download, el, ensureStyles, observeResize } from "../core/dom.js";
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { clearCaches } from "../core/cache.js";
 import { mountChild } from "../core/render.js";
 import { isPlainObject } from "../core/safe.js";
@@ -51,58 +51,58 @@ import {
  */
 
 const CSS = `
-.cc-dashboard>.cc-body{display:flex;flex-direction:column;gap:10px}
-.cc-dash-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.cc-dash-bar.cc-sticky{position:sticky;top:0;z-index:30;background:var(--cc-color-background);padding:6px 0}
-.cc-dash-tabs{display:flex;gap:4px;border-bottom:1px solid var(--cc-color-border)}
-.cc-dash-tabs button{font:inherit;padding:6px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--cc-color-muted);cursor:pointer}
-.cc-dash-tabs button[aria-selected="true"]{color:var(--cc-color-primary);border-bottom-color:var(--cc-color-primary);font-weight:600}
-.cc-dash-filter{display:flex;flex-direction:column;gap:2px;font-size:.85em}
-.cc-dash-filter>span{color:var(--cc-color-muted)}
-.cc-dash-filter input,.cc-dash-filter select,.cc-dash-filter button.cc-dash-multi{font:inherit;font-size:.95em;padding:4px 8px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-surface);color:inherit;min-width:120px;box-sizing:border-box}
-.cc-dash-range{display:flex;gap:4px;align-items:center}
-.cc-dash-range input{min-width:0;width:132px}
-.cc-dash-multi{position:relative;text-align:left;cursor:pointer}
-.cc-dash-multi-panel{position:absolute;z-index:40;top:calc(100% + 4px);left:0;min-width:180px;max-height:260px;overflow:auto;background:var(--cc-color-surface);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px 10px;display:flex;flex-direction:column;gap:4px}
-.cc-dash-multi-panel label{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
-.cc-dash-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-.cc-dash-actions button,.cc-dash-chips button{font:inherit;font-size:.9em;padding:4px 10px;border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-sm);background:var(--cc-color-surface);color:inherit;cursor:pointer}
-.cc-dash-actions button[aria-pressed="true"]{border-color:var(--cc-color-primary);color:var(--cc-color-primary)}
-.cc-dash-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85em}
-.cc-dash-chips .cc-chip{display:inline-flex;gap:6px;align-items:center;padding:2px 4px 2px 10px;border-radius:999px;background:color-mix(in srgb,var(--cc-color-primary) 12%,transparent);color:var(--cc-color-primary)}
-.cc-dash-chips .cc-chip button{border:0;background:none;padding:0 4px;color:inherit;font-size:1.1em;line-height:1}
-.cc-dash-grid{display:grid;grid-template-columns:repeat(var(--cc-dash-cols,12),minmax(0,1fr));grid-auto-rows:var(--cc-dash-row,72px);gap:var(--cc-dash-gap,12px);position:relative;min-height:var(--cc-dash-row,72px)}
-.cc-dash-grid.cc-editing{background-image:linear-gradient(to right,var(--cc-color-border) 1px,transparent 1px),linear-gradient(to bottom,var(--cc-color-border) 1px,transparent 1px);background-size:calc((100% + var(--cc-dash-gap,12px)) / var(--cc-dash-cols,12)) calc(var(--cc-dash-row,72px) + var(--cc-dash-gap,12px))}
-.cc-widget{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;background:var(--cc-color-surface);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);overflow:hidden;transition:transform .12s ease}
-.cc-widget.cc-plain{background:transparent;border:0}
-.cc-widget-head{display:flex;align-items:center;gap:6px;padding:8px 10px 0;min-height:18px}
-.cc-widget-head .cc-widget-title{font-weight:600;font-size:.95em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cc-widget-head .cc-widget-sub{color:var(--cc-color-muted);font-size:.8em}
-.cc-widget-handle{cursor:grab;color:var(--cc-color-muted);user-select:none;padding:0 4px;font-size:1.1em;touch-action:none}
-.cc-widget-handle:active{cursor:grabbing}
-.cc-widget-menu{position:relative}
-.cc-widget-menu>button,.cc-widget-head>button{border:0;background:none;color:var(--cc-color-muted);cursor:pointer;font:inherit;font-size:1em;padding:0 4px;line-height:1}
-.cc-widget-menu>button:hover,.cc-widget-head>button:hover{color:var(--cc-color-text)}
-.cc-widget-menu-panel{position:absolute;right:0;top:100%;z-index:35;background:var(--cc-color-surface);border:1px solid var(--cc-color-border);border-radius:var(--cc-radius-md);box-shadow:0 8px 24px rgba(0,0,0,.15);display:flex;flex-direction:column;min-width:150px;padding:4px 0}
-.cc-widget-menu-panel button{font:inherit;text-align:left;border:0;background:none;color:inherit;padding:6px 12px;cursor:pointer}
-.cc-widget-menu-panel button:hover{background:color-mix(in srgb,var(--cc-color-primary) 10%,transparent)}
-.cc-widget-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px}
-.cc-widget-body>.cc-component{flex:1;min-height:0;display:flex;flex-direction:column}
-.cc-widget-body>.cc-component>.cc-body{flex:1;min-height:0;display:flex;flex-direction:column}
-.cc-widget-body .cc-chart-canvas{height:100%!important;min-height:80px;flex:1}
-.cc-widget-body .cc-map .cc-map-wrap{flex:1;min-height:0;display:flex}
-.cc-widget-body .cc-map .cc-map-canvas{height:100%!important;flex:1;min-height:120px}
-.cc-widget-body .cc-grid-scroll{max-height:none!important;height:auto!important;flex:1 1 auto;min-height:0}
-.cc-widget-body .cc-stat .cc-body{justify-content:center}
-.cc-widget-body>.cc-component>.cc-title{display:none}
-.cc-widget.cc-dragging{z-index:20;opacity:.85;box-shadow:0 12px 32px rgba(0,0,0,.25);transition:none}
-.cc-widget.cc-resizing{z-index:20;transition:none}
-.cc-dash-ghost{border:2px dashed var(--cc-color-primary);border-radius:var(--cc-radius-md);background:color-mix(in srgb,var(--cc-color-primary) 8%,transparent);pointer-events:none}
-.cc-widget-resize{position:absolute;right:2px;bottom:2px;width:14px;height:14px;cursor:nwse-resize;touch-action:none;border-right:2px solid var(--cc-color-muted);border-bottom:2px solid var(--cc-color-muted);opacity:.7}
-.cc-widget.cc-max{position:fixed;inset:12px;z-index:1000;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.cc-dashboard:fullscreen{background:var(--cc-color-background);padding:12px;overflow:auto}
-.cc-dash-empty{color:var(--cc-color-muted);padding:24px;text-align:center;border:1px dashed var(--cc-color-border);border-radius:var(--cc-radius-md);grid-column:1 / -1}
-@media print{.cc-dash-actions,.cc-widget-handle,.cc-widget-resize,.cc-widget-menu{display:none!important}.cc-dash-grid{display:block}.cc-widget{break-inside:avoid;margin-bottom:12px}}
+.cv-dashboard>.cv-body{display:flex;flex-direction:column;gap:10px}
+.cv-dash-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cv-dash-bar.cv-sticky{position:sticky;top:0;z-index:30;background:var(--cv-color-background);padding:6px 0}
+.cv-dash-tabs{display:flex;gap:4px;border-bottom:1px solid var(--cv-color-border)}
+.cv-dash-tabs button{font:inherit;padding:6px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--cv-color-muted);cursor:pointer}
+.cv-dash-tabs button[aria-selected="true"]{color:var(--cv-color-primary);border-bottom-color:var(--cv-color-primary);font-weight:600}
+.cv-dash-filter{display:flex;flex-direction:column;gap:2px;font-size:.85em}
+.cv-dash-filter>span{color:var(--cv-color-muted)}
+.cv-dash-filter input,.cv-dash-filter select,.cv-dash-filter button.cv-dash-multi{font:inherit;font-size:.95em;padding:4px 8px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-surface);color:inherit;min-width:120px;box-sizing:border-box}
+.cv-dash-range{display:flex;gap:4px;align-items:center}
+.cv-dash-range input{min-width:0;width:132px}
+.cv-dash-multi{position:relative;text-align:left;cursor:pointer}
+.cv-dash-multi-panel{position:absolute;z-index:40;top:calc(100% + 4px);left:0;min-width:180px;max-height:260px;overflow:auto;background:var(--cv-color-surface);border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-md);box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px 10px;display:flex;flex-direction:column;gap:4px}
+.cv-dash-multi-panel label{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.cv-dash-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.cv-dash-actions button,.cv-dash-chips button{font:inherit;font-size:.9em;padding:4px 10px;border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-sm);background:var(--cv-color-surface);color:inherit;cursor:pointer}
+.cv-dash-actions button[aria-pressed="true"]{border-color:var(--cv-color-primary);color:var(--cv-color-primary)}
+.cv-dash-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85em}
+.cv-dash-chips .cv-chip{display:inline-flex;gap:6px;align-items:center;padding:2px 4px 2px 10px;border-radius:999px;background:color-mix(in srgb,var(--cv-color-primary) 12%,transparent);color:var(--cv-color-primary)}
+.cv-dash-chips .cv-chip button{border:0;background:none;padding:0 4px;color:inherit;font-size:1.1em;line-height:1}
+.cv-dash-grid{display:grid;grid-template-columns:repeat(var(--cv-dash-cols,12),minmax(0,1fr));grid-auto-rows:var(--cv-dash-row,72px);gap:var(--cv-dash-gap,12px);position:relative;min-height:var(--cv-dash-row,72px)}
+.cv-dash-grid.cv-editing{background-image:linear-gradient(to right,var(--cv-color-border) 1px,transparent 1px),linear-gradient(to bottom,var(--cv-color-border) 1px,transparent 1px);background-size:calc((100% + var(--cv-dash-gap,12px)) / var(--cv-dash-cols,12)) calc(var(--cv-dash-row,72px) + var(--cv-dash-gap,12px))}
+.cv-widget{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;background:var(--cv-color-surface);border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-md);overflow:hidden;transition:transform .12s ease}
+.cv-widget.cv-plain{background:transparent;border:0}
+.cv-widget-head{display:flex;align-items:center;gap:6px;padding:8px 10px 0;min-height:18px}
+.cv-widget-head .cv-widget-title{font-weight:600;font-size:.95em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-widget-head .cv-widget-sub{color:var(--cv-color-muted);font-size:.8em}
+.cv-widget-handle{cursor:grab;color:var(--cv-color-muted);user-select:none;padding:0 4px;font-size:1.1em;touch-action:none}
+.cv-widget-handle:active{cursor:grabbing}
+.cv-widget-menu{position:relative}
+.cv-widget-menu>button,.cv-widget-head>button{border:0;background:none;color:var(--cv-color-muted);cursor:pointer;font:inherit;font-size:1em;padding:0 4px;line-height:1}
+.cv-widget-menu>button:hover,.cv-widget-head>button:hover{color:var(--cv-color-text)}
+.cv-widget-menu-panel{position:absolute;right:0;top:100%;z-index:35;background:var(--cv-color-surface);border:1px solid var(--cv-color-border);border-radius:var(--cv-radius-md);box-shadow:0 8px 24px rgba(0,0,0,.15);display:flex;flex-direction:column;min-width:150px;padding:4px 0}
+.cv-widget-menu-panel button{font:inherit;text-align:left;border:0;background:none;color:inherit;padding:6px 12px;cursor:pointer}
+.cv-widget-menu-panel button:hover{background:color-mix(in srgb,var(--cv-color-primary) 10%,transparent)}
+.cv-widget-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px}
+.cv-widget-body>.cv-component{flex:1;min-height:0;display:flex;flex-direction:column}
+.cv-widget-body>.cv-component>.cv-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.cv-widget-body .cv-chart-canvas{height:100%!important;min-height:80px;flex:1}
+.cv-widget-body .cv-map .cv-map-wrap{flex:1;min-height:0;display:flex}
+.cv-widget-body .cv-map .cv-map-canvas{height:100%!important;flex:1;min-height:120px}
+.cv-widget-body .cv-grid-scroll{max-height:none!important;height:auto!important;flex:1 1 auto;min-height:0}
+.cv-widget-body .cv-stat .cv-body{justify-content:center}
+.cv-widget-body>.cv-component>.cv-title{display:none}
+.cv-widget.cv-dragging{z-index:20;opacity:.85;box-shadow:0 12px 32px rgba(0,0,0,.25);transition:none}
+.cv-widget.cv-resizing{z-index:20;transition:none}
+.cv-dash-ghost{border:2px dashed var(--cv-color-primary);border-radius:var(--cv-radius-md);background:color-mix(in srgb,var(--cv-color-primary) 8%,transparent);pointer-events:none}
+.cv-widget-resize{position:absolute;right:2px;bottom:2px;width:14px;height:14px;cursor:nwse-resize;touch-action:none;border-right:2px solid var(--cv-color-muted);border-bottom:2px solid var(--cv-color-muted);opacity:.7}
+.cv-widget.cv-max{position:fixed;inset:12px;z-index:1000;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.cv-dashboard:fullscreen{background:var(--cv-color-background);padding:12px;overflow:auto}
+.cv-dash-empty{color:var(--cv-color-muted);padding:24px;text-align:center;border:1px dashed var(--cv-color-border);border-radius:var(--cv-radius-md);grid-column:1 / -1}
+@media print{.cv-dash-actions,.cv-widget-handle,.cv-widget-resize,.cv-widget-menu{display:none!important}.cv-dash-grid{display:block}.cv-widget{break-inside:avoid;margin-bottom:12px}}
 `;
 
 export class DashboardComponent extends Component {
@@ -185,7 +185,7 @@ export class DashboardComponent extends Component {
 
   /** @param {HTMLElement} target */
   mount(target) {
-    ensureStyles("cc-dashboard", CSS);
+    ensureStyles("cv-dashboard", CSS);
     this.pageId = typeof this.spec.page === "string" ? this.spec.page : this.pages[0].id;
     this.loadStorage();
     super.mount(target);
@@ -205,18 +205,18 @@ export class DashboardComponent extends Component {
   /** @param {import("../core/data/pipeline.js").PipelineResult} _result */
   renderContent(_result) {
     if (!this.body) return;
-    this.body.classList.add("cc-dash");
+    this.body.classList.add("cv-dash");
     this.renderTabs();
     this.renderBar();
-    this.chips = el("div", { class: "cc-dash-chips" });
+    this.chips = el("div", { class: "cv-dash-chips" });
     this.body.append(this.chips);
     this.renderChips();
-    this.grid = el("div", { class: "cc-dash-grid", attrs: { role: "list" } });
+    this.grid = el("div", { class: "cv-dash-grid", attrs: { role: "list" } });
     this.body.append(this.grid);
     const gap = typeof this.spec.gap === "number" ? this.spec.gap : 12;
     const rowH = typeof this.spec.rowHeight === "number" ? this.spec.rowHeight : 72;
-    this.grid.style.setProperty("--cc-dash-gap", `${gap}px`);
-    this.grid.style.setProperty("--cc-dash-row", `${rowH}px`);
+    this.grid.style.setProperty("--cv-dash-gap", `${gap}px`);
+    this.grid.style.setProperty("--cv-dash-row", `${rowH}px`);
     this.cleanup.push(observeResize(this.grid, () => this.onGridResize()));
     this.mountPage();
   }
@@ -225,7 +225,7 @@ export class DashboardComponent extends Component {
 
   renderTabs() {
     if (!this.body || this.pages.length < 2) return;
-    this.tabs = el("div", { class: "cc-dash-tabs", attrs: { role: "tablist" } });
+    this.tabs = el("div", { class: "cv-dash-tabs", attrs: { role: "tablist" } });
     for (const page of this.pages) {
       const b = el("button", {
         text: page.title,
@@ -281,7 +281,7 @@ export class DashboardComponent extends Component {
   resolveWidget(raw) {
     const spec = resolveTemplate(raw, /** @type {any} */ (this.spec.templates));
     if (!isPlainObject(spec.component)) {
-      throw new CodlookChartError(
+      throw new CodlookVizError(
         ErrorCodes.SCHEMA_INVALID,
         `Widget "${String(spec.id ?? "?")}" has no component`,
         {
@@ -327,12 +327,12 @@ export class DashboardComponent extends Component {
   createWidget(widget, id) {
     if (!this.grid) return;
     const card = el("div", {
-      class: `cc-widget${widget.card === false ? " cc-plain" : ""}`,
+      class: `cv-widget${widget.card === false ? " cv-plain" : ""}`,
       attrs: { role: "listitem", "data-widget": id },
     });
-    const head = el("div", { class: "cc-widget-head" });
+    const head = el("div", { class: "cv-widget-head" });
     const handle = el("span", {
-      class: "cc-widget-handle",
+      class: "cv-widget-handle",
       text: "⠿",
       attrs: { title: "Taşı", "aria-hidden": "true" },
     });
@@ -340,14 +340,14 @@ export class DashboardComponent extends Component {
     handle.addEventListener("pointerdown", (e) => this.startDrag(e, id));
     head.append(handle);
     const title = this.text(widget.title ?? /** @type {any} */ (widget.component).title);
-    head.append(el("span", { class: "cc-widget-title", text: title }));
+    head.append(el("span", { class: "cv-widget-title", text: title }));
     const sub = this.text(widget.subtitle);
-    if (sub) head.append(el("span", { class: "cc-widget-sub", text: sub }));
+    if (sub) head.append(el("span", { class: "cv-widget-sub", text: sub }));
     if (widget.menu !== false) head.append(this.buildMenu(id));
     card.append(head);
-    const body = el("div", { class: "cc-widget-body" });
+    const body = el("div", { class: "cv-widget-body" });
     card.append(body);
-    const resize = el("div", { class: "cc-widget-resize", attrs: { title: "Boyutlandır" } });
+    const resize = el("div", { class: "cv-widget-resize", attrs: { title: "Boyutlandır" } });
     resize.hidden = !this.editable || widget.static === true;
     resize.addEventListener("pointerdown", (e) => this.startResize(e, id));
     card.append(resize);
@@ -362,7 +362,7 @@ export class DashboardComponent extends Component {
 
   /** @param {string} id */
   buildMenu(id) {
-    const wrap = el("div", { class: "cc-widget-menu" });
+    const wrap = el("div", { class: "cv-widget-menu" });
     const btn = el("button", {
       text: "⋯",
       attrs: { type: "button", "aria-label": "Bileşen menüsü", "aria-haspopup": "true" },
@@ -370,10 +370,10 @@ export class DashboardComponent extends Component {
     wrap.append(btn);
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const open = wrap.querySelector(".cc-widget-menu-panel");
+      const open = wrap.querySelector(".cv-widget-menu-panel");
       this.closeMenus();
       if (open) return;
-      const panel = el("div", { class: "cc-widget-menu-panel", attrs: { role: "menu" } });
+      const panel = el("div", { class: "cv-widget-menu-panel", attrs: { role: "menu" } });
       /** @param {string} label @param {() => void} fn */
       const item = (label, fn) => {
         const b = el("button", { text: label, attrs: { type: "button", role: "menuitem" } });
@@ -400,7 +400,7 @@ export class DashboardComponent extends Component {
 
   /** @param {Node} [except] */
   closeMenus(except) {
-    this.el?.querySelectorAll(".cc-widget-menu-panel,.cc-dash-multi-panel").forEach((p) => {
+    this.el?.querySelectorAll(".cv-widget-menu-panel,.cv-dash-multi-panel").forEach((p) => {
       if (except && p.parentElement?.contains(except)) return;
       p.remove();
     });
@@ -429,7 +429,7 @@ export class DashboardComponent extends Component {
   toggleMaximize(id) {
     const w = this.widgets.get(id);
     if (!w) return;
-    const on = w.el.classList.toggle("cc-max");
+    const on = w.el.classList.toggle("cv-max");
     if (on) {
       const esc = (/** @type {KeyboardEvent} */ e) => {
         if (e.key === "Escape") this.toggleMaximize(id);
@@ -470,7 +470,7 @@ export class DashboardComponent extends Component {
     const spec = this.resolveWidget(widget);
     const id = typeof spec.id === "string" && spec.id ? spec.id : `w${Date.now().toString(36)}`;
     if (this.widgets.has(id)) {
-      throw new CodlookChartError(ErrorCodes.SCHEMA_INVALID, `Widget id "${id}" already exists`);
+      throw new CodlookVizError(ErrorCodes.SCHEMA_INVALID, `Widget id "${id}" already exists`);
     }
     const item = placeWidgets([{ ...spec, id }], this.baseColumns)[0];
     const placed = typeof spec.x === "number" && typeof spec.y === "number"
@@ -506,10 +506,10 @@ export class DashboardComponent extends Component {
   }
 
   renderEmpty() {
-    if (!this.grid || this.grid.querySelector(".cc-dash-empty")) return;
+    if (!this.grid || this.grid.querySelector(".cv-dash-empty")) return;
     this.grid.append(
       el("div", {
-        class: "cc-dash-empty",
+        class: "cv-dash-empty",
         text: this.text(this.spec.emptyText) || "Bu panoda bileşen yok",
       }),
     );
@@ -539,11 +539,11 @@ export class DashboardComponent extends Component {
   applyColumns() {
     if (!this.grid) return;
     this.layout = scaleLayout(this.baseLayout, this.baseColumns, this.columns);
-    this.grid.style.setProperty("--cc-dash-cols", String(this.columns));
-    this.grid.classList.toggle("cc-editing", this.editable && this.columns === this.baseColumns);
+    this.grid.style.setProperty("--cv-dash-cols", String(this.columns));
+    this.grid.classList.toggle("cv-editing", this.editable && this.columns === this.baseColumns);
     this.positionAll();
     if (!this.widgets.size) this.renderEmpty();
-    else this.grid.querySelector(".cc-dash-empty")?.remove();
+    else this.grid.querySelector(".cv-dash-empty")?.remove();
   }
 
   positionAll() {
@@ -553,8 +553,8 @@ export class DashboardComponent extends Component {
       w.el.style.gridColumn = `${item.x + 1} / span ${item.w}`;
       w.el.style.gridRow = `${item.y + 1} / span ${item.h}`;
       const editable = this.editable && this.columns === this.baseColumns && w.spec.static !== true;
-      const handle = w.el.querySelector(".cc-widget-handle");
-      const resize = w.el.querySelector(".cc-widget-resize");
+      const handle = w.el.querySelector(".cv-widget-handle");
+      const resize = w.el.querySelector(".cv-widget-resize");
       if (handle) /** @type {HTMLElement} */ (handle).hidden = !editable;
       if (resize) /** @type {HTMLElement} */ (resize).hidden = !editable;
     }
@@ -624,7 +624,7 @@ export class DashboardComponent extends Component {
     const key = /** @type {any} */ (this.spec.storage)?.key;
     if (!area || typeof key !== "string") return;
     try {
-      const raw = area.getItem(`codlook-chart:dashboard:${key}`);
+      const raw = area.getItem(`codlook-viz:dashboard:${key}`);
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (isPlainObject(parsed) && isPlainObject(parsed.pages)) {
@@ -634,7 +634,7 @@ export class DashboardComponent extends Component {
       }
     } catch (err) {
       this.ctx.reportError(
-        new CodlookChartError(
+        new CodlookVizError(
           ErrorCodes.COMPONENT_FAILED,
           `Saved layout could not be read: ${String(err)}`,
         ),
@@ -649,7 +649,7 @@ export class DashboardComponent extends Component {
     if (!area || typeof key !== "string") return false;
     this.rememberLayout();
     area.setItem(
-      `codlook-chart:dashboard:${key}`,
+      `codlook-viz:dashboard:${key}`,
       JSON.stringify({
         pages: Object.fromEntries(this.savedLayouts),
         savedAt: new Date().toISOString(),
@@ -662,7 +662,7 @@ export class DashboardComponent extends Component {
   resetLayout() {
     const area = this.storageArea();
     const key = /** @type {any} */ (this.spec.storage)?.key;
-    if (area && typeof key === "string") area.removeItem(`codlook-chart:dashboard:${key}`);
+    if (area && typeof key === "string") area.removeItem(`codlook-viz:dashboard:${key}`);
     this.savedLayouts.clear();
     this.mountPage();
     this.ctx.events.emit("layout", {
@@ -695,14 +695,14 @@ export class DashboardComponent extends Component {
     const geo = this.geometry();
     const startX = e.clientX;
     const startY = e.clientY;
-    const ghost = el("div", { class: "cc-dash-ghost" });
+    const ghost = el("div", { class: "cv-dash-ghost" });
     let working = this.baseLayout;
     let last = { x: item.x, y: item.y };
     const place = (/** @type {LayoutItem} */ it) => {
       ghost.style.gridColumn = `${it.x + 1} / span ${it.w}`;
       ghost.style.gridRow = `${it.y + 1} / span ${it.h}`;
     };
-    w.el.classList.add("cc-dragging");
+    w.el.classList.add("cv-dragging");
     this.grid?.append(ghost);
     place(item);
     const move = (/** @type {PointerEvent} */ ev) => {
@@ -729,7 +729,7 @@ export class DashboardComponent extends Component {
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", up);
       handle.removeEventListener("pointercancel", up);
-      w.el.classList.remove("cc-dragging");
+      w.el.classList.remove("cv-dragging");
       w.el.style.transform = "";
       ghost.remove();
       const changed = working !== this.baseLayout;
@@ -759,7 +759,7 @@ export class DashboardComponent extends Component {
     const startY = e.clientY;
     let working = this.baseLayout;
     let last = { w: item.w, h: item.h };
-    w.el.classList.add("cc-resizing");
+    w.el.classList.add("cv-resizing");
     const move = (/** @type {PointerEvent} */ ev) => {
       const d = cellDelta(ev.clientX - startX, ev.clientY - startY, geo);
       const target = { w: Math.max(1, item.w + d.cols), h: Math.max(1, item.h + d.rows) };
@@ -779,7 +779,7 @@ export class DashboardComponent extends Component {
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", up);
       handle.removeEventListener("pointercancel", up);
-      w.el.classList.remove("cc-resizing");
+      w.el.classList.remove("cv-resizing");
       const changed = working !== this.baseLayout;
       this.baseLayout = working;
       this.applyColumns();
@@ -816,7 +816,7 @@ export class DashboardComponent extends Component {
       ? this.spec.toolbar
       : {};
     if (barSpec.position === "none" && !toolbar) return;
-    this.bar = el("div", { class: `cc-dash-bar${barSpec.sticky ? " cc-sticky" : ""}` });
+    this.bar = el("div", { class: `cv-dash-bar${barSpec.sticky ? " cv-sticky" : ""}` });
     if (barSpec.position !== "none") {
       for (const def of this.filterDefs) this.bar.append(this.buildFilter(normalizeFilter(def)));
     }
@@ -826,7 +826,7 @@ export class DashboardComponent extends Component {
 
   /** @param {Record<string, unknown>} toolbar */
   buildActions(toolbar) {
-    const actions = el("div", { class: "cc-dash-actions" });
+    const actions = el("div", { class: "cv-dash-actions" });
     /** @param {string} key @param {string} label @param {() => void} fn @param {Record<string, string>} [attrs] */
     const add = (key, label, fn, attrs = {}) => {
       if (toolbar[key] === false) return;
@@ -872,7 +872,7 @@ export class DashboardComponent extends Component {
 
   /** @param {ReturnType<typeof normalizeFilter>} def */
   buildFilter(def) {
-    const wrap = el("label", { class: "cc-dash-filter" });
+    const wrap = el("label", { class: "cv-dash-filter" });
     wrap.append(el("span", { text: def.label }));
     if (typeof def.width === "number") wrap.style.width = `${def.width}px`;
     else if (typeof def.width === "string") wrap.style.width = def.width;
@@ -917,7 +917,7 @@ export class DashboardComponent extends Component {
         break;
       }
       case "daterange": {
-        const row = el("div", { class: "cc-dash-range" });
+        const row = el("div", { class: "cv-dash-range" });
         const from = /** @type {HTMLInputElement} */ (el("input", {
           attrs: { type: "date", "aria-label": `${def.label} başlangıç` },
         }));
@@ -957,7 +957,7 @@ export class DashboardComponent extends Component {
       }
       case "multiselect": {
         const btn = el("button", {
-          class: "cc-dash-multi",
+          class: "cv-dash-multi",
           attrs: { type: "button", "aria-haspopup": "listbox" },
         });
         const label = () => {
@@ -970,10 +970,10 @@ export class DashboardComponent extends Component {
         btn.addEventListener("click", (e) => {
           e.preventDefault();
           e.stopPropagation();
-          const open = btn.querySelector(".cc-dash-multi-panel");
+          const open = btn.querySelector(".cv-dash-multi-panel");
           this.closeMenus();
           if (open) return;
-          const panel = el("div", { class: "cc-dash-multi-panel", attrs: { role: "listbox" } });
+          const panel = el("div", { class: "cv-dash-multi-panel", attrs: { role: "listbox" } });
           panel.addEventListener("click", (ev) => ev.stopPropagation());
           this.optionsFor(def).then((opts) => {
             for (const o of opts) {
@@ -1059,7 +1059,7 @@ export class DashboardComponent extends Component {
     const chips = activeChips(this.filterDefs, this.ctx.filters);
     if (!chips.length) return;
     for (const c of chips) {
-      const chip = el("span", { class: "cc-chip", text: `${c.label}: ${c.text}` });
+      const chip = el("span", { class: "cv-chip", text: `${c.label}: ${c.text}` });
       const x = el("button", {
         text: "×",
         attrs: { type: "button", "aria-label": `${c.label} filtresini kaldır` },
@@ -1132,7 +1132,7 @@ export class DashboardComponent extends Component {
       return JSON.stringify(spec, null, 2);
     }
     if (format === "model") return /** @type {any} */ (await this.exportModel());
-    throw new CodlookChartError(ErrorCodes.EXPORT_FAILED, `Dashboard cannot export "${format}"`);
+    throw new CodlookVizError(ErrorCodes.EXPORT_FAILED, `Dashboard cannot export "${format}"`);
   }
 
   /** @returns {Promise<import("../core/registry.js").GroupModel>} */
@@ -1185,7 +1185,7 @@ export class DashboardComponent extends Component {
       clear(this.el);
       this.renderHeader();
       this.body = this.el.appendChild(document.createElement("div"));
-      this.body.className = "cc-body";
+      this.body.className = "cv-body";
     }
     this.grid = null;
     this.rows = rows ?? this.rows;

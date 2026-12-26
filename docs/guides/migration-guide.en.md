@@ -1,9 +1,9 @@
 # Migration Guide
 
-Codlook Chart JSON definitions are versioned (the `version` field; the current version is **1**). When a
-new spec version is released, old definitions keep working: `render()` and `prepareSpec()` apply the
-registered migrations in order. This page explains the migration mechanism, the changes between the
-development phases before 0.1.0, and tips for moving over from other tools.
+Codlook VIZ JSON definitions are versioned (the `version` field; the current version is **1**). When
+a new spec version is released, old definitions keep working: `render()` and `prepareSpec()` apply
+the registered migrations in order. This page explains the migration mechanism, the changes between
+the development phases before 0.1.0, and tips for moving over from other tools.
 
 ## Spec versions
 
@@ -36,7 +36,7 @@ migrate({ version: 1, type: "chart", chartType: "bar" });
 Migrations are pure functions, run as a chain (`1 → 2 → 3`) and apply only to the root definition;
 nested components (`components`, `widgets`) go through the same migration on their own
 `render`/`mountChild` path. Your application can also register its own migrations, for example to
-convert an old internal format to Codlook Chart.
+convert an old internal format to Codlook VIZ.
 
 ## Development phases before 0.1.0
 

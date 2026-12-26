@@ -1,6 +1,6 @@
 # Theme Engine
 
-A theme is a JSON object; it is turned into `--cc-*` CSS variables and applied to the root element.
+A theme is a JSON object; it is turned into `--cv-*` CSS variables and applied to the root element.
 Component styles look only at these variables, so a theme change updates everything at once, from
 the chart palette to table zebra striping. This portal itself is colored with the same variables;
 try it with the button at the top right.
@@ -81,8 +81,8 @@ with `handle.update({ theme })`.
 }
 ```
 
-Every key becomes a `--cc-<group>-<key>` variable: `colors.primary` → `--cc-color-primary`,
-`typography.fontFamily` → `--cc-font-font-family`, `chart.palette[0]` → `--cc-chart-palette-0`.
+Every key becomes a `--cv-<group>-<key>` variable: `colors.primary` → `--cv-color-primary`,
+`typography.fontFamily` → `--cv-font-font-family`, `chart.palette[0]` → `--cv-chart-palette-0`.
 
 ## Partial themes and inheritance
 
@@ -125,11 +125,11 @@ registerTheme("kurumsal", { extends: "light", colors: { primary: "#0f766e" } });
 listThemes(); // ["light", "dark", "kurumsal"]
 const spec = resolveTheme("kurumsal"); // the fully merged theme
 applyTheme(document.documentElement, "kurumsal"); // themes the whole page
-themeToCssVars(spec); // { "--cc-color-primary": "#0f766e", ... }
+themeToCssVars(spec); // { "--cv-color-primary": "#0f766e", ... }
 ```
 
-`applyTheme` also writes the `data-cc-theme` and `data-cc-mode` attributes to the target element;
-you can branch in your own CSS with `[data-cc-mode="dark"]`.
+`applyTheme` also writes the `data-cv-theme` and `data-cv-mode` attributes to the target element;
+you can branch in your own CSS with `[data-cv-mode="dark"]`.
 
 ## Themes in components
 

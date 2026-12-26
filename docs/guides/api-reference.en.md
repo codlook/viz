@@ -9,20 +9,20 @@ items.
 
 ### Core
 
-| Export                                                                                             | Description                                                                              |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `render(target, spec, options)`                                                                    | Renders the component, returns a `Handle`                                                |
-| `Handle`                                                                                           | `ready`, `on`, `update`, `setData`, `setFilters`, `export`, `destroy`, `instance`, `ctx` |
-| `prepareSpec(spec)` / `prepareSpecSync(spec)`                                                      | Validation + migration + defaults (the async version loads the lazy component)           |
-| `validate(schema, value)`                                                                          | `[{ path, message }]`                                                                    |
-| `assertValid(schema, value)`, `applyDefaults(schema, value)`, `jsonType(v)`                        | Schema helpers                                                                           |
-| `BASE_SCHEMA`, `CURRENT_SPEC_VERSION`, `VERSION`                                                   | Constants                                                                                |
-| `migrate(spec)`, `registerMigration(from, fn)`                                                     | Spec version migrations                                                                  |
-| `registerComponent`, `registerLazyComponent`, `resolveComponent`, `hasComponent`, `listComponents` | Component registry                                                                       |
-| `registerDataSource`, `registerLazyDataSource`, `resolveDataSource`, `hasDataSource`               | Data source registry                                                                     |
-| `Component`, `RenderContext`, `mountChild`, `isVisible`                                            | Base classes for component authors                                                       |
-| `Emitter`                                                                                          | Event emitter (`on`, `off`, `emit`, `once`)                                              |
-| `CodlookChartError`, `ErrorCodes`, `toCodlookChartError`                                                 | Error model                                                                              |
+| Export                                                                                             | Description                                                                                           |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `render(target, spec, options)`                                                                    | Renders the component, returns a `Handle`                                                             |
+| `Handle`                                                                                           | `ready`, `on`, `update`, `setData`, `setFilters`, `setParams`, `export`, `destroy`, `instance`, `ctx` |
+| `prepareSpec(spec)` / `prepareSpecSync(spec)`                                                      | Validation + migration + defaults (the async version loads the lazy component)                        |
+| `validate(schema, value)`                                                                          | `[{ path, message }]`                                                                                 |
+| `assertValid(schema, value)`, `applyDefaults(schema, value)`, `jsonType(v)`                        | Schema helpers                                                                                        |
+| `BASE_SCHEMA`, `CURRENT_SPEC_VERSION`, `VERSION`                                                   | Constants                                                                                             |
+| `migrate(spec)`, `registerMigration(from, fn)`                                                     | Spec version migrations                                                                               |
+| `registerComponent`, `registerLazyComponent`, `resolveComponent`, `hasComponent`, `listComponents` | Component registry                                                                                    |
+| `registerDataSource`, `registerLazyDataSource`, `resolveDataSource`, `hasDataSource`               | Data source registry                                                                                  |
+| `Component`, `RenderContext`, `mountChild`, `isVisible`                                            | Base classes for component authors                                                                    |
+| `Emitter`                                                                                          | Event emitter (`on`, `off`, `emit`, `once`)                                                           |
+| `CodlookVizError`, `ErrorCodes`, `toCodlookVizError`                                               | Error model                                                                                           |
 
 ### Data and expressions
 
@@ -63,81 +63,81 @@ items.
 
 ## Base schema (all components)
 
-```cc-schema base
+```cv-schema base
 ```
 
 ## Component schemas
 
 ### chart
 
-```cc-schema chart
+```cv-schema chart
 ```
 
 ### table
 
-```cc-schema table
+```cv-schema table
 ```
 
 ### map
 
-```cc-schema map
+```cv-schema map
 ```
 
 ### report
 
-```cc-schema report
+```cv-schema report
 ```
 
 ### dashboard
 
-```cc-schema dashboard
+```cv-schema dashboard
 ```
 
 ### designer
 
-```cc-schema designer
+```cv-schema designer
 ```
 
 ### stat
 
-```cc-schema stat
+```cv-schema stat
 ```
 
 ### text
 
-```cc-schema text
+```cv-schema text
 ```
 
 ### html
 
-```cc-schema html
+```cv-schema html
 ```
 
 ### row
 
-```cc-schema row
+```cv-schema row
 ```
 
 ### column
 
-```cc-schema column
+```cv-schema column
 ```
 
 ## Data source schemas
 
 ### rest
 
-```cc-schema datasource:rest
+```cv-schema datasource:rest
 ```
 
 ### graphql
 
-```cc-schema datasource:graphql
+```cv-schema datasource:graphql
 ```
 
 ### websocket
 
-```cc-schema datasource:websocket
+```cv-schema datasource:websocket
 ```
 
 ## Events

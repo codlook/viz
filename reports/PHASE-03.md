@@ -26,7 +26,7 @@ Tarih: 2026-12-24
   bar/scatter → `large: true`, animasyon kapalı. Line/area grafiklerde sayısal x değerleri için
   otomatik `value`, tarih değerleri için `time` ekseni seçilir (kategori ekseni için
   `xAxisType: "category"`).
-- **Tema:** Codlook Chart teması `toEChartsTheme` ile ECharts temasına çevrilir; koyu temada metin,
+- **Tema:** Codlook VIZ teması `toEChartsTheme` ile ECharts temasına çevrilir; koyu temada metin,
   eksen, split line ve palet uyumlu.
 - **Örnek galerisi:** `examples/charts.html` 24 spec (17 tür + 6 ön ayar + drill down) ve koyu/açık
   tema anahtarı.

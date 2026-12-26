@@ -211,5 +211,5 @@ ECharts tek seferde tembel yüklenir (yaklaşık 1,1 MB sıkıştırılmamış).
 
 ## Şema
 
-```cc-schema chart
+```cv-schema chart
 ```

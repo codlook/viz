@@ -1,6 +1,6 @@
 // Profit & loss helpers: gross/net profit, margins, markup and break-even.
 
-import { CodlookChartError, ErrorCodes } from "../core/errors.js";
+import { CodlookVizError, ErrorCodes } from "../core/errors.js";
 import { Decimal, toDecimal } from "./decimal.js";
 import { add, divide } from "./money.js";
 
@@ -13,7 +13,7 @@ import { add, divide } from "./money.js";
  */
 function required(v, name) {
   const d = toDecimal(v);
-  if (d === null) throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, `${name} is required`);
+  if (d === null) throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, `${name} is required`);
   return d;
 }
 
@@ -94,7 +94,7 @@ export function priceFromMarkup(cost, markupPercent) {
  */
 export function priceFromMargin(cost, marginPercent) {
   const m = required(marginPercent, "margin");
-  if (m.gte(100)) throw new CodlookChartError(ErrorCodes.INVALID_AMOUNT, "margin must be < 100");
+  if (m.gte(100)) throw new CodlookVizError(ErrorCodes.INVALID_AMOUNT, "margin must be < 100");
   return required(cost, "cost").div(new Decimal(1).minus(m.div(100)));
 }
 

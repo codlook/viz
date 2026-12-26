@@ -148,7 +148,7 @@ export function generateSpecTypes(input) {
     );
   }
   out.push(
-    `/** Any component spec accepted by render(). */\nexport type CodlookChartSpec = ${
+    `/** Any component spec accepted by render(). */\nexport type CodlookVizSpec = ${
       names.join(" | ")
     };\n`,
   );
@@ -181,7 +181,7 @@ export async function collectSchemas() {
   }
   /** @type {Record<string, Schema>} */
   const dataSources = {};
-  for (const type of ["rest", "graphql", "websocket"]) {
+  for (const type of ["rest", "graphql", "websocket", "file", "odata"]) {
     const adapter = await lib.resolveDataSource(type);
     if (adapter.schema) dataSources[type] = adapter.schema;
   }

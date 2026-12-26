@@ -34,7 +34,7 @@ jobs:
         run: deno task pack
       - uses: actions/upload-artifact@v4
         with:
-          name: codlook-chart-dist
+          name: codlook-viz-dist
           path: |
             dist/
             release/*.tgz

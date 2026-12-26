@@ -2,6 +2,7 @@
 // the sample data's inferred fields so a dropped component shows something immediately.
 
 import { pickDefaults } from "./data.js";
+import { defaultBands, newGroup } from "./bands.js";
 
 /** @typedef {import("./data.js").FieldInfo} FieldInfo */
 /**
@@ -177,6 +178,23 @@ export const LIBRARY = [
     return { xField: dims[0], yField: dims[1] ?? dims[0], valueField: d.measure };
   }),
   {
+    id: "barcode",
+    type: "barcode",
+    label: "Barkod / QR",
+    icon: "▮▮",
+    category: "data",
+    size: { w: 3, h: 2 },
+    description: "Code128, EAN, UPC, ITF, QR; raporda görüntü olarak dışa aktarılır.",
+    build: (fields) => {
+      const text = fields.find((f) => !f.measure && f.type !== "date");
+      return {
+        type: "barcode",
+        format: "code128",
+        ...(text ? { field: text.name } : { value: "CODLOOK-001" }),
+      };
+    },
+  },
+  {
     id: "row",
     type: "row",
     label: "Satır (yan yana)",
@@ -247,6 +265,25 @@ export const TEMPLATES = [
       page: { size: "A4", orientation: "portrait" },
       components: [],
     }),
+  },
+  {
+    id: "banded-list",
+    label: "Bantlı liste",
+    kind: "report",
+    description: "Sayfa başlığı, detay satırları, grup ara toplamı ve genel toplam (bant düzeni).",
+    build: (fields) => {
+      const d = pickDefaults(fields);
+      /** @type {Record<string, unknown>} */
+      const bands = defaultBands(fields, { contentWidth: 180 });
+      if (d.dimension) bands.groups = [newGroup(d.dimension, 180)];
+      return {
+        type: "report",
+        title: "Bantlı liste",
+        page: { size: "A4", orientation: "portrait", margins: 15 },
+        bands,
+        components: [],
+      };
+    },
   },
   {
     id: "summary-report",

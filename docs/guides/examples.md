@@ -6,7 +6,7 @@ sayfanın devamında bileşen galerisi ve birleşik senaryolar yer alır.
 
 ## Örnek sayfalar
 
-```cc-gallery
+```cv-gallery
 [
   { "title": "Core: KPI satırı ve hesaplanmış alanlar", "description": "stat, text, html, row, column; filtre ve ifade şablonları.", "href": "../../examples/index.html", "tags": ["core"] },
   { "title": "Chart Engine", "description": "17 grafik türü, finansal ön ayarlar, eşikler, drill-down, dışa aktarma.", "href": "../../examples/charts.html", "tags": ["chart"] },
@@ -22,7 +22,7 @@ sayfanın devamında bileşen galerisi ve birleşik senaryolar yer alır.
 
 ## Benchmark sayfaları
 
-```cc-gallery
+```cv-gallery
 [
   { "title": "Charts", "href": "../../benchmarks/charts.html", "description": "Tür bazında ilk çizim, büyük seri modu." },
   { "title": "DataGrid", "href": "../../benchmarks/datagrid.html", "description": "Render, sıralama, filtre, arama, gruplama, heap." },
@@ -39,7 +39,7 @@ sayfanın devamında bileşen galerisi ve birleşik senaryolar yer alır.
 
 Kayıtlı her bileşen türü, açıklaması ve küçük bir canlı örnekle:
 
-```cc-components
+```cv-components
 ```
 
 ## Finans dashboard'u

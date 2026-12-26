@@ -100,7 +100,7 @@ export const BASELINES = {
       255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
     ],
   },
-  "table-grouped": { kind: "dom", hash: "0e3313b2", nodes: 78 },
-  "dashboard-kpis": { kind: "dom", hash: "cc6446e7", nodes: 45 },
-  "report-basic": { kind: "dom", hash: "3c29c5b5", nodes: 62 },
+  "table-grouped": { kind: "dom", hash: "bb2d32f8", nodes: 78 },
+  "dashboard-kpis": { kind: "dom", hash: "bf0f0028", nodes: 45 },
+  "report-basic": { kind: "dom", hash: "dbb5883c", nodes: 62 },
 };

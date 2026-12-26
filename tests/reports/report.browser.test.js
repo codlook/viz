@@ -36,7 +36,7 @@ const spec = {
   type: "report",
   title: "Cari Ekstre",
   subtitle: "Test raporu",
-  company: { name: "Codlook Chart A.Ş.", taxOffice: "Kadıköy", taxId: "1234567890" },
+  company: { name: "Codlook VIZ A.Ş.", taxOffice: "Kadıköy", taxId: "1234567890" },
   date: "2026-12-24",
   period: { from: "2026-01-01", to: "2026-02-28" },
   currency: "TRY",
@@ -83,25 +83,25 @@ test.browser("report renders header band, sections, footer and exports model/htm
   const handle = render(el, spec);
   await handle.ready;
   await new Promise((r) => setTimeout(r, 50));
-  assert.equal(el.querySelector(".cc-rp-title")?.textContent, "Cari Ekstre");
-  assert.ok(el.querySelector(".cc-rp-company")?.textContent?.includes("Kadıköy V.D. 1234567890"));
-  const meta = [...el.querySelectorAll(".cc-rp-meta dd")].map((d) => d.textContent);
+  assert.equal(el.querySelector(".cv-rp-title")?.textContent, "Cari Ekstre");
+  assert.ok(el.querySelector(".cv-rp-company")?.textContent?.includes("Kadıköy V.D. 1234567890"));
+  const meta = [...el.querySelectorAll(".cv-rp-meta dd")].map((d) => d.textContent);
   assert.deepEqual(meta, [
     "24.12.2026",
     "01.01.2026 – 28.02.2026",
     "TRY",
     "account ∈ {Acme, Beta}",
   ]);
-  const sections = el.querySelectorAll(".cc-rp-section");
+  const sections = el.querySelectorAll(".cv-rp-section");
   assert.equal(sections.length, 3);
-  assert.ok(sections[2].classList.contains("cc-rp-break-before"));
+  assert.ok(sections[2].classList.contains("cv-rp-break-before"));
   assert.equal(sections[2].querySelector("h3")?.textContent, "Hareketler");
   assert.equal(sections[0].textContent?.trim(), "Toplam 3 hareket.");
-  assert.equal(el.querySelectorAll(".cc-stat").length, 2);
-  assert.equal(el.querySelectorAll("tbody tr.cc-grid-row").length, 3);
-  assert.equal(el.querySelector(".cc-rp-wm")?.textContent, "TASLAK");
-  assert.equal(el.querySelector(".cc-rp-foot")?.textContent, "Cari EkstreSayfa 1 / 1");
-  assert.equal(el.querySelectorAll(".cc-rp-toolbar button").length, 5);
+  assert.equal(el.querySelectorAll(".cv-stat").length, 2);
+  assert.equal(el.querySelectorAll("tbody tr.cv-grid-row").length, 3);
+  assert.equal(el.querySelector(".cv-rp-wm")?.textContent, "TASLAK");
+  assert.equal(el.querySelector(".cv-rp-foot")?.textContent, "Cari EkstreSayfa 1 / 1");
+  assert.equal(el.querySelectorAll(".cv-rp-toolbar button").length, 6);
 
   const model = JSON.parse(/** @type {string} */ (await handle.export("model")));
   assert.deepEqual(model.sections.map((/** @type {any} */ s) => s.kind), [
@@ -173,7 +173,7 @@ test.browser("report with a chart section embeds the chart image and preview pag
   });
   await handle.ready;
   await new Promise((r) => setTimeout(r, 300));
-  assert.ok(el.classList.contains("cc-report-preview"), "preview class");
+  assert.ok(el.classList.contains("cv-report-preview"), "preview class");
   assert.equal(el.style.width, "297mm");
   const model = JSON.parse(/** @type {string} */ (await handle.export("model")));
   assert.deepEqual(
@@ -184,7 +184,7 @@ test.browser("report with a chart section embeds the chart image and preview pag
   assert.ok(model.sections[0].dataUrl.startsWith("data:image/png;base64,"));
   assert.ok(model.sections[0].width > 100);
   const html = await (/** @type {Blob} */ (await handle.export("html"))).text();
-  assert.ok(html.includes('<img class="cc-rp-chart" src="data:image/png;base64,'));
+  assert.ok(html.includes('<img class="cv-rp-chart" src="data:image/png;base64,'));
   assert.ok(html.includes("size: A4 landscape"));
   handle.destroy();
   el.remove();
@@ -198,11 +198,11 @@ test.browser("aging template renders bucket groups with subtotals", async () => 
   );
   await handle.ready;
   await new Promise((r) => setTimeout(r, 50));
-  const groups = [...el.querySelectorAll("tr.cc-group")].map((g) => g.textContent?.trim());
+  const groups = [...el.querySelectorAll("tr.cv-group")].map((g) => g.textContent?.trim());
   assert.equal(groups.length, 2);
   assert.ok(groups[0]?.includes("0 Vadesi gelmemiş") || groups[0]?.includes("1 1-30 gün"));
-  assert.equal(el.querySelectorAll("tr.cc-subtotal").length, 2);
-  assert.equal(el.querySelectorAll(".cc-stat").length, 3);
+  assert.equal(el.querySelectorAll("tr.cv-subtotal").length, 2);
+  assert.equal(el.querySelectorAll(".cv-stat").length, 3);
   handle.destroy();
   el.remove();
 });

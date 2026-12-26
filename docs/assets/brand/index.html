@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Codlook Chart – marka varlıkları</title>
+    <title>Codlook VIZ – marka varlıkları</title>
     <link rel="icon" href="icon.svg" />
     <style>
     :root {
@@ -77,19 +77,18 @@
       align-items: center;
       justify-content: center;
       gap: 72px;
-      background: linear-gradient(135deg, #0b2447 0%, #1d4ed8 100%);
+      background: #1d4ed8;
       color: #fff;
       border-radius: 0;
     }
     #social img {
-      width: 300px;
-      height: 300px;
-      filter: drop-shadow(0 24px 48px rgba(6, 20, 46, .45));
+      width: 260px;
+      height: 260px;
     }
     #social h2 {
       font-size: 92px;
       margin: 0;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: -3px;
       line-height: 1;
     }
@@ -125,32 +124,30 @@
   </head>
   <body>
     <main>
-      <h1>Codlook Chart – marka varlıkları</h1>
-      <p>Renk: raporlama mavisi (lacivert → kobalt) ve büyüme yeşili. SVG kaynakları bu klasörde; PNG'ler <code>deno task shots --only=brand-social,brand-icon</code> ile üretilir.</p>
+      <h1>Codlook VIZ – marka varlıkları</h1>
+      <p>Tek renk, tek fikir: C harfi ve içinde yarım beyin (veri → içgörü). Raporlama mavisi #1D4ED8, beyaz işaret. SVG kaynakları bu klasörde; PNG'ler <code>deno task shots --only=brand-social,brand-icon</code> ile üretilir.</p>
       <div class="row">
-        <div class="card"><img src="logo.svg" width="500" alt="Codlook Chart logosu" /></div>
+        <div class="card"><img src="logo.svg" width="500" alt="Codlook VIZ logosu" /></div>
         <div
-          class="card dark"><img src="logo-dark.svg" width="500" alt="Codlook Chart logosu, koyu zemin" /></div>
+          class="card dark"><img src="logo-dark.svg" width="500" alt="Codlook VIZ logosu, koyu zemin" /></div>
       </div>
       <div class="card sizes">
         <img src="icon.svg" width="128" height="128" alt="" /><img src="icon.svg" width="64" height="64" alt="" /><img src="icon.svg" width="32" height="32" alt="" /><img src="icon.svg" width="16" height="16" alt="" />
       </div>
       <h2>Palet</h2>
       <div class="swatches">
-        <div class="swatch"><div style="background:#0B2447"></div><span>Navy #0B2447</span></div>
         <div
           class="swatch"><div style="background:#1D4ED8"></div><span>Report blue #1D4ED8</span></div>
-        <div class="swatch"><div style="background:#2563EB"></div><span>Primary #2563EB</span></div>
         <div
-          class="swatch"><div style="background:#34D399"></div><span>Growth green #34D399</span></div>
+          class="swatch"><div style="background:#60A5FA"></div><span>Koyu zemin işareti #60A5FA</span></div>
         <div class="swatch"><div style="background:#F8FAFC"></div><span>Paper #F8FAFC</span></div>
         <div class="swatch"><div style="background:#0F172A"></div><span>Ink #0F172A</span></div>
       </div>
     </main>
     <section id="social" aria-label="GitHub social preview">
-      <img src="icon.svg" alt="" />
+      <img src="mark-white.svg" alt="" />
       <div>
-        <h2>Codlook <span>Chart</span></h2>
+        <h2>Codlook <span>VIZ</span></h2>
         <p>JSON in, dashboards out. Open-source, browser-native reporting &amp; BI engine.</p>
       </div>
     </section>

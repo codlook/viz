@@ -1,8 +1,8 @@
 /**
- * Error type used across Codlook Chart. Every error carries a machine-readable `code`
+ * Error type used across Codlook VIZ. Every error carries a machine-readable `code`
  * and, where relevant, the JSON path of the offending spec node.
  */
-export class CodlookChartError extends Error {
+export class CodlookVizError extends Error {
   /**
    * @param {string} code Machine-readable code, e.g. "SCHEMA_INVALID".
    * @param {string} message Human-readable message.
@@ -10,7 +10,7 @@ export class CodlookChartError extends Error {
    */
   constructor(code, message, info = {}) {
     super(message, info.cause !== undefined ? { cause: info.cause } : undefined);
-    this.name = "CodlookChartError";
+    this.name = "CodlookVizError";
     this.code = code;
     this.path = info.path ?? "";
     this.details = info.details;
@@ -41,14 +41,14 @@ export const ErrorCodes = Object.freeze({
 });
 
 /**
- * Wraps an unknown thrown value in a CodlookChartError if it is not one already.
+ * Wraps an unknown thrown value in a CodlookVizError if it is not one already.
  * @param {unknown} err
  * @param {string} code
  * @param {string} [path]
- * @returns {CodlookChartError}
+ * @returns {CodlookVizError}
  */
-export function toCodlookChartError(err, code, path) {
-  if (err instanceof CodlookChartError) return err;
+export function toCodlookVizError(err, code, path) {
+  if (err instanceof CodlookVizError) return err;
   const message = err instanceof Error ? err.message : String(err);
-  return new CodlookChartError(code, message, { path, cause: err });
+  return new CodlookVizError(code, message, { path, cause: err });
 }

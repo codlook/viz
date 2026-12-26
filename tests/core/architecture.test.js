@@ -65,14 +65,16 @@ test("architecture: src/index.js loads engines lazily and nothing else", async (
   if (!isDeno) return;
   const code = await Deno.readTextFile(new URL("index.js", SRC));
   const statics = specifiers(code).filter((s) =>
-    !/\.\/(charts|datagrid|maps|reports|dashboard|designer|datasource)\//.test(s)
+    !/\.\/(charts|datagrid|maps|reports|dashboard|designer|barcode|datasource)\//.test(s)
   );
   assert.deepEqual(statics, ["./core/index.js", "./core/registry.js"]);
-  for (const engine of ["charts", "datagrid", "maps", "reports", "dashboard", "designer"]) {
+  for (
+    const engine of ["charts", "datagrid", "maps", "reports", "dashboard", "designer", "barcode"]
+  ) {
     assert.ok(code.includes(`() => import("./${engine}/index.js")`), `${engine} is lazy`);
   }
   assert.ok(
-    !/^import .*\.\/(charts|datagrid|maps|reports|dashboard|designer)\//m.test(code),
+    !/^import .*\.\/(charts|datagrid|maps|reports|dashboard|designer|barcode)\//m.test(code),
     "no static engine import",
   );
 });

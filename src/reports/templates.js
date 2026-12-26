@@ -14,6 +14,7 @@
  * @property {Record<string, unknown>} [page]
  * @property {string} [watermark]
  * @property {boolean} [showToolbar]
+ * @property {unknown} [date] Report date (`false` hides it).
  * @property {Record<string, unknown>} [theme]
  */
 
@@ -455,4 +456,494 @@ export const templates = Object.freeze({
   stockReport,
   movementReport,
   executiveSummary,
+  bandedListReport,
+  invoiceReport,
 });
+
+// ---------------------------------------------------------------------------- banded templates
+
+/**
+ * Column plan for banded templates: `{ field, header, w, format?, align? }` laid out left to
+ * right from x = 0.
+ * @typedef {{ field: string, header: string, w: number, format?: unknown, align?: "left"|"center"|"right" }} BandColumn
+ */
+
+/** Formats rendered right-aligned (numbers); dates and text stay left. @param {unknown} f */
+const isNumericFormat = (f) =>
+  typeof f === "string"
+    ? /^(number|integer|currency|percent|decimal|compact)/.test(f)
+    : typeof f === "object" && f !== null &&
+      /number|currency|percent/.test(String(/** @type {any} */ (f).type ?? ""));
+
+/**
+ * Builds pageHeader/detail/footer items from a column plan.
+ * @param {BandColumn[]} columns
+ * @param {{ totals?: string[], label?: string }} [opts] Fields summed in footers.
+ */
+export function bandColumns(columns, opts = {}) {
+  let x = 0;
+  const placed = columns.map((c) => {
+    const item = { ...c, x };
+    x += c.w;
+    return item;
+  });
+  const header = placed.map((c) => ({
+    kind: "label",
+    x: c.x,
+    y: 1,
+    w: c.w,
+    h: 6,
+    text: c.header,
+    style: { bold: true, align: c.align ?? (isNumericFormat(c.format) ? "right" : "left") },
+  }));
+  const detail = placed.map((c) => ({
+    kind: "field",
+    x: c.x,
+    y: 0,
+    w: c.w,
+    h: 6,
+    field: c.field,
+    format: c.format,
+    header: c.header,
+    ...(c.align ? { style: { align: c.align } } : {}),
+  }));
+  const totals = opts.totals ?? [];
+  /** @param {string} scopeRows */
+  const footer = (scopeRows) => [
+    {
+      kind: "label",
+      x: 0,
+      y: 1,
+      w: placed[0]?.w ?? 40,
+      h: 6,
+      text: opts.label ?? "Toplam",
+      style: { bold: true },
+    },
+    ...placed.filter((c) => totals.includes(c.field)).map((c) => ({
+      kind: "field",
+      x: c.x,
+      y: 1,
+      w: c.w,
+      h: 6,
+      expr: `sum(${scopeRows}, '${c.field}')`,
+      format: c.format ?? "number",
+      style: { bold: true, align: c.align ?? "right" },
+    })),
+  ];
+  return { width: x, header, detail, footer };
+}
+
+/**
+ * Banded list report: title band, column headers on every page, optional group with subtotals,
+ * detail per row, page numbers and a grand-total band.
+ * @param {ReportBase & { rows?: Record<string, unknown>[], columns: BandColumn[], groupBy?: string, totals?: string[], parameters?: Record<string, unknown>[] }} p
+ */
+export function bandedListReport(p) {
+  const cols = bandColumns(p.columns, { totals: p.totals });
+  const title = p.title ?? "Liste";
+  /** @type {Record<string, unknown>} */
+  const bands = {
+    reportHeader: {
+      height: 22,
+      items: [
+        {
+          kind: "label",
+          x: 0,
+          y: 0,
+          w: cols.width,
+          h: 9,
+          text: "{{ title }}",
+          style: { fontSize: 16, bold: true },
+        },
+        ...(p.subtitle
+          ? [{
+            kind: "label",
+            x: 0,
+            y: 9,
+            w: cols.width,
+            h: 6,
+            text: p.subtitle,
+            style: { color: "#64748b" },
+          }]
+          : []),
+        ...(p.company?.name
+          ? [{
+            kind: "label",
+            x: cols.width - 70,
+            y: 0,
+            w: 70,
+            h: 6,
+            text: p.company.name,
+            style: { align: "right", bold: true },
+          }]
+          : []),
+        {
+          kind: "line",
+          x: 0,
+          y: 19,
+          w: cols.width,
+          h: 0,
+          style: { lineWidth: 1, color: "#2563eb" },
+        },
+      ],
+    },
+    pageHeader: {
+      height: 8,
+      background: "#f1f5f9",
+      items: [...cols.header, {
+        kind: "line",
+        x: 0,
+        y: 7.6,
+        w: cols.width,
+        h: 0,
+        style: { lineWidth: 0.4 },
+      }],
+    },
+    detail: { height: 6, items: cols.detail },
+    pageFooter: {
+      height: 8,
+      items: [
+        { kind: "label", x: 0, y: 1, w: 80, h: 6, text: "{{ date }}", style: { color: "#64748b" } },
+        {
+          kind: "label",
+          x: cols.width - 50,
+          y: 1,
+          w: 50,
+          h: 6,
+          text: "Sayfa {{ page }} / {{ pages }}",
+          style: { align: "right", color: "#64748b" },
+        },
+      ],
+    },
+    reportFooter: {
+      height: 10,
+      items: [
+        { kind: "line", x: 0, y: 0.5, w: cols.width, h: 0, style: { lineWidth: 0.8 } },
+        ...cols.footer("rows").map((i) => ({ ...i, y: 2 })),
+      ],
+    },
+    alternateBackground: "#f8fafc",
+  };
+  if (p.groupBy) {
+    bands.groups = [{
+      field: p.groupBy,
+      repeatHeader: true,
+      header: {
+        height: 7,
+        items: [{
+          kind: "field",
+          x: 0,
+          y: 0.5,
+          w: cols.width,
+          h: 6,
+          field: "group.keyText",
+          style: { bold: true, background: "#e2e8f0", padding: 1 },
+        }],
+      },
+      footer: {
+        height: 7,
+        items: bandColumns(p.columns, { totals: p.totals, label: "Ara toplam" }).footer(
+          "group.rows",
+        ).map((i) => ({ ...i, y: 0.5 })),
+      },
+    }];
+  }
+  const spec = base(p, title, [], p.rows);
+  spec.bands = bands;
+  if (p.parameters) spec.parameters = p.parameters;
+  return spec;
+}
+
+/**
+ * Invoice-style document: one page per invoice (group by invoice number), seller/buyer blocks in
+ * the group header, line items in the detail band, totals with VAT in the group footer.
+ * @param {ReportBase & { rows?: Record<string, unknown>[], invoiceField?: string, customerField?: string, dateField?: string, qtyField?: string, priceField?: string, vatRateField?: string, lineTotalField?: string, descriptionField?: string, logo?: string }} p
+ */
+export function invoiceReport(p) {
+  const inv = p.invoiceField ?? "invoice";
+  const cust = p.customerField ?? "customer";
+  const date = p.dateField ?? "date";
+  const desc = p.descriptionField ?? "description";
+  const qty = p.qtyField ?? "qty";
+  const price = p.priceField ?? "price";
+  const vat = p.vatRateField ?? "vatRate";
+  const total = p.lineTotalField ?? "total";
+  const muted = { color: "#64748b" };
+  const spec = base(p, p.title ?? "Fatura", [], p.rows);
+  spec.page = p.page ?? { size: "A4", orientation: "portrait", margins: 15 };
+  spec.date = p.date ?? true;
+  spec.bands = {
+    pageHeader: {
+      height: 6,
+      items: [{
+        kind: "label",
+        x: 130,
+        y: 0,
+        w: 50,
+        h: 5,
+        text: "Sayfa {{ page }} / {{ pages }}",
+        style: { align: "right", fontSize: 8, ...muted },
+      }],
+    },
+    groups: [{
+      field: inv,
+      pageBreak: "after",
+      header: {
+        height: 63,
+        items: [
+          ...(p.logo ? [{ kind: "image", x: 0, y: 0, w: 40, h: 16, src: p.logo }] : []),
+          {
+            kind: "label",
+            x: 0,
+            y: p.logo ? 18 : 0,
+            w: 90,
+            h: 6,
+            text: p.company?.name ?? "",
+            style: { bold: true, fontSize: 11 },
+          },
+          {
+            kind: "label",
+            x: 0,
+            y: p.logo ? 24 : 6,
+            w: 90,
+            h: 12,
+            text: [
+              p.company?.address,
+              p.company?.taxOffice && p.company?.taxId
+                ? `${p.company.taxOffice} V.D. ${p.company.taxId}`
+                : p.company?.taxId,
+              p.company?.phone,
+            ].filter(Boolean).join("\n"),
+            style: { fontSize: 8, ...muted },
+          },
+          {
+            kind: "label",
+            x: 120,
+            y: 0,
+            w: 60,
+            h: 10,
+            text: "FATURA",
+            style: { fontSize: 20, bold: true, align: "right", color: "#2563eb" },
+          },
+          {
+            kind: "label",
+            x: 120,
+            y: 11,
+            w: 30,
+            h: 5,
+            text: "Fatura No",
+            style: { fontSize: 8, ...muted },
+          },
+          {
+            kind: "field",
+            x: 150,
+            y: 11,
+            w: 30,
+            h: 5,
+            field: "group.keyText",
+            style: { align: "right", bold: true },
+          },
+          {
+            kind: "label",
+            x: 120,
+            y: 16,
+            w: 30,
+            h: 5,
+            text: "Tarih",
+            style: { fontSize: 8, ...muted },
+          },
+          {
+            kind: "field",
+            x: 150,
+            y: 16,
+            w: 30,
+            h: 5,
+            field: `row.${date}`,
+            format: "date",
+            style: { align: "right" },
+          },
+          { kind: "box", x: 0, y: 40, w: 180, h: 0.1, style: { border: "0.6pt #0f172a" } },
+          {
+            kind: "label",
+            x: 0,
+            y: 42,
+            w: 20,
+            h: 5,
+            text: "Sayın",
+            style: { fontSize: 8, ...muted },
+          },
+          {
+            kind: "field",
+            x: 0,
+            y: 47,
+            w: 110,
+            h: 6,
+            field: `row.${cust}`,
+            style: { bold: true, fontSize: 11 },
+          },
+          { kind: "box", x: 0, y: 55, w: 180, h: 7, style: { background: "#f1f5f9" } },
+          { kind: "label", x: 1, y: 56, w: 79, h: 5, text: "Açıklama", style: { bold: true } },
+          {
+            kind: "label",
+            x: 80,
+            y: 56,
+            w: 20,
+            h: 5,
+            text: "Miktar",
+            style: { bold: true, align: "right" },
+          },
+          {
+            kind: "label",
+            x: 100,
+            y: 56,
+            w: 30,
+            h: 5,
+            text: "Birim fiyat",
+            style: { bold: true, align: "right" },
+          },
+          {
+            kind: "label",
+            x: 130,
+            y: 56,
+            w: 20,
+            h: 5,
+            text: "KDV %",
+            style: { bold: true, align: "right" },
+          },
+          {
+            kind: "label",
+            x: 150,
+            y: 56,
+            w: 30,
+            h: 5,
+            text: "Tutar",
+            style: { bold: true, align: "right" },
+          },
+        ],
+      },
+      footer: {
+        height: 36,
+        items: [
+          { kind: "line", x: 0, y: 1, w: 180, h: 0, style: { lineWidth: 0.6 } },
+          {
+            kind: "label",
+            x: 110,
+            y: 4,
+            w: 40,
+            h: 5,
+            text: "Ara toplam",
+            style: { align: "right", ...muted },
+          },
+          {
+            kind: "field",
+            x: 150,
+            y: 4,
+            w: 30,
+            h: 5,
+            expr: `sum(group.rows, '${total}')`,
+            format: "currency",
+          },
+          {
+            kind: "label",
+            x: 110,
+            y: 10,
+            w: 40,
+            h: 5,
+            text: "KDV",
+            style: { align: "right", ...muted },
+          },
+          {
+            kind: "field",
+            x: 150,
+            y: 10,
+            w: 30,
+            h: 5,
+            expr: `sum(pluck(group.rows, '${total}')) * 0 + sum(group.rows, '_vat')`,
+            format: "currency",
+            when: "false",
+          },
+          {
+            kind: "field",
+            x: 150,
+            y: 10,
+            w: 30,
+            h: 5,
+            expr: `sum(group.rows, '${total}') * (first(group.rows, '${vat}') / 100)`,
+            format: "currency",
+          },
+          { kind: "box", x: 108, y: 17, w: 72, h: 8, style: { background: "#2563eb", radius: 1 } },
+          {
+            kind: "label",
+            x: 110,
+            y: 18.5,
+            w: 40,
+            h: 5,
+            text: "Genel toplam",
+            style: { align: "right", bold: true, color: "#ffffff" },
+          },
+          {
+            kind: "field",
+            x: 150,
+            y: 18.5,
+            w: 28,
+            h: 5,
+            expr: `sum(group.rows, '${total}') * (1 + first(group.rows, '${vat}') / 100)`,
+            format: "currency",
+            style: { bold: true, color: "#ffffff" },
+          },
+          {
+            kind: "label",
+            x: 0,
+            y: 28,
+            w: 120,
+            h: 6,
+            text: p.watermark ? "" : "Teşekkür ederiz.",
+            style: { fontSize: 8, ...muted },
+          },
+        ],
+      },
+    }],
+    detail: {
+      height: 7,
+      items: [
+        { kind: "field", x: 1, y: 1, w: 79, h: 5, field: desc, header: "Açıklama" },
+        { kind: "field", x: 80, y: 1, w: 20, h: 5, field: qty, format: "number", header: "Miktar" },
+        {
+          kind: "field",
+          x: 100,
+          y: 1,
+          w: 30,
+          h: 5,
+          field: price,
+          format: "currency",
+          header: "Birim fiyat",
+        },
+        { kind: "field", x: 130, y: 1, w: 20, h: 5, field: vat, format: "number", header: "KDV %" },
+        {
+          kind: "field",
+          x: 150,
+          y: 1,
+          w: 30,
+          h: 5,
+          field: total,
+          format: "currency",
+          header: "Tutar",
+        },
+        { kind: "line", x: 0, y: 6.8, w: 180, h: 0, style: { lineWidth: 0.2, color: "#e2e8f0" } },
+      ],
+    },
+    pageFooter: {
+      height: 6,
+      items: [{
+        kind: "label",
+        x: 0,
+        y: 0,
+        w: 180,
+        h: 5,
+        text: "{{ date }}",
+        style: { fontSize: 8, align: "center", ...muted },
+      }],
+    },
+  };
+  return spec;
+}

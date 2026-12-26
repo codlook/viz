@@ -68,7 +68,7 @@ test.browser("portal: shell, navigation, breadcrumbs, TOC, pager, live block, co
   assert.equal(el.querySelector(".dp-article h1")?.textContent, "Giriş");
   assert.ok(el.querySelectorAll(".dp-toc a").length >= 3, "toc built from h2/h3");
   assert.ok(
-    el.querySelector(".dp-version-block .cc-stat-value"),
+    el.querySelector(".dp-version-block .cv-stat-value"),
     "version KPIs rendered by stat component",
   );
   assert.ok(el.querySelector(".dp-article .md-table"), "markdown table");
@@ -78,18 +78,18 @@ test.browser("portal: shell, navigation, breadcrumbs, TOC, pager, live block, co
   );
   // live example renders a real chart and re-renders on edit
   const live = /** @type {HTMLElement} */ (el.querySelector(".dp-live"));
-  assert.ok(live.querySelector(".lv-output .cc-chart"), "live block rendered a chart");
+  assert.ok(live.querySelector(".lv-output .cv-chart"), "live block rendered a chart");
   const ta = /** @type {HTMLTextAreaElement} */ (live.querySelector(".lv-editor"));
   ta.value = ta.value.replace('"type": "chart"', '"type": "table"');
   ta.dispatchEvent(new Event("input"));
   await tick(500);
-  assert.ok(live.querySelector(".lv-output .cc-grid"), "edit switched the live block to a table");
+  assert.ok(live.querySelector(".lv-output .cv-grid"), "edit switched the live block to a table");
   ta.value = "{ bozuk";
   ta.dispatchEvent(new Event("input"));
   await tick(500);
   assert.match(live.querySelector(".lv-status")?.textContent ?? "", /JSON hatası/);
   assert.ok(
-    live.querySelector(".lv-output .cc-grid"),
+    live.querySelector(".lv-output .cv-grid"),
     "last valid render stays while JSON is invalid",
   );
   // navigation through the router
@@ -123,10 +123,10 @@ test.browser("portal: generated blocks – schema tables, component gallery, ven
   const chartTable =
     /** @type {HTMLElement} */ (el.querySelector("#chart ~ .dp-schema, #chart + .dp-block"));
   assert.ok(chartTable, "chart schema block follows its heading");
-  const rows = el.querySelectorAll(".dp-schema .cc-grid tbody tr").length;
+  const rows = el.querySelectorAll(".dp-schema .cv-grid tbody tr").length;
   assert.ok(rows > 100, `schema rows come from live schemas (${rows})`);
   assert.ok(
-    [...el.querySelectorAll(".dp-schema .cc-grid tbody td")].some((td) =>
+    [...el.querySelectorAll(".dp-schema .cv-grid tbody td")].some((td) =>
       td.textContent?.includes("candlestick")
     ),
     "chart kinds listed",
@@ -137,7 +137,7 @@ test.browser("portal: generated blocks – schema tables, component gallery, ven
   const cards = el.querySelectorAll(".dp-card");
   assert.ok(cards.length >= 11, `component gallery lists every registered type (${cards.length})`);
   assert.ok(
-    el.querySelector('.dp-card[data-type="chart"] .cc-chart'),
+    el.querySelector('.dp-card[data-type="chart"] .cv-chart'),
     "gallery card renders a live chart",
   );
   assert.ok(
@@ -154,7 +154,7 @@ test.browser("portal: generated blocks – schema tables, component gallery, ven
   await tick(100);
   await settled(portal, el);
   assert.ok(
-    el.querySelectorAll(".dp-block .cc-grid tbody tr").length >= 6,
+    el.querySelectorAll(".dp-block .cv-grid tbody tr").length >= 6,
     "vendor table from manifest",
   );
   router.set("#/security");
@@ -165,7 +165,7 @@ test.browser("portal: generated blocks – schema tables, component gallery, ven
   await tick(100);
   await settled(portal, el);
   assert.equal(
-    el.querySelector(".dp-article h1")?.textContent?.includes("Codlook Chart"),
+    el.querySelector(".dp-article h1")?.textContent?.includes("Codlook VIZ"),
     true,
     "root ARCHITECTURE.md rendered",
   );
@@ -197,11 +197,11 @@ test.browser("portal: search dialog, theme toggle, playground presets and design
   assert.equal(el.querySelector(".dp-article h1")?.textContent, "Chart Engine");
   assert.equal(portal.dialog.open, false, "dialog closed after choosing");
   // theme
-  assert.equal(el.dataset.ccMode, "light");
+  assert.equal(el.dataset.cvMode, "light");
   portal.applyTheme("dark");
-  assert.equal(el.dataset.ccMode, "dark");
+  assert.equal(el.dataset.cvMode, "dark");
   assert.equal(
-    el.querySelector(".dp-live .cc-root")?.getAttribute("data-cc-mode"),
+    el.querySelector(".dp-live .cv-root")?.getAttribute("data-cv-mode"),
     "dark",
     "live blocks follow the theme",
   );
@@ -211,16 +211,16 @@ test.browser("portal: search dialog, theme toggle, playground presets and design
   await tick(100);
   await settled(portal, el);
   const pg = /** @type {HTMLElement} */ (el.querySelector(".dp-playground"));
-  assert.ok(pg.querySelector(".dp-pg-live .cc-grid"), "preset rendered");
+  assert.ok(pg.querySelector(".dp-pg-live .cv-grid"), "preset rendered");
   const select = /** @type {HTMLSelectElement} */ (pg.querySelector(".dp-select"));
   select.value = "kpis";
   select.dispatchEvent(new Event("change"));
   await tick(300);
-  assert.ok(pg.querySelectorAll(".dp-pg-live .cc-stat").length >= 4, "preset switch re-rendered");
+  assert.ok(pg.querySelectorAll(".dp-pg-live .cv-stat").length >= 4, "preset switch re-rendered");
   /** @type {HTMLElement} */ (pg.querySelector('.dp-seg[data-mode="designer"]')).click();
   await tick(400);
   assert.ok(
-    pg.querySelector(".dp-pg-designer.cc-designer"),
+    pg.querySelector(".dp-pg-designer.cv-designer"),
     "designer mounted with the current spec",
   );
   const inst = /** @type {any} */ ([...portal.pageHandles].at(-1)?.instance);
@@ -312,7 +312,7 @@ test.browser("portal: every English page renders without errors", async () => {
     await tick(150);
     if (!el.querySelector(".dp-article h1")) problems.push(`${page.id}: no h1`);
     if (el.querySelector(".dp-notice")) problems.push(`${page.id}: fell back to Turkish`);
-    for (const err of el.querySelectorAll(".dp-article .cc-error, .dp-article .dp-error")) {
+    for (const err of el.querySelectorAll(".dp-article .cv-error, .dp-article .dp-error")) {
       problems.push(`${page.id}: ${err.textContent?.slice(0, 120)}`);
     }
     for (const status of el.querySelectorAll(".dp-article .lv-status[data-kind='error']")) {
@@ -341,7 +341,7 @@ test.browser("portal: every page renders without errors", async () => {
     }
     await tick(150);
     if (!el.querySelector(".dp-article h1")) problems.push(`${page.id}: no h1`);
-    for (const err of el.querySelectorAll(".dp-article .cc-error, .dp-article .dp-error")) {
+    for (const err of el.querySelectorAll(".dp-article .cv-error, .dp-article .dp-error")) {
       problems.push(`${page.id}: ${err.textContent?.slice(0, 120)}`);
     }
     for (const status of el.querySelectorAll(".dp-article .lv-status[data-kind='error']")) {

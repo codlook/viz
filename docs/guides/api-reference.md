@@ -8,20 +8,20 @@ içe nesneleri, `anahtar[].alt` dizi öğelerini gösterir.
 
 ### Çekirdek
 
-| Dışa aktarım                                                                                       | Açıklama                                                                                 |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `render(target, spec, options)`                                                                    | Bileşeni çizer, `Handle` döndürür                                                        |
-| `Handle`                                                                                           | `ready`, `on`, `update`, `setData`, `setFilters`, `export`, `destroy`, `instance`, `ctx` |
-| `prepareSpec(spec)` / `prepareSpecSync(spec)`                                                      | Doğrulama + geçiş + varsayılanlar (asenkron sürüm tembel bileşeni yükler)                |
-| `validate(schema, value)`                                                                          | `[{ path, message }]`                                                                    |
-| `assertValid(schema, value)`, `applyDefaults(schema, value)`, `jsonType(v)`                        | Şema yardımcıları                                                                        |
-| `BASE_SCHEMA`, `CURRENT_SPEC_VERSION`, `VERSION`                                                   | Sabitler                                                                                 |
-| `migrate(spec)`, `registerMigration(from, fn)`                                                     | Spec sürüm geçişleri                                                                     |
-| `registerComponent`, `registerLazyComponent`, `resolveComponent`, `hasComponent`, `listComponents` | Bileşen registry'si                                                                      |
-| `registerDataSource`, `registerLazyDataSource`, `resolveDataSource`, `hasDataSource`               | Veri kaynağı registry'si                                                                 |
-| `Component`, `RenderContext`, `mountChild`, `isVisible`                                            | Bileşen yazarları için temel sınıflar                                                    |
-| `Emitter`                                                                                          | Olay yayımlayıcı (`on`, `off`, `emit`, `once`)                                           |
-| `CodlookChartError`, `ErrorCodes`, `toCodlookChartError`                                                 | Hata modeli                                                                              |
+| Dışa aktarım                                                                                       | Açıklama                                                                                              |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `render(target, spec, options)`                                                                    | Bileşeni çizer, `Handle` döndürür                                                                     |
+| `Handle`                                                                                           | `ready`, `on`, `update`, `setData`, `setFilters`, `setParams`, `export`, `destroy`, `instance`, `ctx` |
+| `prepareSpec(spec)` / `prepareSpecSync(spec)`                                                      | Doğrulama + geçiş + varsayılanlar (asenkron sürüm tembel bileşeni yükler)                             |
+| `validate(schema, value)`                                                                          | `[{ path, message }]`                                                                                 |
+| `assertValid(schema, value)`, `applyDefaults(schema, value)`, `jsonType(v)`                        | Şema yardımcıları                                                                                     |
+| `BASE_SCHEMA`, `CURRENT_SPEC_VERSION`, `VERSION`                                                   | Sabitler                                                                                              |
+| `migrate(spec)`, `registerMigration(from, fn)`                                                     | Spec sürüm geçişleri                                                                                  |
+| `registerComponent`, `registerLazyComponent`, `resolveComponent`, `hasComponent`, `listComponents` | Bileşen registry'si                                                                                   |
+| `registerDataSource`, `registerLazyDataSource`, `resolveDataSource`, `hasDataSource`               | Veri kaynağı registry'si                                                                              |
+| `Component`, `RenderContext`, `mountChild`, `isVisible`                                            | Bileşen yazarları için temel sınıflar                                                                 |
+| `Emitter`                                                                                          | Olay yayımlayıcı (`on`, `off`, `emit`, `once`)                                                        |
+| `CodlookVizError`, `ErrorCodes`, `toCodlookVizError`                                               | Hata modeli                                                                                           |
 
 ### Veri ve ifadeler
 
@@ -62,81 +62,81 @@ içe nesneleri, `anahtar[].alt` dizi öğelerini gösterir.
 
 ## Temel şema (tüm bileşenler)
 
-```cc-schema base
+```cv-schema base
 ```
 
 ## Bileşen şemaları
 
 ### chart
 
-```cc-schema chart
+```cv-schema chart
 ```
 
 ### table
 
-```cc-schema table
+```cv-schema table
 ```
 
 ### map
 
-```cc-schema map
+```cv-schema map
 ```
 
 ### report
 
-```cc-schema report
+```cv-schema report
 ```
 
 ### dashboard
 
-```cc-schema dashboard
+```cv-schema dashboard
 ```
 
 ### designer
 
-```cc-schema designer
+```cv-schema designer
 ```
 
 ### stat
 
-```cc-schema stat
+```cv-schema stat
 ```
 
 ### text
 
-```cc-schema text
+```cv-schema text
 ```
 
 ### html
 
-```cc-schema html
+```cv-schema html
 ```
 
 ### row
 
-```cc-schema row
+```cv-schema row
 ```
 
 ### column
 
-```cc-schema column
+```cv-schema column
 ```
 
 ## Veri kaynağı şemaları
 
 ### rest
 
-```cc-schema datasource:rest
+```cv-schema datasource:rest
 ```
 
 ### graphql
 
-```cc-schema datasource:graphql
+```cv-schema datasource:graphql
 ```
 
 ### websocket
 
-```cc-schema datasource:websocket
+```cv-schema datasource:websocket
 ```
 
 ## Olaylar
