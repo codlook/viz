@@ -54,7 +54,7 @@ Bu proje Semantic Versioning kullanır.
   kaldırıldı.
 
 - **Proje adı LookChart → Codlook VIZ.** npm paketi `codlook-viz`, depo
-  `github.com/codlook/codlook-viz`, dist yolları `dist/codlook-viz/…`, CSS/ID öneki `lc-` → `cv-`,
+  `github.com/codlook/viz`, canlı site `viz.codlook.com` (`CNAME`), dist yolları `dist/codlook-viz/…`, CSS/ID öneki `lc-` → `cv-`,
   CSS değişkenleri `--cv-*`, `data-cv-*` öznitelikleri, `CodlookVizError`, `CodlookVizSpec`.
   Yayınlanmış sürüm olmadığı için geçiş adımı yok.
 - Marka: `docs/assets/brand/` altında sade ikon (C harfi ve yarım beyin, raporlama mavisi #1D4ED8),
