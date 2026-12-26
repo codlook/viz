@@ -78,6 +78,8 @@ test("docs: every relative link in pages, root markdown and entry pages resolves
       if (href.startsWith("#")) continue;
       const path = href.split("#")[0].split("?")[0];
       if (!path) continue;
+      // dist/ is build output (deno task build), absent in a fresh checkout; pages hide those links at runtime.
+      if (/^(\.\/)?dist\//.test(path)) continue;
       const target = path.startsWith("/") ? new URL(path.slice(1), ROOT) : new URL(path, file);
       if (!(await exists(target))) broken.push(`${href} ← ${file.pathname}`);
     }
