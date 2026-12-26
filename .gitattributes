@@ -7,3 +7,5 @@
 *.woff2 binary
 *.ttf binary
 *.tgz binary
+# vendor/: üçüncü parti dosyalar bayt bayt kaynağıyla aynı kalır (SHA-256 kilidi), satır sonu dönüşümü yok
+vendor/** -text
