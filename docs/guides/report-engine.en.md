@@ -129,7 +129,7 @@ their own `data`/`datasource`.
 
 ## Banded layout
 
-The **band** model of classic report designers (DevExpress, Crystal, Jasper): every band is a strip
+The **band** model of classic report designers: every band is a strip
 on the paper, its items are absolutely positioned in millimetres, and the engine distributes rows
 into bands and paginates. Bands: `reportHeader`, `pageHeader`, `groups[].header`, `detail`,
 `groups[].footer`, `pageFooter`, `reportFooter`.

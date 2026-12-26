@@ -29,7 +29,7 @@ export const MESSAGES = defineMessages("designer", {
     reset: "Sıfırla",
     resetTitle: "Kaydedilmiş taslağı sil ve başlangıç belgesine dön",
     bands: "Bantlar",
-    bandsTitle: "Bantlı (DevExpress/Crystal tarzı) düzen ekle veya kaldır",
+    bandsTitle: "Bantlı düzen ekle veya kaldır",
     documentInfo: "{type} · {count} bileşen",
 
     // Left panel: palette, outline
@@ -498,8 +498,7 @@ export const MESSAGES = defineMessages("designer", {
     bandsZebraHelp: "Çift detay satırlarının arka planı.",
     bandsFooterAtBottom: "Rapor altlığı sayfa sonunda",
     bandsPageHeaderFirst: "İlk sayfada sayfa başlığı üstte",
-    bandsPageHeaderFirstHelp:
-      "Açıkken ilk sayfada sayfa başlığı rapor başlığının üstüne çizilir (DevExpress sırası).",
+    bandsPageHeaderFirstHelp: "Açıkken ilk sayfada sayfa başlığı rapor başlığının üstüne çizilir.",
     bandsPageHeaderOnFirst: "İlk sayfada sayfa başlığı",
 
     // Library and component type names
@@ -601,7 +600,7 @@ export const MESSAGES = defineMessages("designer", {
     reset: "Reset",
     resetTitle: "Delete the saved draft and return to the initial document",
     bands: "Bands",
-    bandsTitle: "Add or remove a banded (DevExpress/Crystal style) layout",
+    bandsTitle: "Add or remove a banded layout",
     documentInfo: "{type} · components: {count}",
 
     // Left panel: palette, outline
@@ -1072,7 +1071,7 @@ export const MESSAGES = defineMessages("designer", {
     bandsFooterAtBottom: "Report footer at page bottom",
     bandsPageHeaderFirst: "Page header on top of the first page",
     bandsPageHeaderFirstHelp:
-      "When on, the first page draws the page header above the report header (DevExpress order).",
+      "When on, the first page draws the page header above the report header.",
     bandsPageHeaderOnFirst: "Page header on the first page",
 
     // Library and component type names

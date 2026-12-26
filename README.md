@@ -129,13 +129,6 @@ covers React, Vue, Svelte, Angular, Web Components, Vite / webpack and SSR (Next
 SvelteKit). Server stacks such as ASP.NET, Spring or Laravel only need to serve the JSON and the
 data; Flutter and other native shells embed the page in a WebView.
 
-## How it compares
-
-A feature-by-feature comparison with DevExpress Reporting and Syncfusion / Bold Reports, with
-weighted scores and the gaps still open, lives in [reports/COMPARISON.md](reports/COMPARISON.md)
-(Turkish). In short: strongest on cost, zero-server deployment, financial accuracy and security
-model; behind on server-side scheduling, RTL and a formal accessibility audit.
-
 ## Screenshots
 
 | Charts | DataGrid | Designer |

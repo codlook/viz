@@ -17,7 +17,6 @@ const EXTRA = [
   "RELEASE-NOTES.md",
   "CHANGELOG.md",
   "LICENSE-AUDIT.md",
-  "reports/COMPARISON.md",
   "index.html",
   "examples/index.html",
   "examples/core.html",

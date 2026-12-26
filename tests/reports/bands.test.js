@@ -212,7 +212,7 @@ test("bands: resolvePages gives absolute mm positions, page numbers and formatte
   const title = p.items.find((i) => i.band === "reportHeader" && i.kind === "text");
   assert.equal(title?.text, "Test");
   assert.equal(title?.x, 15);
-  assert.equal(title?.y, 10, "page 1: report header first (Crystal order)");
+  assert.equal(title?.y, 10, "page 1: report header first");
   const pageNo = p.items.find((i) => i.text?.startsWith("Sayfa"));
   assert.equal(pageNo?.text, "Sayfa 1 / 1");
   assert.ok((pageNo?.y ?? 0) > (title?.y ?? 0), "page header follows the report header on page 1");

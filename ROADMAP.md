@@ -143,7 +143,7 @@ Durum göstergeleri: `[ ]` planlandı, `[~]` devam ediyor, `[x]` tamamlandı ve 
 - [x] Framework entegrasyon rehberi (React, Vue, Svelte, Angular, SSR)
 - [ ] Linux headless görsel baseline'ı – Linux makinede `deno task test:browser --record-visual`
 
-## 0.3.0 – Rakip boşlukları (bkz. [reports/COMPARISON.md](reports/COMPARISON.md))
+## 0.3.0 – Ticari ürünlere göre açık kalan özellikler
 
 - [x] Banded rapor tasarımcısı (grup başlığı/detay/altlık, alan sürükleme, mutlak konum)
 - [x] Alt rapor (`subreport`) ve rapor parametre paneli

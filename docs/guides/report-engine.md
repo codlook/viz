@@ -129,7 +129,7 @@ olabilir.
 
 ## Bantlı düzen
 
-Klasik rapor tasarımcılarındaki (DevExpress, Crystal, Jasper) **bant** modeli: her bant kâğıt
+Klasik rapor tasarımcılarındaki **bant** modeli: her bant kâğıt
 üzerinde bir şerittir, öğeleri milimetre cinsinden mutlak konumludur ve motor satırları bantlara
 dağıtıp sayfalar. Bantlar: `reportHeader`, `pageHeader`, `groups[].header`, `detail`,
 `groups[].footer`, `pageFooter`, `reportFooter`.

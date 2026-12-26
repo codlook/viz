@@ -82,7 +82,7 @@ import { pageGeometry } from "./model.js";
  * @property {string} [alternateBackground] Background of every second detail row.
  * @property {boolean} [reportFooterAtBottom]
  * @property {boolean} [pageHeaderOnFirstPage] Default true.
- * @property {boolean} [pageHeaderFirst] First page: page header above the report header (DevExpress order). Default false: report header first (Crystal order).
+ * @property {boolean} [pageHeaderFirst] First page: page header above the report header. Default false: report header first.
  */
 
 /**

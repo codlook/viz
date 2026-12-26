@@ -130,13 +130,6 @@ React, Vue, Svelte, Angular, Web Components, Vite / webpack ve SSR (Next.js, Nux
 kullanımını anlatır. ASP.NET, Spring, Laravel gibi sunucu yığınlarının yalnızca JSON'u ve veriyi
 sunması yeterlidir; Flutter ve diğer native kabuklar sayfayı WebView içinde gömer.
 
-## Rakiplerle karşılaştırma
-
-DevExpress Reporting ve Syncfusion / Bold Reports ile özellik özellik karşılaştırma, ağırlıklı puanlar
-ve hâlâ açık olan eksikler [reports/COMPARISON.md](reports/COMPARISON.md) dosyasında. Kısaca:
-maliyet, sunucusuz dağıtım, finansal doğruluk ve güvenlik modelinde güçlü; sunucu tarafı planlama,
-RTL ve resmî erişilebilirlik denetiminde geride.
-
 ## Ekran görüntüleri
 
 | Grafikler | DataGrid | Designer |
