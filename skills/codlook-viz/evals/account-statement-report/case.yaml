@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: account-statement-report
+expected_outcome: |
+  A valid Codlook VIZ report spec (statement.json) with embedded data, company/period header,
+  three stat KPIs (debit, credit, balance), a monthly debit/credit bar chart, a transactions table
+  that starts on a new page with debit/credit sums and blankZero, and a footer with date and page
+  numbers. It passes check-spec.js and renders without errors.
+context:
+  scaffold_script: place-files.sh

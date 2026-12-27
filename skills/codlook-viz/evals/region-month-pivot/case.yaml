@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: region-month-pivot
+expected_outcome: |
+  A valid Codlook VIZ pivot spec (pivot.json) with rows=region, columns=date grouped by month,
+  values = sum(amount) and countDistinct(customer), row and column totals on, TRY currency format,
+  a filter excluding amount < 1000, and 8-10 embedded sample rows. It passes check-spec.js and
+  renders without errors.

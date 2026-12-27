@@ -1,0 +1,79 @@
+[
+  {
+    "date": "2026-01-03",
+    "doc": "FTR-2026-0012",
+    "description": "Satış faturası",
+    "debit": 18500,
+    "credit": 0
+  },
+  {
+    "date": "2026-01-15",
+    "doc": "TAH-0101",
+    "description": "Havale tahsilatı",
+    "debit": 0,
+    "credit": 10000
+  },
+  {
+    "date": "2026-01-28",
+    "doc": "FTR-2026-0041",
+    "description": "Satış faturası",
+    "debit": 7250.5,
+    "credit": 0
+  },
+  {
+    "date": "2026-02-02",
+    "doc": "TAH-0117",
+    "description": "Çek tahsilatı",
+    "debit": 0,
+    "credit": 15750.5
+  },
+  {
+    "date": "2026-02-11",
+    "doc": "FTR-2026-0078",
+    "description": "Satış faturası",
+    "debit": 22400,
+    "credit": 0
+  },
+  {
+    "date": "2026-02-20",
+    "doc": "IAD-0009",
+    "description": "İade faturası",
+    "debit": 0,
+    "credit": 1200
+  },
+  {
+    "date": "2026-02-27",
+    "doc": "TAH-0133",
+    "description": "Havale tahsilatı",
+    "debit": 0,
+    "credit": 20000
+  },
+  {
+    "date": "2026-03-05",
+    "doc": "FTR-2026-0112",
+    "description": "Satış faturası",
+    "debit": 9800,
+    "credit": 0
+  },
+  {
+    "date": "2026-03-14",
+    "doc": "FTR-2026-0126",
+    "description": "Hizmet faturası",
+    "debit": 4500,
+    "credit": 0
+  },
+  {
+    "date": "2026-03-21",
+    "doc": "TAH-0150",
+    "description": "Kredi kartı tahsilatı",
+    "debit": 0,
+    "credit": 12000
+  },
+  {
+    "date": "2026-03-30",
+    "doc": "FTR-2026-0149",
+    "description": "Satış faturası",
+    "debit": 6300,
+    "credit": 0
+  }
+]

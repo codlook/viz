@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: secure-sales-dashboard
+expected_outcome: |
+  A valid Codlook VIZ dashboard spec (dashboard.json) with region and channel filters, two stat
+  widgets, a monthly line chart, a category donut and a region-grouped table, all fed by the
+  /api/secure/sales REST source. The bearer token is NOT written into the JSON; it is passed as an
+  auth provider in the render() options inside dashboard.html. The spec passes check-spec.js and
+  renders in the browser without a .cv-error box.
