@@ -36,16 +36,16 @@ the same JSON works from any backend (.NET, Java, PHP, Python, Node, a plain fil
 
 ## Highlights
 
-| | |
-| --- | --- |
+|                                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **One schema, every component** | `chart` (17 types, 7 financial presets), `table` (virtual scrolling, grouping, inline editing, 100k rows), `pivot`, `map` (Leaflet / ECharts, 81 Turkish provinces built in), `report` (banded layout, groups, running totals, parameters, `subreport`, A4/A3/Letter), `barcode` (Code128 / EAN / UPC / QR), `dashboard` (grid layout, global filters, cross-filtering), `stat`, `text`, `html`, `row`, `column` and a visual `designer` with a band editor. |
-| **Exports** | PDF, Excel, Word (DOCX), HTML, CSV and PNG, generated in the browser. |
-| **Money that adds up** | Financial functions run on decimal.js: VAT, discounts, withholding, FX, aging, installments, profit and loss, Decimal aggregators. No floating-point cents lost. |
-| **Any backend** | REST (pagination, retry, caching, auth providers), GraphQL (Relay connections), OData v4, WebSocket streams, CSV / JSON / XLSX files, static data. Named sources are fetched once and shared between components. |
-| **Secure by construction** | No `eval` / `Function`, a sandboxed expression engine, an allow-listed HTML sanitizer, prototype-pollution guards, URL scheme checks. Secrets never live in a spec: auth providers are passed to `render`, never serialized. |
-| **Multilingual** | The site and the component UI ship in Turkish and English and pick the visitor's browser language; a new language is one dictionary file for the site and `addLanguage()` for the library. Number and date formats follow any `Intl` locale. |
-| **Measured, not estimated** | 100k-row grid first paint 333 ms, 1M-row pipeline 2.0 s / 89 MB, 100k-point chart 352 ms, 10k markers 103 ms. Every number comes from the `benchmarks/` pages you can rerun; see [reports/BENCHMARKS.md](reports/BENCHMARKS.md). |
-| **Small and lazy** | Core is 53 KB gzip; engines and vendored libraries (ECharts, Leaflet, decimal.js, ExcelJS, pdfmake) load only when a spec uses them. |
+| **Exports**                     | PDF, Excel, Word (DOCX), HTML, CSV and PNG, generated in the browser.                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Money that adds up**          | Financial functions run on decimal.js: VAT, discounts, withholding, FX, aging, installments, profit and loss, Decimal aggregators. No floating-point cents lost.                                                                                                                                                                                                                                                                                             |
+| **Any backend**                 | REST (pagination, retry, caching, auth providers), GraphQL (Relay connections), OData v4, WebSocket streams, CSV / JSON / XLSX files, static data. Named sources are fetched once and shared between components.                                                                                                                                                                                                                                             |
+| **Secure by construction**      | No `eval` / `Function`, a sandboxed expression engine, an allow-listed HTML sanitizer, prototype-pollution guards, URL scheme checks. Secrets never live in a spec: auth providers are passed to `render`, never serialized.                                                                                                                                                                                                                                 |
+| **Multilingual**                | The site and the component UI ship in Turkish and English and pick the visitor's browser language; a new language is one dictionary file for the site and `addLanguage()` for the library. Number and date formats follow any `Intl` locale.                                                                                                                                                                                                                 |
+| **Measured, not estimated**     | 100k-row grid first paint 333 ms, 1M-row pipeline 2.0 s / 89 MB, 100k-point chart 352 ms, 10k markers 103 ms. Every number comes from the `benchmarks/` pages you can rerun; see [reports/BENCHMARKS.md](reports/BENCHMARKS.md).                                                                                                                                                                                                                             |
+| **Small and lazy**              | Core is 53 KB gzip; engines and vendored libraries (ECharts, Leaflet, decimal.js, ExcelJS, pdfmake) load only when a spec uses them.                                                                                                                                                                                                                                                                                                                         |
 
 ## Quick start
 
@@ -92,52 +92,103 @@ A dashboard with a shared REST source, two global filters, a KPI, a chart and a 
   },
   "filters": [
     { "field": "date", "label": "Date", "type": "daterange", "default": "thisYear" },
-    { "field": "region", "label": "Region", "optionsFrom": { "datasource": "sales", "field": "region" } }
+    {
+      "field": "region",
+      "label": "Region",
+      "optionsFrom": { "datasource": "sales", "field": "region" }
+    }
   ],
   "widgets": [
-    { "x": 0, "y": 0, "w": 3, "h": 2, "component": { "type": "stat", "datasource": "sales", "field": "amount", "fn": "sum", "format": "currency:TRY" } },
-    { "x": 3, "y": 0, "w": 9, "h": 4, "component": { "type": "chart", "chart": "area", "datasource": "sales", "xField": "month", "yField": "amount" } },
-    { "x": 0, "y": 4, "w": 12, "h": 6, "component": { "type": "table", "datasource": "sales", "groupBy": "region", "columns": [
-      { "field": "date", "format": "date" }, { "field": "customer" }, { "field": "amount", "format": "currency:TRY" }
-    ] } }
+    {
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 2,
+      "component": {
+        "type": "stat",
+        "datasource": "sales",
+        "field": "amount",
+        "fn": "sum",
+        "format": "currency:TRY"
+      }
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "w": 9,
+      "h": 4,
+      "component": {
+        "type": "chart",
+        "chart": "area",
+        "datasource": "sales",
+        "xField": "month",
+        "yField": "amount"
+      }
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "w": 12,
+      "h": 6,
+      "component": {
+        "type": "table",
+        "datasource": "sales",
+        "groupBy": "region",
+        "columns": [
+          { "field": "date", "format": "date" },
+          { "field": "customer" },
+          { "field": "amount", "format": "currency:TRY" }
+        ]
+      }
+    }
   ]
 }
 ```
 
 Every example page shows the same card as JSON, plain HTML, React and Vue code, ready to copy:
-[examples/](https://viz.codlook.com/examples/). The [Playground](https://viz.codlook.com/docs/#/playground)
-renders any JSON live, and the docs portal carries a schema-generated API reference for every
-component.
+[examples/](https://viz.codlook.com/examples/). The
+[Playground](https://viz.codlook.com/docs/#/playground) renders any JSON live, and the docs portal
+carries a schema-generated API reference for every component.
 
 ## Install
 
-| How | What you get |
-| --- | --- |
-| Copy `src/` + `vendor/` | Readable source, no tooling at all; works from any static host |
-| Git / GitHub release | `git clone https://github.com/codlook/viz.git` or the release tarball (`codlook-viz-x.y.z.tgz`): `src/`, `vendor/`, `dist/` |
-| `dist/codlook-viz/esm/index.js` | Minified, code-split ESM built by `deno task build`; ships in every release |
-| `dist/codlook-viz/bundle/codlook-viz.min.js` | Single-file ESM |
-| npm | Not published yet. The package is prepared (`package.json`, `deno task pack`); `npm install codlook-viz` will work once the first release is pushed to npm |
+| How                                          | What you get                                                                                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Copy `src/` + `vendor/`                      | Readable source, no tooling at all; works from any static host                                                                                             |
+| Git / GitHub release                         | `git clone https://github.com/codlook/viz.git` or the release tarball (`codlook-viz-x.y.z.tgz`): `src/`, `vendor/`, `dist/`                                |
+| `dist/codlook-viz/esm/index.js`              | Minified, code-split ESM built by `deno task build`; ships in every release                                                                                |
+| `dist/codlook-viz/bundle/codlook-viz.min.js` | Single-file ESM                                                                                                                                            |
+| npm                                          | Not published yet. The package is prepared (`package.json`, `deno task pack`); `npm install codlook-viz` will work once the first release is pushed to npm |
 
 `dist/integrity.json` carries SRI `sha384` hashes for every distributed file. Details and CDN usage:
 [docs/guides/installation.en.md](docs/guides/installation.en.md). There is intentionally no CommonJS
 build: the library needs a DOM; the pure layers (expressions, data pipeline, finance) run under Deno
 and are tested there.
 
-**Frameworks.** The library is framework-agnostic ESM. [docs/guides/frameworks.en.md](docs/guides/frameworks.en.md)
-covers React, Vue, Svelte, Angular, Web Components, Vite / webpack and SSR (Next.js, Nuxt,
-SvelteKit). Server stacks such as ASP.NET, Spring or Laravel only need to serve the JSON and the
-data; Flutter and other native shells embed the page in a WebView.
+**Frameworks.** The library is framework-agnostic ESM.
+[docs/guides/frameworks.en.md](docs/guides/frameworks.en.md) covers React, Vue, Svelte, Angular, Web
+Components, Vite / webpack and SSR (Next.js, Nuxt, SvelteKit). Server stacks such as ASP.NET, Spring
+or Laravel only need to serve the JSON and the data; Flutter and other native shells embed the page
+in a WebView.
 
 ## Screenshots
 
-| Charts | DataGrid | Designer |
-| --- | --- | --- |
+| Charts                                                                                        | DataGrid                                                                                            | Designer                                                                                            |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | [![Charts](docs/assets/screenshots/charts.png)](https://viz.codlook.com/examples/charts.html) | [![DataGrid](docs/assets/screenshots/datagrid.png)](https://viz.codlook.com/examples/datagrid.html) | [![Designer](docs/assets/screenshots/designer.png)](https://viz.codlook.com/examples/designer.html) |
 
-| Maps | Reports | Docs portal |
-| --- | --- | --- |
+| Maps                                                                                    | Reports                                                                                          | Docs portal                                                                        |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | [![Maps](docs/assets/screenshots/maps.png)](https://viz.codlook.com/examples/maps.html) | [![Reports](docs/assets/screenshots/reports.png)](https://viz.codlook.com/examples/reports.html) | [![Docs](docs/assets/screenshots/docs.png)](https://viz.codlook.com/docs/?lang=en) |
+
+## For AI agents
+
+[skills/codlook-viz/SKILL.md](skills/codlook-viz/SKILL.md) is an
+[Agent Skill](https://agentskills.io) that teaches Claude Code, Claude.ai and other skill-aware
+assistants how to build and validate Codlook VIZ specs: component cheat sheets, data sources,
+reports, expressions, framework snippets and a Deno script (`scripts/check-spec.js`) that validates
+spec files with the real schemas. Copy the `skills/codlook-viz` folder into your project's skills
+directory (for Claude Code: `.claude/skills/`) or install it from the repository.
 
 ## Development
 

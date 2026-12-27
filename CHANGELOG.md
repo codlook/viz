@@ -6,15 +6,20 @@ Bu proje Semantic Versioning kullanır.
 
 ### Added
 
-- **Çok dilli site ve bileşen arayüzü.** Site, ziyaretçinin tarayıcı dillerinden sunduğu ilkini
-  açar (bugün Türkçe ve İngilizce; eşleşme yoksa İngilizce); gezinme çubuğundaki dil menüsü her dili
+- **Yapay zekâ ajanları için Agent Skill.** `skills/codlook-viz/`: SKILL.md (iş akışı, bileşen
+  seçimi, spec temelleri, güvenlik kuralları), bileşen / veri kaynağı / rapor / ifade / framework
+  referansları ve spec dosyalarını gerçek şemalarla doğrulayan `scripts/check-spec.js` (Deno,
+  tarayıcısız; bileşen ağacını, dashboard widget'larını ve veri kaynaklarını gezer, bilinmeyen
+  anahtarları uyarır). `skills/` fmt ve lint kapsamına alındı.
+- **Çok dilli site ve bileşen arayüzü.** Site, ziyaretçinin tarayıcı dillerinden sunduğu ilkini açar
+  (bugün Türkçe ve İngilizce; eşleşme yoksa İngilizce); gezinme çubuğundaki dil menüsü her dili
   kendi adıyla listeler, seçim hatırlanır, `?lang=` önceliklidir (`docs/assets/i18n.js`). Türkçe
   kaynak dildir; diğer diller `docs/i18n/<kod>.json` sözlükleriyle gelir, `deno task i18n` eksik ve
   kullanılmayan girdileri raporlar ve test olarak koşar. Kütüphane arayüz metinleri `render`
   seçeneği `locale` ile yerelin dil önekine göre seçilir (`src/core/i18n.js`, modül başına
   `messages.js`); `addLanguage("de", { datagrid: {…} })` ile uygulamadan yeni dil eklenir, eksik
-  anahtarlar İngilizceye düşer. Varsayılan yerel `tr-TR` olarak kaldı. Playground ön ayarları,
-  belge portalı ve örnek sayfalar aynı sözlükleri kullanır.
+  anahtarlar İngilizceye düşer. Varsayılan yerel `tr-TR` olarak kaldı. Playground ön ayarları, belge
+  portalı ve örnek sayfalar aynı sözlükleri kullanır.
 - **Örnek kartlarında kullanım sekmeleri.** Grafik galerisi ve DataGrid örneklerinde her kart,
   çizilen spec'ten üretilen JSON / HTML / React / Vue kodunu sekmelerle gösterir ve kopyalar
   (`examples/assets/snippets.js`). Seçilen sekme tüm kartlarda ortaktır ve hatırlanır.
@@ -53,9 +58,9 @@ Bu proje Semantic Versioning kullanır.
   (`codlook-viz:theme`, portal ile paylaşılır). Sayfa başına yazılmış `<header>` stilleri
   kaldırıldı.
 
-- **Proje adı LookChart → Codlook VIZ.** npm paketi `codlook-viz`, depo
-  `github.com/codlook/viz`, canlı site `viz.codlook.com` (`CNAME`), dist yolları `dist/codlook-viz/…`, CSS/ID öneki `lc-` → `cv-`,
-  CSS değişkenleri `--cv-*`, `data-cv-*` öznitelikleri, `CodlookVizError`, `CodlookVizSpec`.
+- **Proje adı LookChart → Codlook VIZ.** npm paketi `codlook-viz`, depo `github.com/codlook/viz`,
+  canlı site `viz.codlook.com` (`CNAME`), dist yolları `dist/codlook-viz/…`, CSS/ID öneki `lc-` →
+  `cv-`, CSS değişkenleri `--cv-*`, `data-cv-*` öznitelikleri, `CodlookVizError`, `CodlookVizSpec`.
   Yayınlanmış sürüm olmadığı için geçiş adımı yok.
 - Marka: `docs/assets/brand/` altında sade ikon (C harfi ve yarım beyin, raporlama mavisi #1D4ED8),
   açık/koyu logo, sosyal önizleme ve 512 px PNG; favicon'lar ve portal/açılış sayfası markası.

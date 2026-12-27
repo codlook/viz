@@ -30,12 +30,12 @@
     "lib": ["dom", "dom.iterable", "esnext", "deno.ns"]
   },
   "lint": {
-    "include": ["src/", "tests/", "scripts/", "docs/assets/", "examples/", "benchmarks/"],
+    "include": ["src/", "tests/", "scripts/", "docs/assets/", "examples/", "benchmarks/", "skills/"],
     "exclude": ["vendor/"],
     "rules": { "tags": ["recommended"] }
   },
   "fmt": {
-    "include": ["src/", "tests/", "scripts/", "docs/assets/", "examples/", "benchmarks/"],
+    "include": ["src/", "tests/", "scripts/", "docs/assets/", "examples/", "benchmarks/", "skills/"],
     "exclude": ["vendor/", "benchmarks/results/"],
     "lineWidth": 100,
     "indentWidth": 2,
