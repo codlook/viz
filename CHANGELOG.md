@@ -26,6 +26,12 @@ Bu proje Semantic Versioning kullanır.
 
 ### Fixed
 
+- **Dashboard widget'larında grafikler kart yüksekliğini doldurmuyordu.** Bileşen doğrudan
+  `.cv-widget-body` öğesine bağlandığı için gövdeyi esneten kurallar
+  (`.cv-widget-body>.cv-component>…`) hiç eşleşmiyor, grafik tuvali 337 px'lik kartta 128 px'te
+  kalıyor, tablolar kartın dışına taşıyordu. Seçiciler her iki yapıyı da kapsıyor; tarayıcı testi
+  grafik tuvalinin ve tablo kaydırma alanının kartı doldurduğunu doğruluyor
+  (`tests/dashboard/dashboard.browser.test.js`).
 - **Tarayıcı test koşucusu ara sıra erken duruyordu.** Sanal zaman bütçesi 600 s iken görüntü ve
   barkod rasterleştirme testleri bütçeyi tüketebiliyordu; bütçe 1800 s oldu (boşta sanal zaman
   anında ilerlediği için duvar süresi değişmez).

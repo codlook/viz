@@ -508,3 +508,63 @@ test.browser("dashboard UI strings follow the render locale", async () => {
     "All",
   ]);
 });
+
+test.browser("dashboard widgets: the component body fills the card so charts get its height", async () => {
+  const target = host();
+  const h = render(target, {
+    type: "dashboard",
+    columns: 12,
+    rowHeight: 60,
+    gap: 8,
+    data: SALES,
+    widgets: [
+      {
+        id: "chart",
+        x: 0,
+        y: 0,
+        w: 6,
+        h: 5,
+        title: "Aylık ciro",
+        component: {
+          type: "chart",
+          chart: "line",
+          xField: "date",
+          yField: "amount",
+          animation: false,
+        },
+      },
+      {
+        id: "table",
+        x: 6,
+        y: 0,
+        w: 6,
+        h: 5,
+        component: { type: "table", columns: [{ field: "region" }, { field: "amount" }] },
+      },
+    ],
+  });
+  await h.ready;
+  await until(() => !!target.querySelector('[data-widget="chart"] canvas'));
+  await tick(60);
+  const chartBody = /** @type {HTMLElement} */ (target.querySelector(
+    '[data-widget="chart"] .cv-widget-body',
+  ));
+  assert.ok(chartBody.classList.contains("cv-component"), "component mounts on the widget body");
+  const cardH = chartBody.getBoundingClientRect().height;
+  const bodyH = chartBody.querySelector(".cv-body")?.getBoundingClientRect().height ?? 0;
+  const canvasH = chartBody.querySelector(".cv-chart-canvas")?.getBoundingClientRect().height ?? 0;
+  assert.ok(cardH > 250, `card body gets the grid height (${cardH}px)`);
+  assert.ok(bodyH >= cardH - 24, `.cv-body fills the card: ${bodyH}px of ${cardH}px`);
+  assert.ok(canvasH >= bodyH - 8, `chart canvas fills .cv-body: ${canvasH}px of ${bodyH}px`);
+  const tableBody = /** @type {HTMLElement} */ (target.querySelector(
+    '[data-widget="table"] .cv-widget-body',
+  ));
+  const tableCardH = tableBody.getBoundingClientRect().height;
+  const scroll = tableBody.querySelector(".cv-grid-scroll");
+  assert.ok(
+    (scroll?.getBoundingClientRect().height ?? 0) <= tableCardH + 1,
+    "table scroll area stays inside the card",
+  );
+  h.destroy();
+  target.remove();
+});

@@ -91,13 +91,13 @@ const CSS = `
 .cv-widget-menu-panel button:hover{background:color-mix(in srgb,var(--cv-color-primary) 10%,transparent)}
 .cv-widget-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px}
 .cv-widget-body>.cv-component{flex:1;min-height:0;display:flex;flex-direction:column}
-.cv-widget-body>.cv-component>.cv-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.cv-widget-body.cv-component>.cv-body,.cv-widget-body>.cv-component>.cv-body{flex:1;min-height:0;display:flex;flex-direction:column}
 .cv-widget-body .cv-chart-canvas{height:100%!important;min-height:80px;flex:1}
 .cv-widget-body .cv-map .cv-map-wrap{flex:1;min-height:0;display:flex}
 .cv-widget-body .cv-map .cv-map-canvas{height:100%!important;flex:1;min-height:120px}
 .cv-widget-body .cv-grid-scroll{max-height:none!important;height:auto!important;flex:1 1 auto;min-height:0}
 .cv-widget-body .cv-stat .cv-body{justify-content:center}
-.cv-widget-body>.cv-component>.cv-title{display:none}
+.cv-widget-body.cv-component>.cv-title,.cv-widget-body.cv-component>.cv-subtitle,.cv-widget-body>.cv-component>.cv-title{display:none}
 .cv-widget.cv-dragging{z-index:20;opacity:.85;box-shadow:0 12px 32px rgba(0,0,0,.25);transition:none}
 .cv-widget.cv-resizing{z-index:20;transition:none}
 .cv-dash-ghost{border:2px dashed var(--cv-color-primary);border-radius:var(--cv-radius-md);background:color-mix(in srgb,var(--cv-color-primary) 8%,transparent);pointer-events:none}
