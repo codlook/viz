@@ -33,7 +33,7 @@ jobs:
           rsync -a --exclude .git --exclude .github --exclude site --exclude release \
             --exclude .coverage --exclude node_modules ./ site/
           touch site/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
   deploy:
